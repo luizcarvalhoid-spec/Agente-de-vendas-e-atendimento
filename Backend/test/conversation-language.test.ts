@@ -121,3 +121,46 @@ test('Papelaria uses both wordings to resolve an obligation without delegating i
   const pause = language.reply('pause')
   assert.notEqual(createConversationLanguage(turns(['Blz, vejo depois.', pause])).reply('pause'), pause)
 })
+
+test('HUM-07 review removes negated scalp attributes and their stale positive context', () => {
+  const read = (message: string, history: CustomerNeedsRequest['history'] = []) =>
+    interpretCustomerNeeds({ message, history, cart: [] }, hidrasplashCustomerDomain)
+  for (const [spoken, value, concern, qualifier] of [
+    ['oleoso', 'oleoso', 'oleosidade', 'mto '],
+    ['seco', 'seco', 'ressecamento', 'mto '],
+    ['sensível', 'sensivel', 'sensibilidade', ''],
+    ['normal', 'normal', undefined, ''],
+  ] as const) {
+    const positive = 'Meu couro é ' + qualifier + spoken + '.'
+    const negative = 'Meu couro não é ' + qualifier + spoken + '.'
+    const initial = turns(['Quero shampoo anticaspa até R$ 50.', 'Entendi.'], [positive, 'Entendi.'])
+    assert.deepEqual(read(positive).domain.preferences.scalpTypes, { origin: 'declared', value: [value] })
+    for (const effective of [
+      read(negative),
+      read(negative + ' Também prefiro frescor.', initial),
+      read('Também prefiro frescor.', [...initial, ...turns([negative, 'Entendi a correção.'])]),
+    ]) {
+      assert.deepEqual(effective.domain.preferences.scalpTypes, { origin: 'absent' }, negative)
+      assert.doesNotMatch(effective.domain.rankingText.normalize('NFKD').replace(/\p{Diacritic}/gu, ''), new RegExp(value))
+      const concerns = effective.domain.preferences.hairConcerns
+      if (concern && 'value' in concerns) assert.equal(concerns.value.includes(concern), false)
+    }
+    const continued = read('Também prefiro frescor.', [...initial, ...turns([negative, 'Entendi a correção.'])])
+    assert.deepEqual(continued.budget, { origin: 'inferred', value: 50 })
+    assert.deepEqual(continued.domain.preferences.sensory, { origin: 'declared', value: ['frescor'] })
+    assert.deepEqual(read(positive, [...initial, ...turns([negative, 'Entendi.'])]).domain.preferences.scalpTypes,
+      { origin: 'declared', value: [value] })
+  }
+})
+
+test('HUM-07 review keeps approximate budget evidence pending in Papelaria Horizonte', () => {
+  const message = 'Quero um caderno para estudo, tem que ser formato A5, até R$ 80.'
+  const history = turns([message, budgetQuestion[0]], ['Meu limite é uns 50 reais.', budgetQuestion[1]])
+  const needs = interpretCustomerNeeds({ message: 'Prefiro folha lisa.', cart: [], history }, papelariaCustomerDomain)
+  assert.equal(needs.context.budgetEvidenceMissing, true)
+  assert.deepEqual(needs.budget, { origin: 'inferred', value: 50 })
+  assert.deepEqual(needs.domain.restrictions.format, { origin: 'inferred', value: 'a5' })
+  const explicit = interpretCustomerNeeds({ message: 'Até R$ 40.', cart: [], history }, papelariaCustomerDomain)
+  assert.equal(explicit.context.budgetEvidenceMissing, false)
+  assert.deepEqual(explicit.budget, { origin: 'declared', value: 40 })
+})

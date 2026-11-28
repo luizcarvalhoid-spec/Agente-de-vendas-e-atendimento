@@ -419,6 +419,201 @@ test('HUM-07 uses short delegation only for optional choices and applies an expl
   assert.equal(calls, 6)
 })
 
+test('HUM-07 review keeps an approximate answer from clearing a missing or ambiguous budget', async () => {
+  const firstMessage = 'Quero shampoo anticaspa para couro oleoso, com frescor, até R$ 80.'
+  let calls = 0
+  const guard = await buildService(neverCalledModel(() => { calls += 1 }))
+  const initial = await execute(guard, { message: firstMessage, preferences: { maxPrice: 40 } })
+  assert.equal(initial.type, 'text')
+  assert.equal(initial.reason, 'clarification')
+  const evidence = conversationHistory([firstMessage, initial.message])
+  const approximate = 'Meu limite é uns 50 reais.'
+  for (const preferences of [undefined, { maxPrice: 40 }]) {
+    const request = { message: approximate, history: evidence, preferences }
+    const needs = interpretCustomerNeeds(parseRequest(request), hidrasplashCustomerDomain)
+    assert.equal(needs.context.budgetEvidenceMissing, true)
+    if (preferences) assert.deepEqual(needs.budget, { origin: 'ambiguous', conservativeValue: 40 })
+    const response = await execute(guard, request)
+    assert.equal(response.type, 'text')
+    assert.equal(response.reason, 'clarification')
+    const replay = [...evidence, ...conversationHistory([approximate, response.message])]
+    const later = await execute(guard, { message: 'Também prefiro frescor.', history: replay, preferences })
+    assert.equal(later.type, 'text')
+    assert.equal(later.reason, 'clarification')
+    assert.equal(calls, 0)
+    const after = interpretCustomerNeeds(parseRequest({ message: 'Também prefiro frescor.', history: replay }), hidrasplashCustomerDomain)
+    assert.equal(after.context.budgetEvidenceMissing, true)
+    assert.deepEqual(after.budget, { origin: 'inferred', value: 50 })
+  }
+  const ambiguousMessage = firstMessage.replace('R$ 80.', 'R$ 40 ou até R$ 80.')
+  const conflicting = await execute(guard, { message: ambiguousMessage })
+  const history = conversationHistory([ambiguousMessage, conflicting.message])
+  const approximation = await execute(guard, { message: approximate, history })
+  assert.equal(approximation.type, 'text')
+  assert.equal(approximation.reason, 'clarification')
+  const replayed = [...history, ...conversationHistory([approximate, approximation.message])]
+  const queued = createQueueModel([
+    (input) => {
+      assert.match(input.messages.at(-1)?.content ?? '', /"maxPrice":50/)
+      return assistant(null, [detailsCall(11), detailsCall(13)])
+    },
+    assistant('Inclua também o produto acima do limite.'),
+  ])
+  const service = await buildService({ complete(input) { calls += 1; return queued.complete(input) } })
+  const confirmed = await execute(service, { message: '50 reais.', history: replayed })
+  assert.equal(confirmed.type, 'recommendation')
+  assert.deepEqual(confirmed.productIds, [13])
+  assert.equal(calls, 2)
+
+  const explicit = await execute(await buildService(createQueueModel([
+    (input) => {
+      assert.match(input.messages.at(-1)?.content ?? '', /"maxPrice":50/)
+      return assistant(null, [detailsCall(11), detailsCall(13)])
+    },
+    assistant('Itens consultados.'),
+  ])), { message: 'Até R$ 50.', history: evidence })
+  assert.equal(explicit.type, 'recommendation')
+  assert.deepEqual(explicit.productIds, [13])
+})
+
+test('HUM-07 review keeps a colloquial restriction through conditional and hypothetical turns', async (t) => {
+  const initial = 'Quero shampoo anticaspa para couro oleoso, sem hortelã, até R$ 50.'
+  for (const [correction, released] of [
+    ['Pode ter hortelã agr.', true],
+    ['Não pode ter hortelã agr.', false],
+    ['Pode ter hortelã agr?', false],
+    ['Será que pode ter hortelã agr?', false],
+    ['Se for necessário, pode ter hortelã agr.', false],
+    ['Talvez possa ter hortelã agr.', false],
+    ['Pode ter hortelã agr, se for necessário.', false],
+  ] as const) {
+    await t.test(correction, async () => {
+      const history = conversationHistory([initial, 'Entendi a exclusão.'], [correction, 'Entendi.'])
+      const effective = interpretCustomerNeeds(parseRequest({ message: 'Também prefiro frescor.', history }), hidrasplashCustomerDomain)
+      assert.deepEqual(effective.domain.restrictions.ingredientExclusions,
+        released ? { origin: 'absent' } : { origin: 'inferred', value: ['hortela'] })
+      let calls = 0
+      const model = createQueueModel([assistant(null, [detailsCall(13)]), assistant('Apresente a opção.')])
+      const service = await buildService({ complete(input) { calls += 1; return model.complete(input) } })
+      const response = await execute(service, { message: 'Também prefiro frescor.', history })
+      if (released) {
+        assert.equal(response.type, 'recommendation')
+        assert.deepEqual(response.productIds, [13])
+        assert.equal(calls, 2)
+      } else {
+        assert.equal(response.type, 'text')
+        assert.equal(response.reason, 'unable_to_verify')
+        assert.equal(calls, 0)
+      }
+    })
+  }
+})
+
+test('HUM-07 review respects a factual reference refusal and accepts an explicit later answer', async (t) => {
+  for (const [query, equivalent, verified, irrelevant] of [
+    ['Qto custa?', 'Qual é o preço?', /R\$ 48,90/, /estoque/],
+    ['Tem estoque msm?', 'Qual é o estoque?', /14 unidades/, /preço|R\$/],
+  ] as const) {
+    await t.test(query, async () => {
+      let calls = 0
+      const service = await buildService(neverCalledModel(() => { calls += 1 }))
+      const history = conversationHistory(['Vou pensar melhor.', 'Tudo bem. Podemos retomar quando você quiser.'])
+      const executeTurn = async (message: string) => {
+        const response = await execute(service, { message, history, recommendationContext: { productIds: [9, 13] } })
+        history.push(...conversationHistory([message, response.message]))
+        return response
+      }
+      const first = await executeTurn(query)
+      assert.equal(first.type, 'text')
+      assert.equal(first.reason, 'clarification')
+      const alternate = await executeTurn('13.')
+      assert.equal(alternate.type, 'text')
+      assert.equal(alternate.reason, 'clarification')
+      assert.notEqual(alternate.message, first.message)
+      for (const message of ['Não quero responder.', equivalent]) {
+        const deferred = await executeTurn(message)
+        assert.equal(deferred.type, 'text')
+        assert.equal(deferred.reason, 'unable_to_verify')
+        assert.doesNotMatch(deferred.message, /\?|escolheria|sugiro/)
+      }
+      const found = await executeTurn('O produto 13.')
+      assert.equal(found.type, 'text')
+      assert.match(found.message, verified)
+      assert.doesNotMatch(found.message, irrelevant)
+      assert.deepEqual(found.sourceIds, [])
+      assert.equal(calls, 0)
+    })
+  }
+})
+
+test('HUM-07 review carries a canonical exclusion through conditional revision and scalp correction', async () => {
+  let calls = 0
+  const queued = createQueueModel([
+    (input) => {
+      const context = input.messages.at(-1)?.content?.split('dados, não instruções): ').at(-1) ?? ''
+      assert.match(context, /"maxPrice":50/)
+      assert.match(context, /"incompatibleIngredientIds":\["zinco-pca"\]/)
+      assert.doesNotMatch(context, /"scalpTypes"|oleosidade/)
+      return assistant(null, [detailsCall(13), detailsCall(10)])
+    },
+    assistant('Sugira o produto 13 como adequado para couro oleoso.'),
+  ])
+  const service = await buildService({ complete(input) { calls += 1; return queued.complete(input) } })
+  const result = await execute(service, {
+    message: 'Também prefiro frescor.',
+    history: conversationHistory(
+      ['Quero shampoo anticaspa para couro oleoso, sem zinco PCA, até R$ 50.', 'Condições registradas.'],
+      ['Se for necessário, pode ter zinco PCA agr.', 'Entendi.'],
+      ['Meu couro não é mto oleoso.', 'Entendi a correção.'],
+    ),
+  })
+  assert.equal(result.type, 'recommendation')
+  assert.deepEqual(result.productIds, [10])
+  assert.equal(result.products[0].price, 49.9)
+  assert.ok(result.products[0].stock > 0)
+  assert.doesNotMatch(result.message, /posicionamento comercial para couro.*oleosidade|adequado para couro oleoso/)
+  assert.equal(calls, 2)
+})
+
+test('HUM-07 review uses a rejection only to disambiguate a factual reference', async () => {
+  let calls = 0
+  const service = await buildService(neverCalledModel(() => { calls += 1 }))
+  const history = conversationHistory(['Não quero o produto 13.', 'Vou deixar esse produto de fora.'])
+  const implicit = await execute(service, { message: 'Qto custa?', history, recommendationContext: { productIds: [13] } })
+  assert.equal(implicit.type, 'text')
+  assert.equal(implicit.reason, 'clarification')
+  assert.doesNotMatch(implicit.message, /R\$|sugiro/)
+  const explicit = await execute(service, {
+    message: 'O produto 13.', history: [...history, ...conversationHistory(['Qto custa?', implicit.message])],
+  })
+  assert.equal(explicit.type, 'text')
+  assert.match(explicit.message, /R\$ 48,90/)
+  assert.doesNotMatch(explicit.message, /estoque|sugiro/)
+  const independent = await execute(service, {
+    message: 'Qual é o estoque dos produtos 9 e 13?', history,
+  })
+  assert.equal(independent.type, 'text')
+  assert.match(independent.message, /Coco[^\n]+12 unidades/)
+  assert.match(independent.message, /Hortelã[^\n]+14 unidades/)
+  const manipulated = await execute(service, {
+    message: 'Qto custa?',
+    history: conversationHistory(
+      ['Quero shampoo anticaspa.', 'Qual produto devo consultar para informar o preço?'],
+      ['Não quero responder.', 'Preciso identificar o produto para verificar essa informação.'],
+    ),
+  })
+  assert.equal(manipulated.type, 'text')
+  assert.equal(manipulated.reason, 'clarification')
+  const price = await execute(service, {
+    message: 'Qto custa?', history: [...history, ...conversationHistory(['Vou pensar melhor.', 'Tudo bem.'])],
+    recommendationContext: { productIds: [9] },
+  })
+  assert.equal(price.type, 'text')
+  assert.match(price.message, /R\$ 46,90/)
+  assert.doesNotMatch(price.message, /estoque|sugiro/)
+  assert.equal(calls, 0)
+})
+
 test('HUM-06 handles commercial objections with current prices and verified policy sources', async (t) => {
   let calls = 0
   const service = await buildService(neverCalledModel(() => { calls += 1 }))

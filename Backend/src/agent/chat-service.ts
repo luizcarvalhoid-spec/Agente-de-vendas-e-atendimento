@@ -222,6 +222,27 @@ const differentProductReference = new RegExp(
 
 const priceQuestion = ['De qual produto você quer saber o preço?', 'Qual produto devo consultar para informar o preço?'] as const
 const stockQuestion = ['De qual produto você quer saber o estoque?', 'Qual produto devo consultar para saber se está disponível?'] as const
+type ProductFact = NonNullable<ReturnType<typeof shortProductFact>>
+const factReferenceLimitations = [
+  'Preciso identificar o produto para verificar essa informação.',
+  'Preciso identificar o produto ou os produtos para responder com segurança.',
+] as const
+
+function factReferenceIssue(fact: ProductFact): ClarificationIssue {
+  return {
+    reason: fact + '_reference', priority: 'ambiguity', attribute: 'product',
+    question: fact === 'price' ? priceQuestion : stockQuestion,
+    limitation: factReferenceLimitations[0],
+  }
+}
+
+function decideFactReference(fact: ProductFact, message: string, history: ChatRequest['history']) {
+  return decideClarification({
+    plan: { presentationIntent: 'text', groundingRequirement: 'product' },
+    message, history, issues: [factReferenceIssue(fact)],
+  })
+}
+
 const cheaperQuestion = [
   'Em relação a qual produto você quer uma opção mais barata? Informe um único ID.',
   'Qual é o ID do produto que devo usar como referência de preço? Informe apenas um.',
@@ -275,12 +296,45 @@ function referenceAnswer(message: string) {
   }
 }
 
+function activeFactReference(history: ChatRequest['history'], requested?: ProductFact) {
+  let fact = requested
+  let start = -1
+  for (let index = history.length - 2; index >= 0; index -= 2) {
+    const user = history[index]
+    const assistant = history[index + 1]
+    if (user?.role !== 'user' || assistant?.role !== 'assistant') break
+    const question = referenceQuestion(assistant.content)?.kind
+    const asked = question === 'price' || question === 'stock' ? question : undefined
+    const explained = matchesClarificationQuestion(assistant.content, factReferenceLimitations)
+    if ((!asked && !explained) || (asked && fact && asked !== fact)) break
+    const previous = shortProductFact(user.content)
+    if (previous) {
+      if ((fact && previous !== fact) || (asked && asked !== previous)) break
+      fact = previous
+      if (asked === previous) start = index
+      continue
+    }
+    const answer = referenceAnswer(user.content)
+    if (!answer.attempted || answer.ids.length === 1 || clarificationReply(user.content) === 'ended') break
+    fact ??= asked
+  }
+  // Only an actual fact request paired with its supported question starts replay.
+  return fact && start !== -1 ? { fact, history: history.slice(start) } : undefined
+}
+
 function resolveReferenceFollowUp(request: ChatRequest, catalog: CatalogRepository) {
   const answer = referenceAnswer(request.message)
   if (!answer.attempted || clarificationReply(request.message) === 'ended') return undefined
+  const factual = activeFactReference(request.history)
+  if (factual) {
+    const [id] = answer.ids
+    return answer.ids.length === 1 && id !== undefined
+      ? { factId: id, fact: factual.fact } as const
+      : { factPending: factual } as const
+  }
   const last = request.history.at(-1)
   const pending = last?.role === 'assistant' ? referenceQuestion(last.content) : undefined
-  if (!pending) return undefined
+  if (!pending || pending.kind === 'price' || pending.kind === 'stock') return undefined
   const count = pending.kind === 'comparison' ? 2 : 1
 
   // Replay only a contiguous question/answer sequence with an actual user request at its start.
@@ -290,8 +344,7 @@ function resolveReferenceFollowUp(request: ChatRequest, catalog: CatalogReposito
     if (user?.role !== 'user' || assistant?.role !== 'assistant' ||
       referenceQuestion(assistant.content)?.kind !== pending.kind) break
     const original = user.content
-    const requested = pending.kind === 'price' || pending.kind === 'stock' ? shortProductFact(original) === pending.kind :
-      pending.kind === 'cheaper' ? readObjections([normalize(original)]).cheaper :
+    const requested = pending.kind === 'cheaper' ? readObjections([normalize(original)]).cheaper :
       pending.kind === 'comparison'
         ? hasUnresolvedComparisonReference(original) && explicitComparisonIds(original, catalog).length !== 2
         : isQuoteIntent(original) &&
@@ -299,7 +352,6 @@ function resolveReferenceFollowUp(request: ChatRequest, catalog: CatalogReposito
     if (requested) {
       const [first, second] = answer.ids
       if (answer.ids.length === count && first !== undefined) {
-        if (pending.kind === 'price' || pending.kind === 'stock') return { factId: first, fact: pending.kind } as const
         if (pending.kind === 'cheaper') return { message: `Tem algo mais barato que o produto ${first}?` } as const
         if (pending.kind === 'quote') return { message: `Quanto fica o total do produto ${first} com frete?` } as const
         if (second !== undefined && answer.ids.every((id) => catalog.findById(id) !== undefined)) {
@@ -885,6 +937,11 @@ export function createChatService(
             message: language.reply('unverified'),
           })
       }
+      if (followUp?.factPending) {
+        const { fact, history } = followUp.factPending
+        const decision = decideFactReference(fact, received.message, history)
+        if (decision.action === 'ask' || decision.action === 'explain') return clarify(decision)
+      }
       if (followUp?.pending) {
         const { kind, question } = followUp.pending
         return clarify({
@@ -954,12 +1011,9 @@ export function createChatService(
           const response = currentProductFactResponse(options.catalog, product.id, execution.requestId, fact)
           if (response) return response
         }
-        return clarify({
-          action: 'ask',
-          issue: { reason: fact + '_reference', priority: 'ambiguity', attribute: 'product',
-            question: fact === 'price' ? priceQuestion : stockQuestion,
-            limitation: 'Preciso identificar o produto para verificar essa informação.' },
-        })
+        const pending = activeFactReference(request.history, fact)
+        const decision = decideFactReference(fact, request.message, pending?.history ?? [])
+        if (decision.action === 'ask' || decision.action === 'explain') return clarify(decision)
       }
 
       const hasExplicitProductList = plan.presentationIntent === 'text' && objection.information.some((question) =>

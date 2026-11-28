@@ -34,17 +34,6 @@ import {
   type SearchProductsInput,
 } from './tools/product-tools.js'
 
-function latestHistoricalValue<T>(
-  messages: readonly string[],
-  infer: (message: string) => T | undefined,
-) {
-  for (let index = messages.length - 1; index >= 0; index -= 1) {
-    const value = infer(messages[index] ?? '')
-    if (value !== undefined) return value
-  }
-  return undefined
-}
-
 function inferCategory(message: string): ProductCategory | undefined {
   const normalized = normalize(message)
   if (/\b(?:shampoo|anticaspa)\b/.test(normalized)) return 'shampoos'
@@ -66,10 +55,22 @@ function inferSubcategory(message: string): ProductSubcategory | undefined {
   return undefined
 }
 
-const categoryQuestion = 'Que tipo de produto você quer nesta busca?'
-const objectiveQuestion = 'Qual é a finalidade principal do produto nesta busca?'
-const scalpQuestion = 'Recebi duas informações sobre o seu couro cabeludo. Qual delas descreve melhor o seu caso?'
-const ingredientQuestion = 'As informações divergem sobre um ingrediente. Qual ingrediente precisa ficar de fora?'
+const categoryQuestion = [
+  'Que tipo de produto você quer nesta busca?',
+  'Qual tipo de produto devo considerar nesta busca?',
+] as const
+const objectiveQuestion = [
+  'Qual é a finalidade principal do produto nesta busca?',
+  'Qual finalidade devo priorizar para esta busca?',
+] as const
+const scalpQuestion = [
+  'Recebi duas informações sobre o seu couro cabeludo. Qual delas descreve melhor o seu caso?',
+  'As descrições do seu couro cabeludo são diferentes. Qual delas devo considerar?',
+] as const
+const ingredientQuestion = [
+  'As informações divergem sobre um ingrediente. Qual ingrediente precisa ficar de fora?',
+  'Qual ingrediente você quer manter fora da busca?',
+] as const
 
 interface CustomerTurn {
   readonly message: string
@@ -104,10 +105,10 @@ function declaredProductGoal(message: string, reply?: string) {
 function inferScalpTypes(message: string): readonly ScalpType[] | undefined {
   const normalized = normalize(message)
   const types: ScalpType[] = []
-  if (/\bcouro(?: cabeludo)? (?:e |eh )?oleoso\b/.test(normalized)) types.push('oleoso')
-  if (/\bcouro(?: cabeludo)? (?:e |eh )?seco\b/.test(normalized)) types.push('seco')
+  if (/\bcouro(?: cabeludo)? (?:e |eh )?(?:(?:muito|mto) )?oleoso\b/.test(normalized)) types.push('oleoso')
+  if (/\bcouro(?: cabeludo)? (?:e |eh )?(?:(?:muito|mto) )?seco\b/.test(normalized)) types.push('seco')
   if (/\bcouro(?: cabeludo)? (?:e |eh )?normal\b/.test(normalized)) types.push('normal')
-  if (/\bcouro(?: cabeludo)? (?:e |eh )?sensivel\b/.test(normalized)) types.push('sensivel')
+  if (/\bcouro(?: cabeludo)? (?:e |eh )?(?:(?:muito|mto) )?sensivel\b/.test(normalized)) types.push('sensivel')
   return types.length > 0 ? types : undefined
 }
 
@@ -117,26 +118,46 @@ function inferEllipticalScalpTypes(
 ): readonly ScalpType[] | undefined {
   if (!hasSafeScalpContext) return undefined
   const match = normalize(message).match(
-    /^(?:(?:e|eh|meu couro e|meu couro eh)\s+)?(oleoso|seco|normal|sensivel)\b/,
+    /^(?:(?:e|eh|meu couro e|meu couro eh)\s+)?(?:(?:muito|mto) )?(oleoso|seco|normal|sensivel)\b/,
   )
   return match?.[1] ? [match[1] as ScalpType] : undefined
 }
 
-function latestHistoricalScalpTypes(turns: readonly CustomerTurn[]) {
+function withoutNegatedScalpTypes(need: Need<readonly ScalpType[]>, negated: readonly ScalpType[]): Need<readonly ScalpType[]> {
+  if (!('value' in need)) return need
+  const retained = need.value.filter((type) => !negated.includes(type))
+  return retained.length ? { ...need, value: retained } : { origin: 'absent' }
+}
+
+function latestHistoricalScalpTypes(turns: readonly CustomerTurn[], attributes: readonly ReturnType<typeof readAttributeNeeds>[]) {
   let hasSafeScalpContext = false
   let latest: Need<readonly ScalpType[]> = { origin: 'absent' }
-  for (const { message, reply } of turns) {
+  for (const [index, { message, reply }] of turns.entries()) {
+    const details = attributes[index]!
     hasSafeScalpContext ||=
       needValue(declaredProductGoal(message).objective) === 'anticaspa' ||
       /\bcouro(?: cabeludo)?\b/.test(normalize(message))
-    const types = inferScalpTypes(readAttributeNeeds(message).rankingText) ??
+    latest = withoutNegatedScalpTypes(latest, details.negatedScalpTypes)
+    const types = inferScalpTypes(details.rankingText) ??
       inferEllipticalScalpTypes(message, hasSafeScalpContext)
-    if (types !== undefined) {
-      latest = reply !== undefined && matchesClarificationQuestion(reply, scalpQuestion)
-        ? { origin: 'ambiguous' } : historicalNeed(needFrom(types))
+    if (reply !== undefined && matchesClarificationQuestion(reply, scalpQuestion) &&
+      (types !== undefined || details.negatedScalpTypes.length > 0)) {
+      latest = { origin: 'ambiguous' }
+    } else if (types !== undefined) {
+      latest = historicalNeed(needFrom(types))
     }
   }
   return latest
+}
+
+const scalpConcerns: Partial<Record<ScalpType, ProductConcern>> = {
+  oleoso: 'oleosidade',
+  seco: 'ressecamento',
+  sensivel: 'sensibilidade',
+}
+
+function withoutNegatedScalpConcerns(concerns: readonly ProductConcern[] | undefined, negated: readonly ScalpType[]) {
+  return concerns?.filter((concern) => !negated.some((type) => scalpConcerns[type] === concern))
 }
 
 function inferHairConcerns(message: string): readonly ProductConcern[] | undefined {
@@ -194,15 +215,24 @@ const attributeMarker = new RegExp(
 )
 const attributeBoundary = /[,;.!?]|\s+(?:(?:e\s+)?(?:quero|procuro|prefiro)|mas|porem|ate|no maximo|orcamento|limite|mudei de ideia)\b/
 
+function isUnqualifiedPermission(message: string, index: number) {
+  const lead = message.slice(0, index).split(/[.!?;]/).at(-1)?.trim() ?? ''
+  const tail = message.slice(index).match(/^[^.!?;]*[.!?;]?/)?.[0] ?? ''
+  return /^(?:(?:na verdade|mudei de ideia),?\s*)?$/.test(lead) && !tail.endsWith('?') &&
+    !/\b(?:se|caso|talvez|contanto que|desde que|a menos que)\b/.test(tail)
+}
+
 function readAttributeClauses(message: string) {
   const markers = [...message.matchAll(attributeMarker)]
   return markers.flatMap((marker, index): AttributeClause[] => {
     const [introducer, preference, neutral, requirement] = marker
     const start = marker.index + introducer.length
-    const term = message.slice(start, markers[index + 1]?.index)
+    const captured = message.slice(start, markers[index + 1]?.index)
       .split(attributeBoundary, 1)[0]
       ?.trim()
       .replace(/\s+(?:e|ou|mas)$/, '')
+    const colloquialTiming = /^(?:nao )?pode (?:ter|conter)\s+$/.test(introducer) && /\s+agr$/.test(captured ?? '')
+    const term = colloquialTiming ? captured?.replace(/\s+agr$/, '') : captured
     if (
       !term ||
       /^(?:(?:mais\s+)?(?:o\s+)?produto\s+(?:id\s*)?\d+|(?:mais\s+)?(?:esse|este|essa|esta)\s+(?:produto|opcao)|perguntar|fazer perguntas|restricoes?|preferencias?)\b/.test(term)
@@ -214,14 +244,14 @@ function readAttributeClauses(message: string) {
       : neutral ? 'neutral' : requirement ? 'requirement' : 'exclusion'
     if (neutral && !message.includes('?')) {
       if (/^nao (?:precisa|tem que)\b/.test(neutral)) kind = 'release'
-      if (
-        /^(?:(?:agora|ja) pode)\b/.test(neutral) ||
+      if (isUnqualifiedPermission(message, marker.index) && (
+        /^(?:(?:agora|ja) pode)\b/.test(neutral) || colloquialTiming ||
         (/^pode\b/.test(neutral) && /\bmudei de ideia\b/.test(message))
-      ) {
+      )) {
         kind = 'allow'
       }
     }
-    return [{ kind, term, start, end: start + term.length }]
+    return [{ kind, term, start, end: start + (captured?.length ?? term.length) }]
   })
 }
 
@@ -255,7 +285,17 @@ function readAttributeNeeds(message: string) {
         (text, { start, end }) => text.slice(0, start) + text.slice(end),
         normalized,
       )
-  return { clauses, rankingText: removeSensoryTerms(rankingText, suppressedSensory), suppressedSensory }
+  const adjusted = removeSensoryTerms(rankingText, suppressedSensory)
+  const beforeNegation = normalize(adjusted)
+  const negatedScalpTypes: ScalpType[] = []
+  const afterNegation = beforeNegation.replace(
+    /\bcouro(?: cabeludo)? nao (?:e |eh )?(?:(?:muito|mto) )?(oleoso|seco|sensivel|normal)\b/g,
+    (_, type: ScalpType) => {
+      negatedScalpTypes.push(type)
+      return ''
+    },
+  )
+  return { clauses, rankingText: negatedScalpTypes.length ? afterNegation.trim() : adjusted, suppressedSensory, negatedScalpTypes }
 }
 
 const attributeKey = (term: string) => normalize(term).replace(/-/g, ' ').replace(/\s+/g, ' ')
@@ -351,7 +391,11 @@ function interpretHidrasplashNeeds(request: CustomerNeedsRequest<ChatPreferences
     sensoryUpdate(request.message, { ...attributes, rankingText: removeSensoryTerms(rankingText, suppressed) }),
   )
   const effectiveSensory = needValue(sensory)?.filter((term) => !suppressed.includes(term))
-  const historicalConcerns = latestHistoricalValue(previous, (message) => inferHairConcerns(readAttributeNeeds(message).rankingText))
+  let priorConcerns: readonly ProductConcern[] | undefined
+  for (const { rankingText, negatedScalpTypes } of priorAttributes) {
+    priorConcerns = inferHairConcerns(rankingText) ?? withoutNegatedScalpConcerns(priorConcerns, negatedScalpTypes)
+  }
+  const historicalConcerns = withoutNegatedScalpConcerns(priorConcerns, attributes.negatedScalpTypes)
       ?.filter((concern) =>
         !(spokenScalp?.includes('seco') && concern === 'oleosidade') &&
         !(spokenScalp?.includes('oleoso') && concern === 'ressecamento'),
@@ -364,8 +408,9 @@ function interpretHidrasplashNeeds(request: CustomerNeedsRequest<ChatPreferences
       preferences.category !== spokenCategory ? 'category' :
     preferences.subcategory !== undefined && spokenObjective !== undefined &&
       preferences.subcategory !== spokenObjective ? 'objective' :
-    preferences.scalpTypes !== undefined && spokenScalp !== undefined &&
-      !spokenScalp.some((type) => preferences.scalpTypes?.includes(type)) ? 'scalp' :
+    preferences.scalpTypes !== undefined &&
+      (preferences.scalpTypes.some((type) => attributes.negatedScalpTypes.includes(type)) ||
+        (spokenScalp !== undefined && !spokenScalp.some((type) => preferences.scalpTypes?.includes(type)))) ? 'scalp' :
     undefined
   const category = resolveContextNeed(historicalCategory, spokenGoal.category.origin === 'ambiguous'
     ? spokenGoal.category
@@ -377,13 +422,16 @@ function interpretHidrasplashNeeds(request: CustomerNeedsRequest<ChatPreferences
   return {
     category,
     rankingText: removeSensoryTerms(rankingText, suppressed),
+    negatedScalpTypes: attributes.negatedScalpTypes,
     conflictingStructured: conflictingStructuredAttribute !== undefined,
     conflictingStructuredAttribute,
     objective,
     preferences: {
       hairTypes: needFrom(preferences.hairTypes),
-      scalpTypes: resolveContextNeed(latestHistoricalScalpTypes(turns),
-        needFrom(preferences.scalpTypes ?? spokenScalp, contextualScalp)),
+      scalpTypes: conflictingStructuredAttribute === 'scalp' && attributes.negatedScalpTypes.length
+        ? { origin: 'ambiguous' as const }
+        : resolveContextNeed(withoutNegatedScalpTypes(latestHistoricalScalpTypes(turns, priorAttributes), attributes.negatedScalpTypes),
+          needFrom(preferences.scalpTypes ?? spokenScalp, contextualScalp)),
       hairConcerns: needFrom(
         preferences.hairConcerns ?? inferHairConcerns(rankingText),
         historicalConcerns?.length ? historicalConcerns : undefined,
@@ -430,6 +478,7 @@ export const hidrasplashCustomerDomain = {
       category.origin !== 'absent' ||
       objective.origin !== 'absent' ||
       attributes.clauses.length > 0 ||
+      attributes.negatedScalpTypes.length > 0 ||
       inferSensoryTerms(attributes.rankingText) !== undefined ||
       inferScalpTypes(attributes.rankingText) !== undefined ||
       /^(?:e|eh)?\s*(?:oleoso|seco|normal|sensivel)\b/.test(normalize(message))
@@ -484,7 +533,8 @@ export function translateHidrasplashNeeds(
       : {}),
   }
 
-  const query = [domain.rankingText, ...effectiveSensoryTerms].join(' ').trim() || request.message
+  const query = [domain.rankingText, ...effectiveSensoryTerms].join(' ').trim() ||
+    (domain.negatedScalpTypes.length ? undefined : request.message)
   const searchInput: SearchProductsInput = {
     query,
     ...(category !== undefined ? { category } : {}),
@@ -632,7 +682,7 @@ export function hidrasplashConsultation(
   if (!hasCommercialScope(context)) {
     return { issues: context.issues, selectionQuestion: {
       reason: 'missing_scope', priority: 'selection', attribute: 'category',
-      question: 'Que tipo de produto você está procurando?',
+      question: ['Que tipo de produto você está procurando?', 'Qual tipo de produto você procura?'],
       limitation: 'Ainda preciso saber que tipo de produto você procura para indicar uma opção.',
     } }
   }
@@ -644,7 +694,7 @@ export function hidrasplashConsultation(
     selectionQuestion: {
       reason: 'selection_preference', priority: 'preference', attribute: scalpMatters ? 'scalp' : 'objective',
       question: scalpMatters
-        ? 'Seu couro cabeludo tende a ser seco, normal, oleoso ou sensível?'
+        ? ['Seu couro cabeludo tende a ser seco, normal, oleoso ou sensível?', 'Seu couro cabeludo é seco, normal, oleoso ou sensível?']
         : forSkin ? 'O que você quer priorizar no cuidado da pele?' : 'O que você quer priorizar no cuidado do cabelo?',
       limitation: 'Com o que você informou até aqui, ainda não consigo diferenciar uma opção com segurança.',
     },

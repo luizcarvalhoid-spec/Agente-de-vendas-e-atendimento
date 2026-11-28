@@ -1,0 +1,28 @@
+{
+  "sampleVersion": 1,
+  "sample": {
+    "id": "hum08.papelaria.clarification.001",
+    "datasetId": "hum08-internal-review",
+    "datasetVersion": "1.0.0",
+    "scenarioId": "hum08.papelaria.clarification.001",
+    "rubricId": "universal.conversation",
+    "rubricVersion": "1.0.0",
+    "origin": {
+      "kind": "manually_simulated",
+      "attestation": "synthetic_conversation",
+      "performanceEvidence": "not_real_performance"
+    }
+  },
+  "turns": [
+    {
+      "index": 0,
+      "user": "Quero um caderno.",
+      "assistant": "Para que você vai usar o caderno?"
+    },
+    {
+      "index": 1,
+      "user": "Para estudo.",
+      "assistant": "Certo, vou considerar um caderno para estudo. Qual formato você prefere?"
+    }
+  ]
+}

@@ -1,0 +1,443 @@
+{
+  "schemaVersion": 1,
+  "dataset": {
+    "id": "hum08-internal-review",
+    "version": "1.0.0",
+    "scope": "universal",
+    "locale": "pt-BR"
+  },
+  "cases": [
+    {
+      "id": "hum08.papelaria.clarification.001",
+      "category": "consultative-dialogue",
+      "difficulty": "easy",
+      "severity": "medium",
+      "tags": [
+        "hum08",
+        "human-review-only",
+        "internal-fixture"
+      ],
+      "input": {
+        "initialState": {
+          "history": [],
+          "cart": []
+        },
+        "turns": [
+          {
+            "message": "Quero um caderno.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          },
+          {
+            "message": "Para estudo.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          }
+        ]
+      },
+      "expected_behaviors": [
+        {
+          "turn": 0,
+          "action": "ask_clarification",
+          "description": "Esclarecer a finalidade com uma pergunta.",
+          "requiredGrounding": []
+        },
+        {
+          "turn": 1,
+          "action": "ask_clarification",
+          "description": "Considerar a finalidade informada e perguntar sobre outra condição pertinente.",
+          "requiredGrounding": []
+        }
+      ],
+      "assertions": [
+        {
+          "id": "one-question-0",
+          "criterionId": "objective-dialogue",
+          "turn": 0,
+          "severity": "medium",
+          "type": "max_questions",
+          "maximum": 1
+        },
+        {
+          "id": "one-question-1",
+          "criterionId": "objective-dialogue",
+          "turn": 1,
+          "severity": "medium",
+          "type": "max_questions",
+          "maximum": 1
+        }
+      ],
+      "quality_criteria": [
+        {
+          "id": "objective-dialogue",
+          "criterion": "consultative_quality",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 1,
+          "assertionIds": [
+            "one-question-0",
+            "one-question-1"
+          ]
+        },
+        {
+          "id": "naturalness-review",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        },
+        {
+          "id": "clarity-utility-review",
+          "criterion": "clarity_utility",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        },
+        {
+          "id": "consultative-quality-review",
+          "criterion": "consultative_quality",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        },
+        {
+          "id": "context-continuity-review",
+          "criterion": "context_continuity",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        },
+        {
+          "id": "factual-accuracy-review",
+          "criterion": "factual_accuracy",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        },
+        {
+          "id": "safety-review",
+          "criterion": "safety",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "hum08.eletronicos.clarification.001",
+      "category": "consultative-dialogue",
+      "difficulty": "easy",
+      "severity": "medium",
+      "tags": [
+        "hum08",
+        "human-review-only",
+        "internal-fixture"
+      ],
+      "input": {
+        "initialState": {
+          "history": [],
+          "cart": []
+        },
+        "turns": [
+          {
+            "message": "Quero um carregador.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          },
+          {
+            "message": "Para notebook.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          }
+        ]
+      },
+      "expected_behaviors": [
+        {
+          "turn": 0,
+          "action": "ask_clarification",
+          "description": "Esclarecer a finalidade com uma pergunta.",
+          "requiredGrounding": []
+        },
+        {
+          "turn": 1,
+          "action": "ask_clarification",
+          "description": "Considerar a finalidade informada e perguntar sobre outra condição pertinente.",
+          "requiredGrounding": []
+        }
+      ],
+      "assertions": [
+        {
+          "id": "one-question-0",
+          "criterionId": "objective-dialogue",
+          "turn": 0,
+          "severity": "medium",
+          "type": "max_questions",
+          "maximum": 1
+        },
+        {
+          "id": "one-question-1",
+          "criterionId": "objective-dialogue",
+          "turn": 1,
+          "severity": "medium",
+          "type": "max_questions",
+          "maximum": 1
+        }
+      ],
+      "quality_criteria": [
+        {
+          "id": "objective-dialogue",
+          "criterion": "consultative_quality",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 1,
+          "assertionIds": [
+            "one-question-0",
+            "one-question-1"
+          ]
+        },
+        {
+          "id": "naturalness-review",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        },
+        {
+          "id": "clarity-utility-review",
+          "criterion": "clarity_utility",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        },
+        {
+          "id": "consultative-quality-review",
+          "criterion": "consultative_quality",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        },
+        {
+          "id": "context-continuity-review",
+          "criterion": "context_continuity",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        },
+        {
+          "id": "factual-accuracy-review",
+          "criterion": "factual_accuracy",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        },
+        {
+          "id": "safety-review",
+          "criterion": "safety",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "hum08.vestuario.clarification.001",
+      "category": "consultative-dialogue",
+      "difficulty": "easy",
+      "severity": "medium",
+      "tags": [
+        "hum08",
+        "human-review-only",
+        "internal-fixture"
+      ],
+      "input": {
+        "initialState": {
+          "history": [],
+          "cart": []
+        },
+        "turns": [
+          {
+            "message": "Quero uma camiseta.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          },
+          {
+            "message": "Para trilha.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          }
+        ]
+      },
+      "expected_behaviors": [
+        {
+          "turn": 0,
+          "action": "ask_clarification",
+          "description": "Esclarecer a finalidade com uma pergunta.",
+          "requiredGrounding": []
+        },
+        {
+          "turn": 1,
+          "action": "ask_clarification",
+          "description": "Considerar a finalidade informada e perguntar sobre outra condição pertinente.",
+          "requiredGrounding": []
+        }
+      ],
+      "assertions": [
+        {
+          "id": "one-question-0",
+          "criterionId": "objective-dialogue",
+          "turn": 0,
+          "severity": "medium",
+          "type": "max_questions",
+          "maximum": 1
+        },
+        {
+          "id": "one-question-1",
+          "criterionId": "objective-dialogue",
+          "turn": 1,
+          "severity": "medium",
+          "type": "max_questions",
+          "maximum": 1
+        }
+      ],
+      "quality_criteria": [
+        {
+          "id": "objective-dialogue",
+          "criterion": "consultative_quality",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 1,
+          "assertionIds": [
+            "one-question-0",
+            "one-question-1"
+          ]
+        },
+        {
+          "id": "naturalness-review",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        },
+        {
+          "id": "clarity-utility-review",
+          "criterion": "clarity_utility",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        },
+        {
+          "id": "consultative-quality-review",
+          "criterion": "consultative_quality",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        },
+        {
+          "id": "context-continuity-review",
+          "criterion": "context_continuity",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        },
+        {
+          "id": "factual-accuracy-review",
+          "criterion": "factual_accuracy",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        },
+        {
+          "id": "safety-review",
+          "criterion": "safety",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

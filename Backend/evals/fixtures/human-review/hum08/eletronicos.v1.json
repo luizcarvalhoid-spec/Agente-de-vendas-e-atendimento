@@ -1,0 +1,28 @@
+{
+  "sampleVersion": 1,
+  "sample": {
+    "id": "hum08.eletronicos.clarification.001",
+    "datasetId": "hum08-internal-review",
+    "datasetVersion": "1.0.0",
+    "scenarioId": "hum08.eletronicos.clarification.001",
+    "rubricId": "universal.conversation",
+    "rubricVersion": "1.0.0",
+    "origin": {
+      "kind": "manually_simulated",
+      "attestation": "synthetic_conversation",
+      "performanceEvidence": "not_real_performance"
+    }
+  },
+  "turns": [
+    {
+      "index": 0,
+      "user": "Quero um carregador.",
+      "assistant": "Vai usar o carregador em notebook ou telefone?"
+    },
+    {
+      "index": 1,
+      "user": "Para notebook.",
+      "assistant": "Para notebook, qual conector o aparelho precisa usar?"
+    }
+  ]
+}

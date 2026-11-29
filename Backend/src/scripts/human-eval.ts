@@ -1,4 +1,5 @@
 import { basename } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { loadEvalDataset } from '../evals/eval-loader.js'
 import {
@@ -99,9 +100,11 @@ async function prepare(options: CliOptions) {
     loadHumanConversationSample(options.sample),
     loadHumanEvalRubric(options.rubric),
   ])
-  const loaded = await loadEvalDataset(
-    resolveOfflineEvalDataset(sample.sample.datasetId),
-  )
+  // The internal fixtures have no ChatService runtime and are only for human preparation.
+  const datasetPath = sample.sample.datasetId === 'hum08-internal-review'
+    ? fileURLToPath(new URL('../../evals/fixtures/human-review/hum08/internal-review.v1.json', import.meta.url))
+    : resolveOfflineEvalDataset(sample.sample.datasetId)
+  const loaded = await loadEvalDataset(datasetPath)
   const reviewPackage = buildHumanReviewPackage(loaded, rubric, sample)
   const written = await writeHumanReviewArtifacts(
     reviewPackage,

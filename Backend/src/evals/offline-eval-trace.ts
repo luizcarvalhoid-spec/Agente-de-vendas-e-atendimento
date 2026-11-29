@@ -28,6 +28,7 @@ export interface EvalToolExecutionEvidence {
   readonly ordinal: number
   readonly name: string
   readonly executed: boolean
+  readonly authorization?: Extract<ChatOperationalEvent, { type: 'orchestrator_tool' | 'deterministic_tool' }>['authorization']
   readonly status: string
   readonly outcome:
     | 'found'
@@ -59,10 +60,7 @@ export interface EvalRuntimeTrace {
   readonly toolCalls: readonly EvalToolCallEvidence[]
   readonly toolExecutions: readonly EvalToolExecutionEvidence[]
   readonly earlyCompletion?: {
-    readonly reason:
-      | 'clinical_boundary'
-      | 'contextual_quote'
-      | 'comparison_clarification'
+    readonly reason: Extract<ChatOperationalEvent, { type: 'chat_service_early_completion' }>['reason']
   }
   readonly termination?: {
     readonly status: string
@@ -173,12 +171,13 @@ export class OfflineEvalTraceCollector {
       })
       return
     }
-    if (event.type === 'orchestrator_tool') {
+    if (event.type === 'orchestrator_tool' || event.type === 'deterministic_tool') {
       this.toolExecutions.push(
         sanitizeEvalEvidence({
           ordinal: event.ordinal,
           name: event.toolName,
           executed: event.executed,
+          authorization: event.authorization,
           status: event.status,
           outcome: event.outcome,
         }),

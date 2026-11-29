@@ -16,7 +16,7 @@ import { createConsultativeSystemInstruction } from '../src/agent/consultative-a
 import { hidrasplashConsultativeProfile } from '../src/agent/hidrasplash-consultative-profile.js'
 import {
   TOOL_ORCHESTRATOR_MAX_CONTEXT_BYTES,
-  createToolOrchestrator,
+  createToolOrchestrator as createAuthorizationOrchestrator,
   type ToolOrchestratorEvent,
 } from '../src/agent/tool-orchestrator.js'
 import {
@@ -127,6 +127,50 @@ function runInput(
     ...(signal ? { signal } : {}),
   }
 }
+
+// The orchestration mechanics below exercise the entire test registry.
+function createToolOrchestrator(options: Parameters<typeof createAuthorizationOrchestrator>[0]) {
+  const orchestrator = createAuthorizationOrchestrator(options)
+  const authorizedTools = options.tools.definitions.map(({ function: definition }) => definition.name)
+  return { run: (input: object) => orchestrator.run({ authorizedTools, ...input }) }
+}
+
+test('requires explicit authorization and rejects names outside the registry before calling the model', async () => {
+  const product = createFakeTool({ name: 'search_products' })
+  const { model, calls } = createQueueModel([])
+  const orchestrator = createAuthorizationOrchestrator({ model, tools: createAgentToolRegistry([product.tool]) })
+
+  await assert.rejects(orchestrator.run(runInput()), TypeError)
+  await assert.rejects(orchestrator.run({ ...runInput(), authorizedTools: ['search_faq'] }), TypeError)
+  assert.equal(calls.length, 0)
+  assert.equal(product.executions, 0)
+})
+
+test('blocks every unapproved request before validation or execution and leaves grounding untouched', async () => {
+  const tools = ['search_products', 'get_product_details', 'search_faq'].map((name) => createFakeTool({ name }))
+  const events: ToolOrchestratorEvent[] = []
+  const { calls, model } = createQueueModel([
+    assistant(null, tools.map(({ tool }, index) => toolCall(`blocked-${index}`, tool.name, index === 0 ? '{' : {}))),
+  ])
+  const result = await createAuthorizationOrchestrator({
+    model, tools: createAgentToolRegistry(tools.map(({ tool }) => tool)), log: (event) => events.push(event),
+  }).run({ ...runInput(undefined, 'both'), authorizedTools: [] })
+
+  assert.equal(calls.length, 1)
+  assert.deepEqual(calls[0]?.tools, [])
+  assert.deepEqual(tools.map(({ executions }) => executions), [0, 0, 0])
+  assert.equal(result.termination, 'INSUFFICIENT_GROUNDING')
+  assert.equal(result.grounding.product, 'not_consulted')
+  assert.equal(result.grounding.faq, 'not_consulted')
+  assert.deepEqual(result.recommendationProductIds, [])
+  assert.deepEqual(result.faqSourceIds, [])
+  assert.deepEqual(events.filter(({ type }) => type === 'tool').map(({ ordinal, authorization, executed, status, outcome }) =>
+    [ordinal, authorization, executed, status, outcome]), [
+    [1, 'blocked', false, 'not_authorized', 'rejected'],
+    [2, 'blocked', false, 'not_authorized', 'rejected'],
+    [3, 'blocked', false, 'not_authorized', 'rejected'],
+  ])
+})
 
 test('returns a direct text response with the permanent policy first', async () => {
   const fake = createFakeTool({})
@@ -861,7 +905,7 @@ test('returns sanitized fallbacks for provider failure, model limit and context 
     const result = await createToolOrchestrator({
       model,
       tools: createAgentToolRegistry([fake.tool]),
-    }).run({ conversation, groundingRequirement: 'not_required' })
+    }).run({ conversation, authorizedTools: [], groundingRequirement: 'not_required' })
     assert.equal(result.status, 'fallback')
     assert.equal(result.termination, 'CONTEXT_LIMIT')
     assert.equal(called, false)

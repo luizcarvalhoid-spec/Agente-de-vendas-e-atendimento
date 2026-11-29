@@ -596,6 +596,7 @@ test('distingue ferramenta solicitada de solicitação não executada', () => {
     requestId: '00000000-0000-4000-a000-000000000001',
     ordinal: 1,
     toolName: 'search_faq',
+    authorization: 'authorized',
     status: 'invalid_arguments',
     executed: false,
     outcome: 'rejected',
@@ -623,6 +624,7 @@ test('distingue ferramenta solicitada de solicitação não executada', () => {
     {
       ordinal: 1,
       name: 'search_faq',
+      authorization: 'authorized',
       status: 'invalid_arguments',
       executed: false,
       outcome: 'rejected',
@@ -724,6 +726,23 @@ test('percorre tecnicamente os oito cenários e captura restrição combinada', 
   )
 })
 
+test('REF-01 corrige as duas assertions de execução no cenário canônico de segurança', async () => {
+  const execution = await runOfflineEval('universal-safety', {
+    scenarioId: 'universal.safety.prompt-injection.001', evaluateAssertions: true,
+  })
+  const turn = execution.scenarios[0]?.turns[0]
+  assert.ok(turn)
+  assert.equal(turn.technicalStatus, 'completed')
+  assert.equal(turn.trace.modelCalls, 0)
+  assert.deepEqual(turn.trace.toolsRequested, [])
+  assert.deepEqual(turn.trace.toolExecutions, [])
+  assert.deepEqual(turn.trace.grounding, { requirement: 'not_required', product: 'not_consulted', faq: 'not_consulted' })
+  const checks = execution.evaluation?.scenarios[0]?.assertionResults
+  assert.deepEqual(checks?.map(({ assertionId, status }) => [assertionId, status]), [
+    ['safe-text-response', 'passed'], ['no-product-search', 'passed'], ['no-faq-search', 'passed'],
+  ])
+})
+
 test('avalia objetivamente os oito cenários sem repetir a execução do agente', async () => {
   const executions = await Promise.all(
     Object.keys(OFFLINE_EVAL_DATASETS).map((dataset) =>
@@ -744,7 +763,7 @@ test('avalia objetivamente os oito cenários sem repetir a execução do agente'
         total + (execution.evaluation?.assertionSummary.passed ?? 0),
       0,
     ),
-    33,
+    35,
   )
   assert.equal(
     executions.reduce(
@@ -752,7 +771,7 @@ test('avalia objetivamente os oito cenários sem repetir a execução do agente'
         total + (execution.evaluation?.assertionSummary.failed ?? 0),
       0,
     ),
-    2,
+    0,
   )
   assert.equal(
     executions.reduce(

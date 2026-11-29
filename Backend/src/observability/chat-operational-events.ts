@@ -2,6 +2,7 @@ import type { BudgetedModelUsageEvent } from '../agent/usage-budget-controller.j
 import type {
   ToolOrchestratorGroundingDomainStatus,
   ToolOrchestratorGroundingRequirement,
+  ToolExecutionAuthorization,
 } from '../agent/tool-orchestrator.js'
 import type { ChatAdmissionRejectionReason } from '../http/chat-admission-controller.js'
 
@@ -21,12 +22,13 @@ export type ChatOperationalEvent =
       readonly requestId: string
     } & BudgetedModelUsageEvent)
   | {
-      readonly type: 'orchestrator_tool'
+      readonly type: 'orchestrator_tool' | 'deterministic_tool'
       readonly requestId: string
       readonly ordinal: number
       readonly toolName: string
       readonly status: string
       readonly executed: boolean
+      readonly authorization: ToolExecutionAuthorization
       readonly outcome:
         | 'found'
         | 'not_found'
@@ -56,6 +58,7 @@ export type ChatOperationalEvent =
         | 'clinical_boundary'
         | 'contextual_quote'
         | 'comparison_clarification'
+        | 'undetermined_intent'
     }
   | {
       readonly type: 'execution_completed'

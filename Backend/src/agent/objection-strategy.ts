@@ -7,7 +7,7 @@ type Concern =
 const end = /^(?:deix[ae] (?:pra|para) la|esquece|encerrar|encerra|cancel[ae]r? essa busca|nao quero (?:mais|comprar|continuar(?: comprando)?))(?:\s*(?:[,;.!]+|obrigad[oa]))*$/
 const pause = /^(?:(?:vou|prefiro) pensar(?: melhor| mais)?|talvez depois|agora nao|(?:blz,? )?vejo depois|nao quero (?:mais|continuar|comprar) (?:por enquanto|agora|ainda)|deix[ae] (?:pra|para) la por enquanto)(?:\s*(?:[,;.!]+|obrigad[oa]|vlw|valeu))*$/
 const resume = /^(?:quero retomar(?: a busca)?|vamos retomar(?: a busca)?|pode continuar(?: a busca)?|quero continuar a busca)[.!?]*$/
-const freight = /\b(?:frete|envio|entrega)\b[^.!?;]*\b(?:car[oa]|cust[oa] muit[oa]|muito (?:alto|alta))\b|\bachei car[oa] (?:o|a) (?:frete|envio|entrega)\b/
+const freight = /(?:^|[,;]\s*|\bmas\s+)(?:(?:o |a )?(?:frete|envio|entrega) (?:\w+ ){0,2}(?:car[oa]|custa muito|muito alt[oa])|(?:eu )?achei car[oa] (?:o|a) (?:frete|envio|entrega))\b/
 
 const discount = /^(?:voce )?(?:(?:consegue|pode|da (?:para|pra)) (?:fazer|deixar) por\b|(?:consegue|pode) (?:dar|oferecer) (?:um )?desconto\b)|^(?:tem|teria|existe|posso usar) (?:algum |um )?(?:desconto|cupom)\b|^(?:e )?(?:(?:qual|como)\b[^.!?;]*|(?:quero|queria|gostaria de) saber\b[^.!?;]*)\b(?:descontos?|cupons?|cupom)\b/
 

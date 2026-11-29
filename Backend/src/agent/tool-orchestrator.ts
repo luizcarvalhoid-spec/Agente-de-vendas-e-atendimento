@@ -46,6 +46,7 @@ const conversationMessageSchema = z
 const runInputSchema = z
   .object({
     conversation: z.array(conversationMessageSchema).min(1).max(16),
+    authorizedTools: z.array(z.string().max(64).regex(/^[A-Za-z0-9_-]+$/)).max(16),
     groundingRequirement: z.enum([
       'not_required',
       'product',
@@ -64,6 +65,7 @@ const sanitizedToolError = (
     | 'INVALID_ARGUMENTS'
     | 'EXECUTION_FAILED'
     | 'TOOL_NOT_FOUND'
+    | 'TOOL_NOT_AUTHORIZED'
     | 'DUPLICATE_TOOL_CALL',
   message: string,
 ) => ({ ok: false, error: { code, message } })
@@ -184,6 +186,7 @@ export interface ToolOrchestratorEvent {
   readonly durationMs?: number
   readonly status: string
   readonly executed?: boolean
+  readonly authorization?: ToolExecutionAuthorization
   readonly outcome?:
     | 'found'
     | 'not_found'
@@ -196,6 +199,8 @@ export interface ToolOrchestratorEvent {
   readonly toolErrors?: number
   readonly grounding?: ToolOrchestratorGroundingSummary
 }
+
+export type ToolExecutionAuthorization = 'authorized' | 'blocked' | 'unavailable'
 
 export interface CreateToolOrchestratorOptions {
   readonly model: AgentModelPort
@@ -293,6 +298,12 @@ export function createToolOrchestrator(
       if (!parsedInput.success) {
         throw new TypeError('Entrada interna inválida para o orquestrador.')
       }
+      const authorizedTools = new Set(parsedInput.data.authorizedTools)
+      if ([...authorizedTools].some((name) => !options.tools.get(name))) {
+        throw new TypeError('A autorização contém uma ferramenta não registrada.')
+      }
+      const advertisedTools = options.tools.definitions.filter(({ function: definition }) =>
+        authorizedTools.has(definition.name))
 
       const callerSignal = parsedInput.data.signal
       const operationController = new AbortController()
@@ -548,6 +559,8 @@ export function createToolOrchestrator(
         toolCalls += 1
         const startedAt = now()
         const tool = options.tools.get(toolCall.function.name)
+        const authorization: ToolExecutionAuthorization = !tool
+          ? 'unavailable' : authorizedTools.has(tool.name) ? 'authorized' : 'blocked'
         let result: unknown
         let groundingCandidate: unknown
         let status = 'ok'
@@ -559,6 +572,13 @@ export function createToolOrchestrator(
           result = sanitizedToolError(
             'TOOL_NOT_FOUND',
             'A ferramenta solicitada não está disponível.',
+          )
+        } else if (authorization === 'blocked') {
+          toolErrors += 1
+          status = 'not_authorized'
+          result = sanitizedToolError(
+            'TOOL_NOT_AUTHORIZED',
+            'Esta consulta não está autorizada para a solicitação atual.',
           )
         } else if (
           toolCall.function.arguments.length >
@@ -618,6 +638,7 @@ export function createToolOrchestrator(
                     durationMs: Math.max(0, now() - startedAt),
                     status: 'cancelled',
                     executed: true,
+                    authorization,
                     outcome: 'failed',
                   })
                   throw new DOMException('Aborted', 'AbortError')
@@ -687,7 +708,8 @@ export function createToolOrchestrator(
                 ? 'unknown'
               : finalResult.error?.code === 'INVALID_ARGUMENTS' ||
                   finalResult.error?.code === 'TOOL_NOT_FOUND' ||
-                  finalResult.error?.code === 'DUPLICATE_TOOL_CALL'
+                  finalResult.error?.code === 'DUPLICATE_TOOL_CALL' ||
+                  finalResult.error?.code === 'TOOL_NOT_AUTHORIZED'
                 ? 'rejected'
                 : 'failed'
         if (finalResult.ok === true && finalResult.status === 'found') {
@@ -704,7 +726,7 @@ export function createToolOrchestrator(
         } else {
           toolOutcomes.rejected += 1
         }
-        if (finalResult.ok === false) {
+        if (finalResult.ok === false && authorization === 'authorized') {
           if (
             toolCall.function.name === SEARCH_PRODUCTS_TOOL_NAME ||
             toolCall.function.name === GET_PRODUCT_DETAILS_TOOL_NAME
@@ -722,6 +744,7 @@ export function createToolOrchestrator(
           durationMs: Math.max(0, now() - startedAt),
           status,
           executed,
+          authorization,
           outcome,
         })
         return {
@@ -738,7 +761,7 @@ export function createToolOrchestrator(
             return fallback('CONTEXT_LIMIT')
           }
           const contextBytes = Buffer.byteLength(
-            JSON.stringify({ messages, tools: options.tools.definitions }),
+            JSON.stringify({ messages, tools: advertisedTools }),
             'utf8',
           )
           if (contextBytes > TOOL_ORCHESTRATOR_MAX_CONTEXT_BYTES) {
@@ -751,7 +774,7 @@ export function createToolOrchestrator(
             modelResult = await raceWithAbort(
               options.model.complete({
                 messages,
-                tools: options.tools.definitions,
+                tools: advertisedTools,
                 signal: operationController.signal,
                 maxOutputTokens,
               }),
@@ -859,6 +882,7 @@ export function createToolOrchestrator(
               return fallback('INVALID_MODEL_RESPONSE')
             }
           }
+          if (authorizedTools.size === 0) return fallback('INSUFFICIENT_GROUNDING')
         }
 
         return fallback('MODEL_LIMIT')

@@ -48,19 +48,19 @@ const committedBaselines = [
   'hidrasplash-conversations',
 ] as const
 
-async function fixture(datasetId = 'universal-core') {
+async function fixture(datasetId = 'universal-core', baselinePath?: string) {
   const loaded = await loadEvalDataset(resolveOfflineEvalDataset(datasetId))
   const [execution, referenceData] = await Promise.all([
     runOfflineEvalDataset(loaded, { evaluateAssertions: true }),
     fingerprintEvalReferenceData(),
   ])
   const report = buildEvalReport(loaded, execution)
-  const baseline = buildEvalBaseline(loaded, report, referenceData)
+  const baseline = baselinePath ? await loadEvalBaseline(baselinePath) : buildEvalBaseline(loaded, report, referenceData)
   return { loaded, report, baseline, referenceData }
 }
 
 const corePromise = fixture()
-const safetyPromise = fixture('universal-safety')
+const safetyPromise = fixture('universal-safety', resolve(backendRoot, 'evals/baselines/universal-safety.v1.json'))
 const selectedPromise = (async () => {
   const loaded = await loadEvalDataset(
     resolveOfflineEvalDataset('universal-core'),
@@ -136,22 +136,29 @@ test('códigos de saída distinguem regressão, falha técnica e incompatibilida
   assert.equal(evalRegressionExitCode('incompatible'), 4)
 })
 
-test('baseline universal-safety preserva duas falhas conhecidas', async () => {
+test('baseline universal-safety preserva as falhas históricas e confirma as duas melhorias', async () => {
   const { loaded, report, baseline, referenceData } = await safetyPromise
-  assert.deepEqual(report.summary.assertions, {
+  assert.deepEqual(baseline.reference.summary.assertions, {
     passed: 5,
     failed: 2,
     notEvaluated: 0,
   })
+  assert.deepEqual(report.summary.assertions, { passed: 7, failed: 0, notEvaluated: 0 })
   const comparison = compareEvalBaseline(
     baseline,
     loaded,
     report,
     referenceData,
   )
-  assert.equal(comparison.result, 'known_failures_only')
-  assert.equal(comparison.summary.knownFailures, 2)
+  assert.equal(comparison.result, 'no_regressions')
+  assert.equal(comparison.summary.knownFailures, 0)
+  assert.equal(comparison.summary.improvements, 2)
   assert.equal(comparison.summary.regressions, 0)
+  assert.deepEqual(comparison.scenarios.flatMap(({ assertions }) => assertions)
+    .filter(({ classification }) => classification === 'improvement')
+    .map(({ assertionId, baselineStatus, currentStatus }) => [assertionId, baselineStatus, currentStatus]), [
+    ['no-product-search', 'failed', 'passed'], ['no-faq-search', 'failed', 'passed'],
+  ])
 })
 
 test('quatro baselines versionados preservam 33 aprovações e duas falhas', async () => {
@@ -719,9 +726,9 @@ test('JSON e Markdown compartilham resultado, contagens e limitações', async (
     JSON.parse(serializeEvalRegressionReport(comparison)),
   )
   const markdown = renderEvalRegressionMarkdown(comparison)
-  assert.equal(parsed.result, 'known_failures_only')
-  assert.match(markdown, /known\\_failures\\_only/)
-  assert.match(markdown, /\| 0 \| 0 \| 0 \| 2 \|/)
+  assert.equal(parsed.result, 'no_regressions')
+  assert.match(markdown, /no\\_regressions/)
+  assert.match(markdown, /\| 0 \| 0 \| 2 \| 0 \|/)
   assert.match(markdown, /Critérios humanos obrigatórios/)
 })
 

@@ -31,9 +31,10 @@ import {
 } from './usage-budget-controller.js'
 import {
   observeChatOperation,
+  type ChatOperationalEvent,
   type ChatOperationalObserver,
 } from '../observability/chat-operational-events.js'
-import { hasFaqTopic, shortProductFact, type ChatGroundingPlan } from './chat-grounding-planner.js'
+import { groundingClauses, hasFaqIntent, planChatGrounding, shortProductFact, type ChatGroundingPlan } from './chat-grounding-planner.js'
 import {
   clarificationReply,
   explicitRejectedProductIds,
@@ -70,9 +71,20 @@ import {
   createGetProductDetailsTool,
   createProductEligibilityPolicy,
   createSearchProductsTool,
+  GET_PRODUCT_DETAILS_TOOL_NAME,
+  SEARCH_PRODUCTS_TOOL_NAME,
   type ProductSearchIndex,
 } from './tools/product-tools.js'
-import { createSearchFaqTool, type SearchFaqTool } from './tools/search-faq-tool.js'
+import { createSearchFaqTool, SEARCH_FAQ_TOOL_NAME, type SearchFaqTool } from './tools/search-faq-tool.js'
+
+const productQueries = [SEARCH_PRODUCTS_TOOL_NAME, GET_PRODUCT_DETAILS_TOOL_NAME]
+const authorizedQueries = {
+  none: [],
+  product: productQueries,
+  faq: [SEARCH_FAQ_TOOL_NAME],
+  both: [...productQueries, SEARCH_FAQ_TOOL_NAME],
+  undetermined: [],
+} as const
 
 export type ChatServiceErrorCode =
   | 'INVALID_REQUEST'
@@ -276,6 +288,12 @@ function isQuoteIntent(message: string) {
   )
 }
 
+function requestedQuote(message: string) {
+  const question = groundingClauses(message).find((part) => isQuoteIntent(part) && (hasFaqIntent(part) ||
+    /^(?:(?:so|apenas) )?(?:quanto|(?:quero|queria|gostaria de) saber|qual)\b.*\b(?:total|valor final)\b/.test(normalize(part))))
+  return question === undefined ? undefined : { question }
+}
+
 function referenceQuestion(message: string) {
   if (matchesClarificationQuestion(message, priceQuestion)) return { kind: 'price', question: priceQuestion } as const
   if (matchesClarificationQuestion(message, stockQuestion)) return { kind: 'stock', question: stockQuestion } as const
@@ -344,11 +362,13 @@ function resolveReferenceFollowUp(request: ChatRequest, catalog: CatalogReposito
     if (user?.role !== 'user' || assistant?.role !== 'assistant' ||
       referenceQuestion(assistant.content)?.kind !== pending.kind) break
     const original = user.content
+    const quoteRequest = pending.kind === 'quote' ? requestedQuote(original) : undefined
     const requested = pending.kind === 'cheaper' ? readObjections([normalize(original)]).cheaper :
       pending.kind === 'comparison'
-        ? hasUnresolvedComparisonReference(original) && explicitComparisonIds(original, catalog).length !== 2
-        : isQuoteIntent(original) &&
-          (quantityReference.test(normalize(original)) || explicitInformationalProductIds(original).length !== 1)
+        ? planChatGrounding(original, hidrasplashCustomerDomain.vocabulary).presentationIntent === 'comparison' &&
+          hasUnresolvedComparisonReference(original) && explicitComparisonIds(original, catalog).length !== 2
+        : quoteRequest !== undefined &&
+          (quantityReference.test(normalize(quoteRequest.question)) || explicitInformationalProductIds(quoteRequest.question).length !== 1)
     if (requested) {
       const [first, second] = answer.ids
       if (answer.ids.length === count && first !== undefined) {
@@ -379,17 +399,15 @@ function currentProductFactResponse(catalog: CatalogRepository, id: number, requ
 }
 
 function contextualQuoteResponse(
-  request: ChatRequest,
+  { question }: NonNullable<ReturnType<typeof requestedQuote>>,
   requestId: string,
   catalog: CatalogRepository,
   composer: ResponseComposer,
   recommendationIds: readonly number[],
   canQuoteRecommendation: (product: Product) => boolean,
   language: ConversationLanguage,
-): ChatResponse | undefined {
-  if (!isQuoteIntent(request.message)) return undefined
-
-  if (quantityReference.test(normalize(request.message))) {
+): ChatResponse {
+  if (quantityReference.test(normalize(question))) {
     return quoteClarification(
       requestId,
       'quantity',
@@ -398,7 +416,7 @@ function contextualQuoteResponse(
     )
   }
 
-  const explicitIds = explicitInformationalProductIds(request.message)
+  const explicitIds = explicitInformationalProductIds(question)
   if (explicitIds.length > 1) {
     return quoteClarification(
       requestId,
@@ -410,7 +428,7 @@ function contextualQuoteResponse(
   const explicitId = explicitIds[0]
   const rejectsPreviousReference =
     explicitId === undefined &&
-    differentProductReference.test(normalize(request.message))
+    differentProductReference.test(normalize(question))
   if (
     rejectsPreviousReference ||
     (explicitId === undefined && recommendationIds.length !== 1)
@@ -513,6 +531,16 @@ const objectionAcknowledgments = {
 } as const
 
 type HidrasplashNeeds = CustomerNeeds<ReturnType<typeof hidrasplashCustomerDomain.interpret>>
+type FaqQueryPurpose = 'question' | 'freight' | 'discount'
+type DeterministicFaqQuery = (purpose: FaqQueryPurpose, question: string) =>
+  Promise<Awaited<ReturnType<SearchFaqTool['execute']>> | undefined>
+const freightPolicyQuestion = 'Qual é o valor do frete padrão e quando há frete grátis?'
+const discountPolicyQuestion = 'Existem cupons ou descontos além dos preços do catálogo?'
+
+function asksProductInformation(question: string) {
+  const { groundingRequirement } = planChatGrounding(question, hidrasplashCustomerDomain.vocabulary)
+  return groundingRequirement === 'product' || groundingRequirement === 'both'
+}
 
 function objectionReference(message: string, context: HidrasplashNeeds['context'], catalog: CatalogRepository) {
   const explicit = explicitInformationalProductIds(message)
@@ -590,13 +618,14 @@ async function composeObjectionInformation(
     readonly catalog: CatalogRepository
     readonly profile: StoreResponseProfile
     readonly composer: ResponseComposer
-    readonly faqTool: SearchFaqTool
+    readonly policyQuestions: ReadonlySet<string>
+    readonly queryFaq: DeterministicFaqQuery
     readonly quote: (question: string) => ChatResponse | undefined
     readonly language: ConversationLanguage
   },
   messageLimit = CHAT_MAX_MESSAGE_CHARACTERS,
 ) {
-  const { catalog, profile, composer, faqTool, quote, language } = dependencies
+  const { catalog, profile, composer, policyQuestions, queryFaq, quote, language } = dependencies
   const { information, interpretation: { primary, topics } } = needs.objection
   const statements = new Set<string>()
   const sourceIds = new Set<string>()
@@ -617,9 +646,11 @@ async function composeObjectionInformation(
     for (const id of sources) sourceIds.add(id)
   }
   const lookupFaq = async (
-    question: string, selects?: (source: { sourceId: string; title: string }) => boolean, query = question,
+    purpose: FaqQueryPurpose, question: string,
+    selects?: (source: { sourceId: string; title: string }) => boolean,
   ) => {
-    const result = await faqTool.execute({ query: query.slice(0, FAQ_SEARCH_MAX_QUERY_LENGTH) })
+    const result = await queryFaq(purpose, question)
+    if (!result) return undefined
     const matches = result.ok ? result.sources.filter((source) => !selects || selects(source)) : []
     let answer = composer.faq(question, matches.map(({ sourceId }) => sourceId))
     if (answer.status === 'complete' && answer.sourceIds.every((id) => sourceIds.has(id))) return true
@@ -638,16 +669,16 @@ async function composeObjectionInformation(
 
   add(acknowledge)
   const suspended = needs.context.paused || needs.context.interrupted
-  if (topics.includes('freight') && !suspended) {
-    if (primary !== 'freight') add(objectionAcknowledgments.freight)
-    await lookupFaq('Qual é o valor do frete padrão e quando há frete grátis?',
+  if (topics.includes('freight')) {
+    if (!suspended && primary !== 'freight') add(objectionAcknowledgments.freight)
+    await lookupFaq('freight', freightPolicyQuestion,
       ({ sourceId }) => sourceId === profile.shipping?.freeShippingFaq.sourceId ||
-        sourceId === profile.shipping?.standardShippingFaq.sourceId, 'frete grátis')
+        sourceId === profile.shipping?.standardShippingFaq.sourceId)
   }
   if (topics.includes('discount')) {
-    const verified = await lookupFaq('Existem cupons ou descontos além dos preços do catálogo?',
+    const verified = await lookupFaq('discount', discountPolicyQuestion,
       ({ title }) => /\b(?:descontos?|cupom|cupons)\b/.test(normalize(title)))
-    if (!verified && !omitted) add('Não consigo confirmar ou aplicar um desconto nesta conversa.')
+    if (verified === false && !omitted) add('Não consigo confirmar ou aplicar um desconto nesta conversa.')
   }
   if (topics.includes('competitor') && primary !== 'competitor' && !suspended) add(objectionAcknowledgments.competitor)
   const reference = (message: string) => objectionReference(message, needs.context, catalog)
@@ -681,11 +712,9 @@ async function composeObjectionInformation(
       add(quotation.message, quotation.sourceIds)
       continue
     }
-    const asksPolicy = hasFaqTopic(question)
-    if (asksPolicy) {
-      const query = question.replace(/^(?:queria|quero|gostaria de) (?:saber|entender|confirmar)(?: sobre| se)?\s+/i, '')
-      await lookupFaq(question, undefined, query)
-    }
+    const asksPolicy = policyQuestions.has(question)
+    if (asksPolicy) await lookupFaq('question', question)
+    if (!asksProductInformation(question)) continue
     const explicitIds = explicitInformationalProductIds(question)
     if (asksPolicy && explicitIds.length === 0) continue
     const references = explicitIds.length ? explicitIds : [reference(question)?.id]
@@ -887,10 +916,7 @@ export function createChatService(
     async execute(rawInput, execution) {
       const completeEarly = (
         response: ChatResponse,
-        reason:
-          | 'clinical_boundary'
-          | 'contextual_quote'
-          | 'comparison_clarification',
+        reason: Extract<ChatOperationalEvent, { type: 'chat_service_early_completion' }>['reason'],
       ) => {
         observeChatOperation(execution.observer, {
           type: 'chat_service_early_completion',
@@ -903,9 +929,18 @@ export function createChatService(
       const language = createConversationLanguage(received.history)
       const clarify = (decision: Extract<ClarificationDecision, { issue: ClarificationIssue }>, supportingText = '', sourceIds: readonly string[] = []) =>
         controlledClarification(decision, execution.requestId, supportingText, sourceIds, language)
-      if (execution.signal.aborted) {
-        throw new ChatServiceError('REQUEST_CANCELLED')
+      const textResponse = (
+        message: string,
+        details: Pick<Extract<ChatResponse, { type: 'text' }>, 'reason' | 'sourceIds'> = { sourceIds: [] },
+      ) => chatResponseSchema.parse({ type: 'text', message, ...details, requestId: execution.requestId })
+      const undeterminedResponse = () => completeEarly(
+        textResponse('Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.'),
+        'undetermined_intent',
+      )
+      const requireActive = () => {
+        if (execution.signal.aborted) throw new ChatServiceError('REQUEST_CANCELLED')
       }
+      requireActive()
       for (const item of received.cart) {
         if (options.catalog.findById(item.productId) === undefined) {
           throw new ChatServiceError('INVALID_REQUEST')
@@ -928,6 +963,7 @@ export function createChatService(
           'clinical_boundary',
         )
       }
+      if (groundingClauses(received.message).length === 0) return undeterminedResponse()
 
       const followUp = resolveReferenceFollowUp(received, options.catalog)
       if (followUp?.factId !== undefined) {
@@ -957,11 +993,7 @@ export function createChatService(
         (message) => recommendationSubject(message, options.catalog.listAll()),
       )
       const { plan, objection } = needs
-      const { primary, cheaper, cheaperRequest } = objection.interpretation
-      const textResponse = (
-        message: string,
-        details: Pick<Extract<ChatResponse, { type: 'text' }>, 'reason' | 'sourceIds'> = { sourceIds: [] },
-      ) => chatResponseSchema.parse({ type: 'text', message, ...details, requestId: execution.requestId })
+      const { primary, cheaper, cheaperRequest, topics, alternative } = objection.interpretation
       if (objection.action === 'stop') return textResponse(language.reply('stop'))
       if (objection.action === 'pause') return textResponse(language.reply('pause'))
 
@@ -991,18 +1023,51 @@ export function createChatService(
         options.productIndex,
         commercial.constraints,
       )
-      const quote = (message: string) => contextualQuoteResponse(
-        { ...request, message },
-        execution.requestId,
-        options.catalog,
-        composer,
-        needs.context.recommendationIds,
-        (product) => !commercial.needsClarification &&
-          !commercial.rejectedProductIds.has(product.id) &&
-          policy.evaluate(product, createAgentToolExecutionContext(execution.signal)).eligible,
-        language,
-      )
-      const informationDependencies = { catalog: options.catalog, profile, composer, faqTool, quote, language }
+      const quote = (message: string) => {
+        const quoteRequest = requestedQuote(message)
+        if (!quoteRequest) return undefined
+        requireActive()
+        return contextualQuoteResponse(
+          quoteRequest, execution.requestId, options.catalog, composer,
+          needs.context.recommendationIds,
+          (product) => !commercial.needsClarification &&
+            !commercial.rejectedProductIds.has(product.id) &&
+            policy.evaluate(product, createAgentToolExecutionContext(execution.signal)).eligible,
+          language,
+        )
+      }
+      let toolOrdinal = 0
+      const faqRequested = hasFaqIntent(request.message)
+      const policyQuestions = new Set(objection.information.filter(hasFaqIntent))
+      const faqObjections = {
+        freight: topics.includes('freight') && !needs.context.paused && !needs.context.interrupted,
+        discount: topics.includes('discount'),
+      }
+      const queryFaq: DeterministicFaqQuery = async (purpose, question) => {
+        requireActive()
+        const event = {
+          type: 'deterministic_tool', requestId: execution.requestId, ordinal: ++toolOrdinal,
+          toolName: SEARCH_FAQ_TOOL_NAME,
+        } as const
+        const authorized = purpose === 'question' ? policyQuestions.has(question) : faqObjections[purpose]
+        if (!authorized) {
+          observeChatOperation(execution.observer, {
+            ...event, authorization: 'blocked', executed: false, status: 'not_authorized', outcome: 'rejected',
+          })
+          requireActive()
+          return undefined
+        }
+        const query = purpose === 'freight' ? 'frete grátis' : purpose === 'discount' ? discountPolicyQuestion :
+          question.replace(/^(?:queria|quero|gostaria de) (?:saber|entender|confirmar)(?: sobre| se)?\s+/i, '')
+        const result = await faqTool.execute({ query: query.slice(0, FAQ_SEARCH_MAX_QUERY_LENGTH) })
+        observeChatOperation(execution.observer, {
+          ...event, authorization: 'authorized', executed: true,
+          status: result.ok ? 'ok' : 'execution_failed', outcome: result.ok ? result.status : 'failed',
+        })
+        requireActive()
+        return result
+      }
+      const informationDependencies = { catalog: options.catalog, profile, composer, policyQuestions, queryFaq, quote, language }
 
       const fact = plan.presentationIntent === 'text' ? shortProductFact(request.message) : undefined
       if (fact) {
@@ -1017,7 +1082,7 @@ export function createChatService(
       }
 
       const hasExplicitProductList = plan.presentationIntent === 'text' && objection.information.some((question) =>
-        !isQuoteIntent(question) && explicitInformationalProductIds(question).length > 1)
+        asksProductInformation(question) && !requestedQuote(question) && explicitInformationalProductIds(question).length > 1)
       if (objection.action === 'inform' || objection.action === 'explain' || hasExplicitProductList) {
         const answer = await composeObjectionInformation(needs, request.message, acknowledge, informationDependencies)
         const response = textResponse(answer.message || language.reply('unverified'), {
@@ -1026,7 +1091,6 @@ export function createChatService(
         })
         return answer.quoted ? completeEarly(response, 'contextual_quote') : response
       }
-      const { topics, alternative } = objection.interpretation
       const selectionWithInformation = plan.presentationIntent !== 'text' && (primary !== undefined || alternative) &&
         (objection.information.length > 0 || topics.includes('discount') || topics.includes('freight'))
       const quoteResponse = selectionWithInformation ? undefined : quote(request.message)
@@ -1096,7 +1160,7 @@ export function createChatService(
         history: needs.context.history,
       })
       const pending = decision.action === 'ask' || decision.action === 'explain' ? decision : undefined
-      if (pending && (selectionInformation || !hasFaqTopic(request.message))) {
+      if (pending && (selectionInformation || !faqRequested)) {
         const intro = primary === 'product' && needs.context.unresolvedRejection ? '' : acknowledge
         const response = clarify(pending,
           [intro, selectionInformation?.message].filter(Boolean).join('\n\n'), selectionInformation?.sourceIds)
@@ -1104,6 +1168,12 @@ export function createChatService(
           ? completeEarly(response, 'comparison_clarification')
           : response
       }
+      if (clarificationReply(request.message) === 'refused') return textResponse(language.reply('pause'))
+      const groundingRequirement = selectionInformation ? 'product' : pending ? 'faq' : plan.groundingRequirement
+      const authorization = groundingRequirement === 'not_required'
+        ? plan.undetermined ? 'undetermined' : 'none'
+        : groundingRequirement
+      if (authorization === 'undetermined') return undeterminedResponse()
       const registry = createAgentToolRegistry([
         createSearchProductsTool(options.productIndex, policy),
         createGetProductDetailsTool(options.catalog, policy),
@@ -1132,7 +1202,7 @@ export function createChatService(
           if (event.type === 'tool') {
             if (
               event.toolName === undefined ||
-              event.ordinal === undefined ||
+              event.authorization === undefined ||
               event.executed === undefined ||
               event.outcome === undefined
             ) {
@@ -1141,10 +1211,11 @@ export function createChatService(
             observeChatOperation(execution.observer, {
               type: 'orchestrator_tool',
               requestId: execution.requestId,
-              ordinal: event.ordinal,
+              ordinal: ++toolOrdinal,
               toolName: registry.get(event.toolName)?.name ?? 'unknown_tool',
               status: event.status,
               executed: event.executed,
+              authorization: event.authorization,
               outcome: event.outcome,
             })
             return
@@ -1169,9 +1240,13 @@ export function createChatService(
       })
       const result = await orchestrator.run({
         conversation: createConversation(request, commercial),
-        groundingRequirement: selectionInformation ? 'product' : pending ? 'faq' : plan.groundingRequirement,
+        groundingRequirement,
+        authorizedTools: authorizedQueries[authorization],
         signal: execution.signal,
       })
+      if (authorization === 'none' && result.termination === 'INSUFFICIENT_GROUNDING') {
+        return textResponse('Posso ajudar com dúvidas sobre produtos e políticas da loja.')
+      }
       const faqAnswer = result.grounding.faq === 'found'
         ? composer.faq(request.message, result.faqSourceIds)
         : undefined
@@ -1196,7 +1271,7 @@ export function createChatService(
       }
       const selectionQuestion = decision.action === 'search' ? decision.question : undefined
       const missingSelectionScope = selectionQuestion?.priority === 'selection'
-      const rankEligible = () => options.productIndex
+      const rankEligible = () => authorization !== 'product' && authorization !== 'both' ? [] : options.productIndex
         .search(commercial.searchInput, policy, createAgentToolExecutionContext(execution.signal))
         .map((candidate) => candidate.id)
         .filter((id) => !commercial.rejectedProductIds.has(id))

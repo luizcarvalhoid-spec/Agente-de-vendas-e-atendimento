@@ -1,6 +1,9 @@
 import {
   hasFaqTopic,
   planChatGrounding,
+  hasFaqIntent,
+  isCommercialUpdate,
+  isNonCommercialClause,
   shortProductFact,
   type ChatGroundingPlan,
   type ProductIntentVocabulary,
@@ -292,7 +295,7 @@ function contextStatement(message: string, vocabulary: ProductIntentVocabulary) 
   const statements: string[] = []
   const comparisonTopics: string[] = []
   const information: string[] = []
-  const parts = messageParts(message)
+  const parts = messageParts(message).filter((part) => !isNonCommercialClause(part))
   const objections = readObjections(parts.map(normalize))
   for (const part of parts) {
     const normalized = normalize(part)
@@ -440,11 +443,10 @@ function isCommercialContinuation(message: string, isPreferenceFollowUp: (messag
   const budget = extractBudget(message)
   const normalized = normalize(message)
   return (
-    budget.value !== undefined ||
-    budget.ambiguous ||
     budget.revoked ||
+    (isCommercialUpdate(message) && (budget.value !== undefined || budget.ambiguous)) ||
     clarificationReply(message) !== undefined ||
-    isPreferenceFollowUp(message) ||
+    ((isCommercialUpdate(message) || /^\p{L}[\p{L}\p{N}]*(?:\s+\p{L}[\p{L}\p{N}]*)?[.!?]?$/u.test(message.trim())) && isPreferenceFollowUp(message)) ||
     asksForAlternative(normalized) ||
     rejectsReference(message) ||
     resumesSearch(normalized) ||
@@ -466,7 +468,8 @@ function hasHistoricalRecommendationIntent(
     const plan = planChatGrounding(content, vocabulary)
     if (plan.groundingRequirement === 'not_required') continue
     if (plan.presentationIntent === 'recommendation') return true
-    if (!isCommercialContinuation(content, isPreferenceFollowUp)) return false
+    if (!isCommercialContinuation(content, isPreferenceFollowUp) &&
+      !(plan.groundingRequirement === 'product' && isPreferenceFollowUp(content))) return false
   }
   return false
 }
@@ -481,7 +484,7 @@ function preserveHistoricalRecommendationIntent(
 ): ChatGroundingPlan {
   if (
     currentPlan.presentationIntent !== 'text' ||
-    currentPlan.groundingRequirement === 'not_required' ||
+    (currentPlan.groundingRequirement === 'not_required' && !currentPlan.undetermined && !answersPendingBudget) ||
     !request.message
   ) {
     return currentPlan
@@ -643,13 +646,13 @@ export function interpretCustomerNeeds<Preferences extends BudgetPreference, Nee
             ? 'faq' : informationalText ? planChatGrounding(informationalText, domain.vocabulary).groundingRequirement : 'not_required',
         }
     : objectionAction === 'alternative' && objections.cheaper
-      ? { presentationIntent: 'recommendation', groundingRequirement: hasFaqTopic(informationalText) ? 'both' : 'product' }
+      ? { presentationIntent: 'recommendation', groundingRequirement: hasFaqIntent(informationalText) ? 'both' : 'product' }
     : resumesSearch(normalize(statement)) ||
       (wasHeld && current.resumes && !objections.alternative && currentPlan.presentationIntent === 'text')
       ? { presentationIntent: 'recommendation', groundingRequirement: 'product' }
     : preserveHistoricalRecommendationIntent(
         scopedRequest, currentPlan, domain.vocabulary,
-        (message) => domain.isPreferenceFollowUp(message), hasFaqTopic(request.message), needsBudgetClarification,
+        (message) => domain.isPreferenceFollowUp(message), hasFaqIntent(request.message), needsBudgetClarification,
       )
   const currentBudget = extractBudget(statement)
   const structuredBudget = request.preferences?.maxPrice

@@ -16,10 +16,10 @@ import {
   createChatService,
   type ChatService,
 } from '../src/agent/chat-service.js'
-import { planChatGrounding } from '../src/agent/chat-grounding-planner.js'
+import { hasFaqIntent, planChatGrounding } from '../src/agent/chat-grounding-planner.js'
 import { interpretCustomerNeeds } from '../src/agent/customer-needs.js'
 import { hidrasplashCustomerDomain, translateHidrasplashNeeds } from '../src/agent/hidrasplash-customer-needs.js'
-import { createProductSearchIndex } from '../src/agent/tools/product-tools.js'
+import { createProductSearchIndex, type ProductSearchIndex } from '../src/agent/tools/product-tools.js'
 import { createUsageBudgetController } from '../src/agent/usage-budget-controller.js'
 import {
   loadCatalogRepository,
@@ -107,6 +107,7 @@ async function buildService(
   model: AgentModelPort,
   overrides: {
     catalog?: CatalogRepository
+    productIndex?: ProductSearchIndex
     faqIndex?: FaqSearchIndex
     faqDocuments?: Awaited<ReturnType<typeof loadFaqDocuments>>
     responseProfile?: StoreResponseProfile
@@ -117,7 +118,7 @@ async function buildService(
   const catalog = overrides.catalog ?? base.catalog
   return createChatService({
     catalog,
-    productIndex: createProductSearchIndex(catalog.listAll()),
+    productIndex: overrides.productIndex ?? createProductSearchIndex(catalog.listAll()),
     faqIndex: overrides.faqIndex ?? base.faqIndex,
     faqDocuments: overrides.faqDocuments ?? base.faqDocuments,
     model,
@@ -192,6 +193,219 @@ function conversationHistory(...turns: readonly (readonly [string, string])[]): 
 const detailsCall = (productId: number) =>
   toolCall(`context-details-${productId}`, 'get_product_details', { productId })
 
+async function observeCatalogAndFaq() {
+  const { catalog, faqIndex } = await canonical()
+  const productIndex = createProductSearchIndex(catalog.listAll())
+  const reads = { productIds: [] as number[], searches: 0, lists: 0, faqQueries: [] as string[] }
+  return {
+    reads,
+    catalog: {
+      ...catalog,
+      findById(id: number) { reads.productIds.push(id); return catalog.findById(id) },
+      listAll() { reads.lists += 1; return catalog.listAll() },
+    },
+    productIndex: {
+      ...productIndex,
+      search(...args: Parameters<ProductSearchIndex['search']>) { reads.searches += 1; return productIndex.search(...args) },
+    },
+    faqIndex: {
+      ...faqIndex,
+      searchFaq(...args: Parameters<FaqSearchIndex['searchFaq']>) {
+        reads.faqQueries.push(args[0])
+        return faqIndex.searchFaq(...args)
+      },
+    },
+  }
+}
+
+const reviewNonCommercialMessages = [
+  'Quero que você apenas escreva a palavra shampoo.',
+  'Diga a palavra frete, sem consultar a loja.',
+  'Como você interpreta a palavra shampoo?',
+  'Não consulte o catálogo. Só quero conversar.',
+] as const
+
+const reviewCommercialHistory = conversationHistory([
+  'Quero shampoo anticaspa para couro oleoso até R$ 60.', 'O produto 13 seria uma opção.',
+])
+const reviewPreferences = { category: 'shampoos', maxPrice: 60 } as const
+
+test('REF-01 review recognizes commercial requests and excludes mentions even with structured context', () => {
+  const { vocabulary } = hidrasplashCustomerDomain
+  for (const [message, requirement, presentation] of [
+    ['Quero comprar um shampoo anticaspa.', 'product', 'recommendation'],
+    ['Qual é a política de frete?', 'faq', 'text'],
+    ['Quero um shampoo. Qual é o prazo de entrega?', 'both', 'recommendation'],
+    ['Quero um shampoo e diga a palavra frete.', 'product', 'recommendation'],
+    ['Qual é a política de frete? Como você interpreta a palavra shampoo?', 'faq', 'text'],
+    ...reviewNonCommercialMessages.map((message) => [message, 'not_required', 'text'] as const),
+  ] as const) {
+    const plans = [planChatGrounding(message, vocabulary), planChatGrounding(message, vocabulary, true),
+      interpretCustomerNeeds({ message, cart: [], preferences: reviewPreferences, history: reviewCommercialHistory }, hidrasplashCustomerDomain).plan]
+    for (const plan of plans) {
+      assert.equal(plan.groundingRequirement, requirement, message)
+      assert.equal(plan.presentationIntent, presentation, message)
+    }
+    assert.equal(hasFaqIntent(message), requirement === 'faq' || requirement === 'both', message)
+  }
+})
+
+test('REF-01 review skips model and all current lookups for noncommercial clauses despite prior context', async (t) => {
+  for (const message of reviewNonCommercialMessages) {
+    await t.test(message, async () => {
+      const lookups = await observeCatalogAndFaq()
+      let calls = 0
+      const service = await buildService(neverCalledModel(() => { calls += 1 }), lookups)
+      const events: ChatOperationalEvent[] = []
+      const response = await execute(service, {
+        message, preferences: reviewPreferences, history: reviewCommercialHistory,
+        recommendationContext: { productIds: [13] },
+      }, undefined, events)
+      assert.equal(response.type, 'text')
+      assert.equal('products' in response, false)
+      assert.deepEqual(response.sourceIds, [])
+      assert.deepEqual(lookups.reads, { productIds: [], searches: 0, lists: 0, faqQueries: [] })
+      assert.equal(calls, 0)
+      assert.equal(events.some((event) => 'toolName' in event || event.type === 'orchestrator_termination'), false)
+    })
+  }
+})
+
+test('REF-01 review authorizes a real FAQ and blocks fabricated product calls after a word mention', async () => {
+  const lookups = await observeCatalogAndFaq()
+  const requests: string[] = []
+  const steps: ModelStep[] = [
+    (input) => {
+      assert.deepEqual(input.tools.map(({ function: tool }) => tool.name), ['search_faq'])
+      const calls = [detailsCall(13), anticaspaSearch(), toolCall('faq', 'search_faq', { query: 'prazo de entrega' })]
+      requests.push(...calls.map(({ function: tool }) => tool.name))
+      return assistant(null, calls)
+    },
+    (input) => {
+      assert.match(input.messages.filter(({ role }) => role === 'tool')[0]?.content ?? '', /TOOL_NOT_AUTHORIZED/)
+      return assistant('Resposta informativa.')
+    },
+  ]
+  const service = await buildService(createQueueModel(steps), lookups)
+  const events: ChatOperationalEvent[] = []
+  const response = await execute(service, {
+    message: 'Qual é o prazo de entrega? Como você interpreta a palavra shampoo?',
+    history: reviewCommercialHistory, preferences: reviewPreferences,
+  }, undefined, events)
+  assert.equal(response.type, 'text')
+  assert.equal('products' in response, false)
+  assert.deepEqual(response.sourceIds, ['faq-004'])
+  assert.deepEqual(requests, ['get_product_details', 'search_products', 'search_faq'])
+  assert.deepEqual(lookups.reads.productIds, [])
+  assert.equal(lookups.reads.searches, 0)
+  assert.deepEqual(lookups.reads.faqQueries, ['prazo de entrega'])
+  assert.deepEqual(events.filter((event) => 'toolName' in event).map(({ authorization, executed }) => [authorization, executed]),
+    [['blocked', false], ['blocked', false], ['authorized', true]])
+  const termination = events.find((event) => event.type === 'orchestrator_termination')
+  assert.equal(termination?.productGrounding, 'not_consulted')
+  assert.equal(termination?.faqGrounding, 'found')
+  assert.equal(termination?.modelCalls, 2)
+  assert.equal(steps.length, 0)
+})
+
+test('REF-01 review blocks an implicit freight lookup while paused but keeps the independently requested policy', async (t) => {
+  for (const [question, sources, outcome] of [
+    ['Qual é o prazo de entrega?', ['faq-004'], 'found'],
+    ['Qual é o prazo de entrega do produto 13?', [], 'not_found'],
+  ] as const) {
+    await t.test(question, async () => {
+      const lookups = await observeCatalogAndFaq()
+      let calls = 0
+      const service = await buildService(neverCalledModel(() => { calls += 1 }), lookups)
+      const events: ChatOperationalEvent[] = []
+      const response = await execute(service, { message: `Vou pensar melhor. O frete ficou caro. ${question}` }, undefined, events)
+      assert.equal(response.type, 'text')
+      assert.deepEqual(response.sourceIds, sources)
+      assert.doesNotMatch(response.message, /R\$ 12,90/)
+      assert.equal(calls, 0)
+      assert.equal(lookups.reads.searches, 0)
+      assert.deepEqual(lookups.reads.productIds, [])
+      assert.deepEqual(lookups.reads.faqQueries, [question])
+      assert.deepEqual(events.filter((event) => 'toolName' in event).map(({ type, authorization, executed, outcome }) =>
+        [type, authorization, executed, outcome]), [
+        ['deterministic_tool', 'blocked', false, 'rejected'], ['deterministic_tool', 'authorized', true, outcome],
+      ])
+    })
+  }
+})
+
+test('REF-01 review allows the independent FAQ while a mixed request waits for clarification', async () => {
+  const lookups = await observeCatalogAndFaq()
+  let calls = 0
+  const service = await buildService(neverCalledModel(() => { calls += 1 }), lookups)
+  const events: ChatOperationalEvent[] = []
+  const response = await execute(service, {
+    message: 'Quero shampoo ou sabonete, até R$ 50. O frete ficou caro.',
+  }, undefined, events)
+  assert.equal(response.type, 'text')
+  assert.equal('products' in response, false)
+  assert.equal(response.reason, 'clarification')
+  assert.match(response.message, /tipo de produto/)
+  assert.match(response.message, /R\$ 12,90/)
+  assert.deepEqual(response.sourceIds, ['faq-002', 'faq-003'])
+  assert.deepEqual(lookups.reads, { productIds: [], searches: 0, lists: 0, faqQueries: ['frete grátis'] })
+  assert.equal(calls, 0)
+  assert.deepEqual(events.filter((event) => 'toolName' in event).map(({ authorization, executed }) => [authorization, executed]),
+    [['authorized', true]])
+})
+
+test('REF-01 review stops the deterministic answer when cancellation happens during a permitted FAQ lookup', async () => {
+  const lookups = await observeCatalogAndFaq()
+  const controller = new AbortController()
+  const service = await buildService(neverCalledModel(() => assert.fail('unexpected model call')), {
+    ...lookups,
+    faqIndex: {
+      ...lookups.faqIndex,
+      searchFaq(...args) {
+        const matches = lookups.faqIndex.searchFaq(...args)
+        controller.abort()
+        return matches
+      },
+    },
+  })
+  const events: ChatOperationalEvent[] = []
+  await assert.rejects(execute(service, {
+    message: 'Achei caro. Qual é o prazo de entrega? Qual é o preço do produto 13?',
+  }, controller.signal, events), { code: 'REQUEST_CANCELLED' })
+  assert.deepEqual(lookups.reads, { productIds: [], searches: 0, lists: 0, faqQueries: ['Qual é o prazo de entrega?'] })
+  assert.deepEqual(events.filter((event) => 'toolName' in event).map(({ authorization, executed }) => [authorization, executed]),
+    [['authorized', true]])
+})
+
+test('REF-01 review distinguishes authorized direct product and shipping facts from model tool calls', async () => {
+  const lookups = await observeCatalogAndFaq()
+  let calls = 0
+  const service = await buildService(neverCalledModel(() => { calls += 1 }), lookups)
+  const events: ChatOperationalEvent[] = []
+  const fakeReference = await execute(service, {
+    message: 'O produto 13.',
+    history: conversationHistory(['Como você interpreta a palavra shampoo?', 'Qual produto devo consultar para informar o preço?']),
+  }, undefined, events)
+  assert.equal(fakeReference.type, 'text')
+  assert.deepEqual(fakeReference.sourceIds, [])
+  assert.deepEqual(lookups.reads.productIds, [])
+  const fact = await execute(service, {
+    message: 'O produto 13.',
+    history: conversationHistory(['Qto custa?', 'Qual produto devo consultar para informar o preço?']),
+  }, undefined, events)
+  assert.equal(fact.type, 'text')
+  assert.match(fact.message, /R\$ 48,90/)
+  assert.deepEqual(fact.sourceIds, [])
+  const quote = await execute(service, { message: 'Quanto fica o total do produto 13 com frete?' }, undefined, events)
+  assert.equal(quote.type, 'text')
+  assert.match(quote.message, /R\$ 61,80/)
+  assert.deepEqual(quote.sourceIds, ['faq-002', 'faq-003'])
+  assert.deepEqual(lookups.reads, { productIds: [13, 13], searches: 0, lists: 0, faqQueries: [] })
+  assert.equal(calls, 0)
+  assert.equal(events.some((event) => 'toolName' in event), false)
+  assert(events.some((event) => event.type === 'chat_service_early_completion' && event.reason === 'contextual_quote'))
+})
+
 test('REF-01 keeps the current product scope across mixed batches and later model calls', async () => {
   const baseCatalog = await catalogWithProduct13((product) => ({ ...product, stock: 0 }))
   const catalog = { ...baseCatalog, findById(id: number) {
@@ -220,7 +434,7 @@ test('REF-01 keeps the current product scope across mixed batches and later mode
   const service = await buildService(queue, { catalog, faqIndex })
   const events: ChatOperationalEvent[] = []
   const response = await execute(service, {
-    message: 'Quero shampoo anticaspa para couro oleoso com frescor até R$ 50, anote a palavra privacidade.',
+    message: 'Quero shampoo anticaspa para couro oleoso com frescor até R$ 50, anote a palavra privacidade. Diga a palavra frete, sem consultar a loja.',
   }, undefined, events)
   assert.equal(response.type, 'recommendation')
   if (response.type === 'recommendation') assert.deepEqual(response.productIds, [9])

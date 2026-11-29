@@ -3,6 +3,7 @@ import {
   planChatGrounding,
   hasFaqIntent,
   isCommercialUpdate,
+  isNonCommercialClause,
   shortProductFact,
   type ChatGroundingPlan,
   type ProductIntentVocabulary,
@@ -294,7 +295,7 @@ function contextStatement(message: string, vocabulary: ProductIntentVocabulary) 
   const statements: string[] = []
   const comparisonTopics: string[] = []
   const information: string[] = []
-  const parts = messageParts(message)
+  const parts = messageParts(message).filter((part) => !isNonCommercialClause(part))
   const objections = readObjections(parts.map(normalize))
   for (const part of parts) {
     const normalized = normalize(part)

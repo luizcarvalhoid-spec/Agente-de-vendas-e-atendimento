@@ -80,8 +80,20 @@ const productFact = /^(?:(?:qual|quais) (?:e |sao )?(?:o |a |os |as )?(?:estoque
 const asksForSelection = /^(?:quero|queria|preciso de|procuro|busco|(?:estou|to) (?:procurando|buscando)|prefiro|(?:me )?(?:recomende|indique|compare|mostre))\b(?! (?:saber|entender|confirmar|informacoes|explicacoes|detalhes|frete|entrega|troca|devolucao|reembolso|cupom|desconto)\b)/
 const mixedPolicyRequest = /\b(?:(?:com|sem) frete(?: gratis)?|(?:e|tambem) (?:o |a |os |as )?(?:frete|entrega|prazo de entrega|politica de troca|formas de pagamento))\b/
 
+const nonCommercialRequests = [
+  /^(?:(?:quero|queria) que (?:voce )?)?(?:(?:so|apenas) )?(?:diga|escreva|repita) (?:a |o )?(?:palavra|termo|expressao)\b/,
+  /^(?:como (?:voce )?(?:interpreta|entende|escreve|pronuncia)|o que significa) (?:a |o )?(?:palavra|termo|expressao)\b/,
+  /^(?:quero|queria|vamos) (?:so |apenas )?conversar$/,
+  /^nao consulte (?:o catalogo|a loja)$/,
+]
+
+export function isNonCommercialClause(message: string) {
+  return matchesAny(normalize(message).replace(requestPrefix, ''), nonCommercialRequests)
+}
+
 export function groundingClauses(message: string) {
   return message.split(/(?<=[.!?])\s+|(?<=;)\s*|[:,]\s*(?=(?:e\s+)?(?:qual|quais|quanto|como|ser[aá] que|se eu)\b)|\s+e\s+(?=(?:tamb[eé]m\s+)?(?:qual|quais|quanto|como|diga|saber|(?:queria|quero) saber|voc[eê]s (?:entregam|enviam|aceitam))\b)/i)
+    .filter((clause) => clause.trim() && !isNonCommercialClause(clause))
 }
 
 export function isCommercialUpdate(message: string) {

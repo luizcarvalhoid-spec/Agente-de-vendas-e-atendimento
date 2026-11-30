@@ -3,6 +3,7 @@ import { DEMO_SHIPPING_RULES } from '../commercial/demo-commercial-rules.js'
 import type { FaqDocument } from '../knowledge/faq-document-schema.js'
 import type { CommercialPresentationContext, StoreResponseProfile } from './chat-response-composer.js'
 import { hidrasplashConsultativeProfile } from './hidrasplash-consultative-profile.js'
+import { matchRationalePreference, rationalePreferenceLabel } from './hidrasplash-rationale-preferences.js'
 
 function normalize(value: string) {
   return value
@@ -35,93 +36,72 @@ const concernLabels = {
   'acumulo-de-residuos': 'o cuidado com acúmulo de resíduos',
 } as const
 
-function canonicalProductText(product: Product) {
-  return normalize(
-    [
-      product.name,
-      product.variant.name,
-      product.variant.profile,
-      ...(product.variant.sensoryNotes ?? []),
-      ...product.tags,
-    ].join(' '),
-  )
-}
+const skinLabels = {
+  normal: 'pele de perfil normal', seca: 'pele seca', oleosa: 'pele oleosa',
+  mista: 'pele mista', sensivel: 'pele de perfil sensível', todos: 'diferentes tipos de pele',
+} as const
 
-const sensoryEvidence = [
-  {
-    requested: /\b(?:frescor|refrescante)\b/,
-    canonical: /\bfresc/,
-    label: 'a preferência por frescor',
-  },
-  {
-    requested: /\bcitrico\b/,
-    canonical: /\bcitric/,
-    label: 'a preferência por um perfil cítrico',
-  },
-  {
-    requested: /\bherbal\b/,
-    canonical: /\bherbal\b/,
-    label: 'a preferência por um perfil herbal',
-  },
-  {
-    requested: /\bsuave\b/,
-    canonical: /\bsuav/,
-    label: 'a preferência por uma experiência suave',
-  },
-  {
-    requested: /\bintenso\b/,
-    canonical: /\bintens/,
-    label: 'a preferência por uma experiência intensa',
-  },
-  {
-    requested: /\bhortela\b/,
-    canonical: /\bhortela\b/,
-    label: 'a preferência por hortelã',
-  },
-  {
-    requested: /\blimao\b/,
-    canonical: /\blimao\b/,
-    label: 'a preferência por limão',
-  },
-] as const
+const objectives = {
+  anticaspa: 'o objetivo anticaspa', hidratacao: 'a busca por hidratação', nutricao: 'a busca por nutrição',
+  'controle-de-oleosidade': 'o controle de oleosidade', reconstrucao: 'a busca por reconstrução cosmética',
+  barra: 'a busca por sabonete em barra', liquido: 'a busca por sabonete líquido',
+} as Readonly<Partial<Record<Product['subcategory'], string>>>
+
+const bodyConcerns = {
+  ressecamento: 'o cuidado com ressecamento', sensibilidade: 'o cuidado com sensibilidade',
+  aspereza: 'o cuidado com aspereza', 'limpeza-suave': 'a busca por limpeza suave',
+  nutricao: 'a busca por nutrição', relaxamento: 'a busca por um perfil relaxante',
+  revitalizacao: 'a busca por revitalização cosmética',
+} as const
 
 function recommendationReasons(
   product: Product,
   context: CommercialPresentationContext,
 ) {
-  const reasons: string[] = []
   const input = context.searchInput
-  let concernReason: string | undefined
+  let compatibility: string | undefined
+  let purpose: string | undefined
 
   if (product.applicationArea === 'hair') {
     const matchedScalp = input.scalpTypes?.find(
       (type) =>
-        product.scalpTypes.includes(type) || product.scalpTypes.includes('todos'),
+        (product.scalpTypes.includes(type) || product.scalpTypes.includes('todos')) &&
+        !product.restrictions?.some((code) => code === `evitar-couro-cabeludo-${type}`),
     )
+    const matchedHair = input.hairTypes?.find((type) => type !== 'todos' &&
+      (product.hairTypes.includes(type) || product.hairTypes.includes('todos')))
     if (matchedScalp) {
-      reasons.push(
-        `tem posicionamento comercial para ${scalpLabels[matchedScalp]}`,
-      )
+      compatibility = scalpLabels[matchedScalp]
+    } else if (matchedHair) {
+      compatibility = `cabelos ${matchedHair}`
     }
-
-    const matchedConcern = input.hairConcerns?.find((concern) =>
-      product.concerns.includes(concern),
-    )
-    if (matchedConcern) {
-      concernReason = `está alinhado com ${concernLabels[matchedConcern]}`
-    }
+    const matchedConcern = input.hairConcerns?.find((concern) => product.concerns.includes(concern))
+    if (matchedConcern) purpose = concernLabels[matchedConcern]
+  } else {
+    const matchedSkin = input.skinTypes?.find((type) => product.skinTypes.includes(type) || product.skinTypes.includes('todos'))
+    if (matchedSkin) compatibility = skinLabels[matchedSkin]
+    const matchedConcern = input.bodyConcerns?.find((concern) => product.bodyConcerns.includes(concern))
+    if (matchedConcern) purpose = bodyConcerns[matchedConcern]
   }
+  if (input.subcategory === product.subcategory) purpose = objectives[input.subcategory] ?? purpose
 
-  const requestedSensory = normalize(context.sensoryTerms.join(' '))
-  const productText = canonicalProductText(product)
-  const sensory = sensoryEvidence.find(
-    (evidence) =>
-      evidence.requested.test(requestedSensory) &&
-      evidence.canonical.test(productText),
-  )
-  if (sensory) reasons.push(`combina com ${sensory.label}`)
-
-  return { primary: reasons, secondary: concernReason ? [concernReason] : [] }
+  const ranked = [...(context.preferenceEvidence ?? [])].sort((left, right) => right.turn - left.turn)
+    .map((evidence) => ({ ...evidence, reason: matchRationalePreference(product, evidence.value) }))
+  const matches = ranked.flatMap(({ reason }) => reason ? [reason] : [])
+  const [preferred, ...otherPreferences] = matches
+  const unsupported = ranked.find(({ reason, origin, value }) => !reason && origin === 'declared' && value.includes('-'))
+  const missing = unsupported && rationalePreferenceLabel(unsupported.value)
+  const objective = purpose ? [`está alinhado com ${purpose}`] : []
+  const primary = [compatibility ? `tem posicionamento comercial para ${compatibility}` : undefined, preferred]
+    .filter((reason): reason is string => reason !== undefined)
+  const excludesIngredients = input.incompatibleIngredientIds?.length && product.ingredients?.length &&
+    input.incompatibleIngredientIds.every((id) => product.ingredients?.every((ingredient) => ingredient.id !== id))
+  return {
+    primary,
+    secondary: [...objective, ...otherPreferences],
+    restrictions: excludesIngredients ? ['tem uma formulação demonstrativa registrada que não lista os ingredientes excluídos'] : [],
+    ...(missing ? { limitation: `O catálogo não confirma o perfil de ${missing} nesta opção.` } : {}),
+  }
 }
 
 function clinicalBoundary(

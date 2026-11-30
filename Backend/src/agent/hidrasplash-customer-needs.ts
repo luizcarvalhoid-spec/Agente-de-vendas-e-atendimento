@@ -19,6 +19,7 @@ import {
   normalize,
   rejectedProductQuestion,
   resolveContextNeed,
+  resolveContextValueEntries,
   resolveContextValues,
   shortBudgetAnswer,
   type CustomerNeeds,
@@ -26,6 +27,11 @@ import {
   type CustomerNeedsRequest,
   type Need,
 } from './customer-needs.js'
+import {
+  rationalePreferencesConflict,
+  readRationalePreferenceUpdate,
+  suppressedRationalePreferences,
+} from './hidrasplash-rationale-preferences.js'
 import {
   PRODUCT_SEARCH_MAX_QUERY_LENGTH,
   searchProductsToolInputSchema,
@@ -391,6 +397,16 @@ function interpretHidrasplashNeeds(request: CustomerNeedsRequest<ChatPreferences
     sensoryUpdate(request.message, { ...attributes, rankingText: removeSensoryTerms(rankingText, suppressed) }),
   )
   const effectiveSensory = needValue(sensory)?.filter((term) => !suppressed.includes(term))
+  const suppressedRationale = suppressedRationalePreferences([
+    ...(needValue(ingredientExclusions) ?? []),
+    ...(needValue(preferredIngredientExclusions) ?? []),
+    ...(needValue(mandatory) ?? []),
+  ])
+  const rationaleUpdate = ({ rankingText, clauses }: ReturnType<typeof readAttributeNeeds>) =>
+    readRationalePreferenceUpdate(rankingText, clauses.map(({ term }) => term))
+  const rationalePreferences = resolveContextValueEntries(priorAttributes.map(rationaleUpdate),
+    rationaleUpdate(attributes), String, rationalePreferencesConflict,
+  ).filter(({ value }) => !suppressedRationale.includes(value))
   let priorConcerns: readonly ProductConcern[] | undefined
   for (const { rankingText, negatedScalpTypes } of priorAttributes) {
     priorConcerns = inferHairConcerns(rankingText) ?? withoutNegatedScalpConcerns(priorConcerns, negatedScalpTypes)
@@ -442,6 +458,7 @@ function interpretHidrasplashNeeds(request: CustomerNeedsRequest<ChatPreferences
       skinTypes: needFrom(preferences.skinTypes),
       bodyConcerns: needFrom(preferences.bodyConcerns),
       preferredIngredientExclusions,
+      rationalePreferences,
     },
     restrictions: {
       ingredientExclusions,
@@ -501,7 +518,7 @@ export function translateHidrasplashNeeds(
   needs: HidrasplashNeeds,
   request: Pick<ChatRequest, 'cart' | 'message'>,
   productIndex: ProductSearchIndex,
-  alternative?: Pick<Product, 'id' | 'category' | 'subcategory'> & { readonly maxPrice: number },
+  alternative?: Pick<Product, 'id' | 'category' | 'subcategory' | 'price'> & { readonly maxPrice: number },
 ) {
   const { budget, domain } = needs
   const category = needValue(domain.category) ?? alternative?.category
@@ -634,7 +651,12 @@ export function translateHidrasplashNeeds(
     constraints,
     searchInput,
     toolPreferences: toolPreferences.data,
-    presentation: { searchInput: { ...searchInput, maxPrice: declaredMaximum }, sensoryTerms: effectiveSensoryTerms },
+    presentation: {
+      searchInput: { ...searchInput, maxPrice: declaredMaximum },
+      sensoryTerms: effectiveSensoryTerms,
+      preferenceEvidence: domain.preferences.rationalePreferences,
+      ...(alternative ? { priceReference: { id: alternative.id, price: alternative.price } } : {}),
+    },
     rejectedProductIds: new Set([...needs.exclusions.declared, ...needs.exclusions.inferred,
       ...(alternative ? [alternative.id] : [])]),
     issues,

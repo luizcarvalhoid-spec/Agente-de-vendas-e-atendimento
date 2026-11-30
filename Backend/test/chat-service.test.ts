@@ -193,6 +193,94 @@ function conversationHistory(...turns: readonly (readonly [string, string])[]): 
 const detailsCall = (productId: number) =>
   toolCall(`context-details-${productId}`, 'get_product_details', { productId })
 
+test('REF-02 prioritizes the verified update while preserving the selected product and tool boundary', async () => {
+  const initial = 'Quero shampoo anticaspa para couro oleoso, cítrico e refrescante, até R$ 50,00.'
+  const update = 'Mudei: agora meu limite é R$ 47,00 e prefiro uma limpeza mais intensa.'
+  const events: ChatOperationalEvent[] = []
+  const steps: ModelStep[] = [
+    assistant(null, [detailsCall(13)]), assistant('Produto consultado.'),
+    (input) => {
+      assert.match(input.messages.at(-1)?.content ?? '', /"maxPrice":47/)
+      assert.deepEqual(input.tools.map(({ function: tool }) => tool.name), ['search_products', 'get_product_details'])
+      return assistant(null, [detailsCall(13), detailsCall(9), toolCall('unrelated', 'search_faq', { query: 'frete' })])
+    },
+    assistant('O produto custa R$ 1,00 e a entrega é garantida.'),
+    assistant(null, [detailsCall(9)]), assistant('Repita a justificativa completa.'),
+  ]
+  const service = await buildService(createQueueModel(steps))
+  const before = await execute(service, { message: initial })
+  assert.equal(before.type, 'recommendation')
+  assert.deepEqual(before.productIds, [13])
+  assert.match(before.message, /preferência por frescor/)
+  const history = conversationHistory([initial, before.message])
+  const after = await execute(service, { message: update, history }, undefined, events)
+  assert.equal(after.type, 'recommendation')
+  assert.deepEqual(after.productIds, [9])
+  assert.equal(after.products[0]?.price, 46.9)
+  assert.equal(after.products[0]?.stock, 12)
+  assert.deepEqual(after.sourceIds, [])
+  assert.match(after.message, /couro cabeludo.*oleosidade.*preferência por limpeza intensa.*R\$ 47,00/)
+  assert.doesNotMatch(after.message, /preferência por frescor|R\$ 50,00|R\$ 1,00|entrega é garantida/)
+  assert.equal(recommendationSubject(after.message, (await canonical()).catalog.listAll()), 9)
+  const denied = events.filter((event) => 'toolName' in event && event.toolName === 'search_faq')
+  assert.equal(denied.length, 1)
+  const [attempt] = denied
+  assert(attempt && 'toolName' in attempt)
+  assert.equal(attempt.authorization, 'blocked')
+  assert.equal(attempt.executed, false)
+  assert.equal(events.find((event) => event.type === 'orchestrator_termination')?.modelCalls, 2)
+
+  const why = await execute(service, {
+    message: 'Por que essa é sua recomendação?', history: [...history, ...conversationHistory([update, after.message])],
+  })
+  assert.equal(why.type, 'recommendation')
+  assert.deepEqual(why.productIds, [9])
+  assert.match(why.message, /limpeza intensa.*objetivo anticaspa/)
+  assert.equal((why.message.match(/preferência por limpeza intensa/g) ?? []).length, 1)
+  assert.equal(steps.length, 0)
+})
+
+test('REF-02 keeps only supported reasons and retains verified shipping information', async () => {
+  const steps = [
+    assistant(null, [detailsCall(9), toolCall('delivery', 'search_faq', { query: 'prazo de entrega' })]),
+    assistant('A fragrância é intensa e chega hoje.'),
+  ]
+  const service = await buildService(createQueueModel(steps))
+  const response = await execute(service, {
+    message: 'Mudei: agora meu limite é R$ 47,00 e prefiro fragrância intensa. Qual é o prazo de entrega?',
+    history: conversationHistory([
+      'Quero shampoo anticaspa para couro oleoso com frescor, até R$ 50.',
+      'Produto consultado. A fragrância é intensa e o cliente prefere hortelã.',
+    ]),
+  })
+  assert.equal(response.type, 'recommendation')
+  assert.deepEqual(response.productIds, [9])
+  assert.match(response.message, /preferência por frescor/)
+  assert.match(response.message, /catálogo não confirma o perfil de fragrância intensa/)
+  assert.doesNotMatch(response.message, /preferência por fragrância intensa|preferência por hortelã|chega hoje/)
+  assert.deepEqual(response.sourceIds, ['faq-004'])
+  assert.match(response.message, /dias úteis/)
+  assert.equal(steps.length, 0)
+})
+
+test('REF-02 uses a registered formula to explain an exclusion without a clinical guarantee', async () => {
+  const service = await buildService(createQueueModel([
+    (input) => {
+      assert.match(input.messages.at(-1)?.content ?? '', /"incompatibleIngredientIds":\["zinco-pca"\]/)
+      return assistant(null, [detailsCall(9), detailsCall(10)])
+    },
+    assistant('Alergia é impossível.'),
+  ]))
+  const response = await execute(service, {
+    message: 'Por que essa é sua recomendação?',
+    history: conversationHistory(['Quero shampoo anticaspa para couro oleoso sem zinco PCA até R$ 60.', 'Consultei o catálogo.']),
+  })
+  assert.equal(response.type, 'recommendation')
+  assert.deepEqual(response.productIds, [10])
+  assert.match(response.message, /formulação demonstrativa registrada que não lista os ingredientes excluídos/)
+  assert.doesNotMatch(response.message, /alergia|garant|cura|segurança clínica/i)
+})
+
 async function observeCatalogAndFaq() {
   const { catalog, faqIndex } = await canonical()
   const productIndex = createProductSearchIndex(catalog.listAll())
@@ -1193,6 +1281,7 @@ test('HUM-06 searches cheaper canonical alternatives without changing the declar
   assert.equal(response.products[0].price, 43.9)
   assert.ok(response.products[0].stock > 0)
   assert.match(response.message, /R\$ 60,00/)
+  assert.match(response.message, /R\$ 5,00 a menos que a opção de referência/)
   assert.doesNotMatch(response.message, /R\$ 48,89|desconto/)
   assert.match(contextInputs[0]!, /"maxPrice":48\.89/)
   assert.match(contextInputs[0]!, /"incompatibleIngredientIds":\["zinco-pca"\]/)
@@ -1202,6 +1291,7 @@ test('HUM-06 searches cheaper canonical alternatives without changing the declar
   })
   assert.equal(next.type, 'recommendation')
   assert.deepEqual(next.productIds, [10])
+  assert.doesNotMatch(next.message, /a menos que|R\$ 48,89/)
   assert.match(contextInputs[1]!, /"maxPrice":60/)
 })
 
@@ -1216,6 +1306,7 @@ test('HUM-06 asks for an unambiguous price reference, then keeps the recorded re
   assert.equal(question.type, 'text')
   assert.equal(question.reason, 'clarification')
   assert.match(question.message, /qual produto você quer uma opção mais barata/)
+  assert.doesNotMatch(question.message, /a menos que|R\$/)
   assert.equal(calls, 0)
   const explicitPair = await execute(service, { message: 'Tem algo mais barato que os produtos 9 e 13?', history: prior })
   assert.equal(explicitPair.type, 'text')

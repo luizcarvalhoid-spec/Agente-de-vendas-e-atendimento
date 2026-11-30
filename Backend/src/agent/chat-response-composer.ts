@@ -11,6 +11,7 @@ import { CHAT_MAX_SOURCES } from '../contracts/chat.js'
 import type { FaqDocument } from '../knowledge/faq-document-schema.js'
 import type { ConsultativeAgentProfile } from './consultative-agent-policy.js'
 import { createConversationLanguage } from './conversation-language.js'
+import type { ContextValueEntry } from './customer-needs.js'
 import type { SearchProductsInput } from './tools/product-tools.js'
 
 export { recommendationSubject } from './conversation-language.js'
@@ -18,6 +19,8 @@ export { recommendationSubject } from './conversation-language.js'
 export interface CommercialPresentationContext {
   readonly searchInput: SearchProductsInput
   readonly sensoryTerms: readonly string[]
+  readonly preferenceEvidence?: readonly ContextValueEntry<string>[]
+  readonly priceReference?: Pick<Product, 'id' | 'price'>
 }
 
 export interface FaqComposition {
@@ -70,7 +73,12 @@ export interface StoreResponseProfile extends ConsultativeAgentProfile {
     readonly recommendationReasons?: (
       product: Product,
       context: CommercialPresentationContext,
-    ) => { readonly primary: readonly string[]; readonly secondary: readonly string[] }
+    ) => {
+      readonly primary: readonly string[]
+      readonly secondary: readonly string[]
+      readonly restrictions?: readonly string[]
+      readonly limitation?: string
+    }
     readonly presentFaq?: (document: FaqDocument) => string
     readonly clinicalBoundary?: (
       question: string,
@@ -195,17 +203,27 @@ export function createChatResponseComposer(
       const price = priceToCents(product.price)
       const budget = context.searchInput.maxPrice
       const budgetCents = budget === undefined ? undefined : priceToCents(budget)
-      if (price !== undefined && budgetCents !== undefined && price <= budgetCents) {
-        primary.push(
-          `custa ${formatCommercialCents(price)}, dentro do limite de ${formatCommercialCents(budgetCents)}`,
-        )
+      const reference = context.priceReference
+      const referenceCents = reference && reference.id !== product.id ? priceToCents(reference.price) : undefined
+      if (price !== undefined) {
+        const budgetReason = budgetCents !== undefined && price <= budgetCents
+          ? `dentro do limite de ${formatCommercialCents(budgetCents)}` : undefined
+        const savings = referenceCents !== undefined && price < referenceCents
+          ? `${formatCommercialCents(referenceCents - price)} a menos que a opção de referência` : undefined
+        if (budgetReason || savings) {
+          primary.push([`custa ${formatCommercialCents(price)}`, budgetReason, savings].filter(Boolean).join(', '))
+        }
       }
-      const explanation = joinNatural([...primary, ...(reasons?.secondary ?? [])].slice(0, explain ? 4 : 3))
+      const restrictions = reasons?.restrictions ?? []
+      const secondary = reasons?.secondary ?? []
+      const prioritized = [...primary, ...(explain ? [...restrictions, ...secondary] : [...secondary, ...restrictions])]
+      const explanation = joinNatural([...new Set(prioritized)].slice(0, explain ? 4 : 3))
       const description = presentation?.describeProduct?.(product)
       const detail = explanation
         ? ` Essa opção ${explanation}.`
         : description ? ` A opção tem ${description}.` : ''
-      return language.withSupportingText(language.recommendation(product.name) + detail, faqAnswer)
+      const limitation = reasons?.limitation ? ` ${reasons.limitation}` : ''
+      return language.withSupportingText(language.recommendation(product.name) + detail + limitation, faqAnswer)
     },
 
     comparison(products: readonly [Product, Product], faqAnswer: string, language = createConversationLanguage()) {

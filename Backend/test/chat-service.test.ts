@@ -281,6 +281,95 @@ test('REF-02 uses a registered formula to explain an exclusion without a clinica
   assert.doesNotMatch(response.message, /alergia|garant|cura|segurança clínica/i)
 })
 
+test('REF-02 review preserves eligibility and policy evidence while withholding unconfirmed cleaning claims', async (t) => {
+  const initial = 'Quero shampoo anticaspa para couro oleoso com limpeza intensa e frescor, sem niacinamida, até R$ 50.'
+  const history = conversationHistory([initial, 'Consultei o catálogo.'])
+  for (const clause of [
+    'Não gosto de limpeza intensa.',
+    'Não prefiro limpeza intensa.',
+    'Talvez eu prefira limpeza intensa.',
+    'Se for necessário, prefiro limpeza intensa.',
+    'Prefiro limpeza intensa ou suave.',
+    'Prefiro limpeza intensa e limpeza suave.',
+    'Prefiro limpeza intensa. Na verdade, suave.',
+    'Agora prefiro limpeza suave em vez de intensa.',
+  ]) {
+    await t.test(clause, async () => {
+      const faqAlreadyAnswered = clause.startsWith('Não gosto')
+      const steps: ModelStep[] = [
+        (input) => {
+          const current = input.messages.at(-1)?.content ?? ''
+          assert.match(current, /"maxPrice":49/)
+          assert.match(current, /"incompatibleIngredientIds":\["niacinamida"\]/)
+          assert.deepEqual(input.tools.map(({ function: tool }) => tool.name), [
+            'search_products', 'get_product_details', ...(faqAlreadyAnswered ? [] : ['search_faq']),
+          ])
+          return assistant(null, [detailsCall(13), detailsCall(9),
+            ...(faqAlreadyAnswered ? [] : [toolCall('shipping', 'search_faq', { query: 'prazo de entrega' })]),
+          ])
+        },
+        (input) => {
+          const [excluded, retained] = input.messages.filter(({ role }) => role === 'tool')
+          assert(typeof excluded?.content === 'string' && typeof retained?.content === 'string')
+          assert.equal(JSON.parse(excluded.content).product.eligibility.eligible, false)
+          assert.equal(JSON.parse(retained.content).product.eligibility.eligible, true)
+          return assistant('A limpeza intensa é garantida. A entrega ocorre hoje.')
+        },
+        assistant(null, [detailsCall(9)]),
+        assistant('Indicação baseada no catálogo.'),
+      ]
+      const service = await buildService(createQueueModel(steps))
+      const events: ChatOperationalEvent[] = []
+      const message = `Quero shampoo anticaspa para couro oleoso até R$ 49. ${clause} Qual é o prazo de entrega?`
+      const response = await execute(service, { message, history }, undefined, events)
+      assert.equal(response.type, 'recommendation')
+      assert.deepEqual(response.productIds, [9])
+      assert.equal(response.products[0]?.price, 46.9)
+      assert.equal(response.products[0]?.stock, 12)
+      assert.match(response.message, /preferência por frescor/)
+      assert.doesNotMatch(response.message, /preferência por limpeza (?:intensa|suave)|garantida|ocorre hoje/)
+      assert.deepEqual(response.sourceIds, ['faq-004'])
+      assert.match(response.message, /dias úteis/)
+      assert.match(response.message, /simulação|demonstrativ/)
+      assert.equal(events.find((event) => event.type === 'orchestrator_termination')?.modelCalls, 2)
+      const queries = events.filter((event) => 'toolName' in event)
+      assert.deepEqual(queries.map(({ authorization, outcome }) => [authorization, outcome]), Array.from({ length: 3 }, () => ['authorized', 'found']))
+      assert.equal(queries.find(({ toolName }) => toolName === 'search_faq')?.type, faqAlreadyAnswered ? 'deterministic_tool' : 'orchestrator_tool')
+
+      const resumed = await execute(service, {
+        message: 'Meu limite agora é R$ 48.',
+        history: [...history, ...conversationHistory([message, response.message])],
+      })
+      assert.equal(resumed.type, 'recommendation')
+      assert.deepEqual(resumed.productIds, [9])
+      assert.match(resumed.message, /preferência por frescor.*R\$ 48,00/)
+      assert.doesNotMatch(resumed.message, /preferência por limpeza (?:intensa|suave)/)
+      assert.equal(steps.length, 0)
+    })
+  }
+})
+
+test('REF-02 review keeps mandatory unresolved exclusions on the existing clarification path', async () => {
+  const steps: ModelStep[] = [
+    (input) => {
+      assert.deepEqual(input.tools.map(({ function: tool }) => tool.name), ['search_faq'])
+      return assistant(null, [toolCall('shipping', 'search_faq', { query: 'prazo de entrega' })])
+    },
+    assistant('O prazo é imediato.'),
+  ]
+  const service = await buildService(createQueueModel(steps))
+  const response = await execute(service, {
+    message: 'Quero shampoo anticaspa para couro oleoso até R$ 49. Não quero uma limpeza intensa. Qual é o prazo de entrega?',
+    history: conversationHistory(['Quero shampoo anticaspa com limpeza intensa e frescor, até R$ 50.', 'Consultei o catálogo.']),
+  })
+  assert.equal(response.type, 'text')
+  assert.equal(response.reason, 'unable_to_verify')
+  assert.deepEqual(response.sourceIds, ['faq-004'])
+  assert.match(response.message, /dias úteis/)
+  assert.doesNotMatch(response.message, /preferência por limpeza intensa|prazo é imediato/)
+  assert.equal(steps.length, 0)
+})
+
 async function observeCatalogAndFaq() {
   const { catalog, faqIndex } = await canonical()
   const productIndex = createProductSearchIndex(catalog.listAll())

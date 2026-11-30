@@ -3,7 +3,7 @@ import { DEMO_SHIPPING_RULES } from '../commercial/demo-commercial-rules.js'
 import type { FaqDocument } from '../knowledge/faq-document-schema.js'
 import type { CommercialPresentationContext, StoreResponseProfile } from './chat-response-composer.js'
 import { hidrasplashConsultativeProfile } from './hidrasplash-consultative-profile.js'
-import { matchRationalePreference, rationalePreferenceLabel } from './hidrasplash-rationale-preferences.js'
+import { matchRationalePreference, rationaleLimitation } from './hidrasplash-rationale-preferences.js'
 
 function normalize(value: string) {
   return value
@@ -89,8 +89,12 @@ function recommendationReasons(
     .map((evidence) => ({ ...evidence, reason: matchRationalePreference(product, evidence.value) }))
   const matches = ranked.flatMap(({ reason }) => reason ? [reason] : [])
   const [preferred, ...otherPreferences] = matches
-  const unsupported = ranked.find(({ reason, origin, value }) => !reason && origin === 'declared' && value.includes('-'))
-  const missing = unsupported && rationalePreferenceLabel(unsupported.value)
+  const currentPreferences = ranked.filter(({ origin }) => origin === 'declared')
+  const hasConfirmedCurrentPreference = currentPreferences.some(({ reason }) => reason !== undefined)
+  const [missing] = currentPreferences.flatMap(({ reason, value }) => {
+    const limitation = reason ? undefined : rationaleLimitation(value, hasConfirmedCurrentPreference)
+    return limitation ? [limitation] : []
+  }).sort((left, right) => right.priority - left.priority)
   const objective = purpose ? [`está alinhado com ${purpose}`] : []
   const primary = [compatibility ? `tem posicionamento comercial para ${compatibility}` : undefined, preferred]
     .filter((reason): reason is string => reason !== undefined)
@@ -100,7 +104,7 @@ function recommendationReasons(
     primary,
     secondary: [...objective, ...otherPreferences],
     restrictions: excludesIngredients ? ['tem uma formulação demonstrativa registrada que não lista os ingredientes excluídos'] : [],
-    ...(missing ? { limitation: `O catálogo não confirma o perfil de ${missing} nesta opção.` } : {}),
+    ...(missing ? { limitation: `O catálogo não confirma o perfil de ${missing.label} nesta opção.` } : {}),
   }
 }
 

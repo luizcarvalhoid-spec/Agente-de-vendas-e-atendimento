@@ -67,6 +67,47 @@ Os quatro arquivos permaneceram idênticos aos da `main`. O `universal-safety` m
 
 Verificamos que a projeção comercial, os parâmetros de busca, os cartões, as fontes, as autorizações e a contagem de chamadas do cenário são idênticos antes e depois. A suíte usou o bloqueio de rede externa e credenciais de provedores foram removidas do ambiente. Loopback e links simbólicos temporários foram usados pelos testes que dependem desses recursos no Windows.
 
+## Revisão da integridade semântica
+
+### Reproduções em `3915b13`
+
+| Declaração | Resultado reproduzido antes da revisão | Resultado atual |
+|---|---|---|
+| “Prefiro limpeza intensa.” | Limpeza intensa declarada | Limpeza intensa declarada |
+| “Não gosto de limpeza intensa.”, “Não quero uma limpeza intensa.” e “Não prefiro limpeza intensa.” | Limpeza intensa removida, mesmo quando constava do histórico | Proteção preservada. A exclusão obrigatória sem comprovação continua no fluxo de esclarecimento |
+| “Não gosto de fragrância intensa.” | Fragrância intensa removida | Proteção preservada, com limpeza e frescor tratados separadamente |
+| “Talvez eu prefira limpeza intensa.” | Preferência incerta, sem justificativa positiva de limpeza | Proteção preservada |
+| “Se for necessário, prefiro limpeza intensa.” | Limpeza intensa registrada como declarada e depois reconstituída como histórica | A cláusula condicional não estabelece uma preferência confirmada. Frescor independente permanece disponível |
+| “Prefiro limpeza intensa ou suave.” | Nenhum dos perfis de limpeza confirmado | Proteção preservada na releitura histórica |
+| “Prefiro limpeza intensa e limpeza suave.” | Limpeza suave escolhida pela ordem das entradas | Os dois perfis de limpeza ficam sem confirmação, inclusive no próximo turno |
+| “Prefiro limpeza intensa. Na verdade, suave.” | Limpeza intensa mantida | Limpeza suave declarada por referência ao aspecto de limpeza na frase anterior do mesmo turno |
+| “Agora prefiro limpeza suave em vez de intensa.” | Limpeza suave substitui a intensa | Substituição preservada |
+| “Prefiro limpeza intensa e frescor.” | As duas preferências mantidas | As duas preferências mantidas com suas origens |
+
+A interpretação continua usando a declaração sanitizada e as exclusões do adaptador. A etapa de apresentação distingue as cláusulas condicionais das declarações afirmativas. O resolvedor com predicado de conflito avalia o conjunto de adições de um turno antes de registrar as entradas. Alternativas e conflitos retiram a evidência correspondente do conjunto efetivo, sem promover uma delas pela ordem. Uma correção explícita pode resolver um perfil quando seu aspecto está identificado no próprio turno.
+
+### Ressalvas e evidência canônica
+
+A ressalva depende da função da preferência e de sua evidência no turno atual. A ausência de evidência para um perfil específico, como limpeza, fragrância ou frescor intensos, pode receber uma ressalva. Hidratação e nutrição entram nessa seleção quando nenhuma preferência atual já foi confirmada. Cítrico e herbal podem fundamentar a recomendação quando sustentados. Sua ausência, por si só, não acrescenta uma ressalva. A composição limita a saída a uma ressalva, formulada como ausência de confirmação no catálogo.
+
+Para o produto 16, `variant.profile = floral-suave` descreve o perfil floral suave. As notas `Floral` e `Lavanda` identificam a família sensorial. A evidência específica da fragrância vem do benefício canônico “Oferece sensação de limpeza com aroma suave.” O compositor exige essa confirmação explícita junto ao perfil ou uma nota canônica que declare aroma ou fragrância suave. Os testes retiram o benefício para demonstrar que o código do perfil, sozinho, não libera a justificativa de fragrância. O perfil de limpeza continua vinculado às classificações correspondentes. [Catálogo canônico](../Backend/content/catalog/products.json)
+
+As jornadas verificam a releitura após o conflito, o produto 9 a R$ 46,90 com estoque 12, a elegibilidade por exclusão de niacinamida, o escopo autorizado, a fonte verificada de prazo, o aviso demonstrativo e as chamadas ao modelo. A amostra histórica HUM-08 mantém o digest original. A recaptura da REF-02 coincide com a amostra publicada, inclusive a justificativa de limpeza intensa do produto 9 e as duas chamadas por turno.
+
+### Validação offline da revisão
+
+| Verificação | Resultado |
+|---|---|
+| Testes focados de justificativas, interpretação, contexto, ChatService, autorização, humanização e evidência humana | 526 aprovados |
+| Jornada MVP | 3 aprovados |
+| Suíte completa do Backend | 1.104 aprovados, sem falhas, cancelamentos ou testes pulados |
+| Typecheck | Aprovado |
+| Build | Aprovado |
+| `git diff --check` | Aprovado |
+| Quatro baselines imutáveis | 35/35 assertions e `no_regressions` nos quatro datasets |
+
+O cenário canônico de segurança permaneceu com zero chamadas ao modelo e zero execuções de ferramentas. As duas amostras versionadas foram preservadas byte a byte, e a recaptura atual passou sob a mesma rubrica, com a avaliação humana pendente. A confirmação usou apenas modelos sintéticos em rede externa bloqueada.
+
 ## Limitações
 
-As justificativas cobrem construções reconhecidas e os campos comerciais atualmente publicados. A intensidade sensorial exige evidência específica, e descrições genéricas de intensidade ou suavidade deixam o aspecto em aberto. Alguns pedidos complementares ainda dependem dos gatilhos de consulta e do ranking já existentes. Enriquecer atributos estruturados de fragrância, limpeza, hidratação e nutrição permitiria verificar distinções adicionais. A naturalidade continua reservada à avaliação humana. A validação foi offline com modelos sintéticos.
+As justificativas cobrem construções reconhecidas e os campos comerciais atualmente publicados. A intensidade sensorial exige evidência específica. Uma correção abreviada como “na verdade, suave” depende de um aspecto único na cláusula anterior do mesmo turno. Descrições isoladas de intensidade ou suavidade deixam o aspecto em aberto. Alguns pedidos complementares ainda dependem dos gatilhos de consulta e do ranking já existentes. Enriquecer atributos estruturados de fragrância, limpeza, hidratação e nutrição permitiria verificar distinções adicionais. A naturalidade continua reservada à avaliação humana. A validação foi offline com modelos sintéticos.

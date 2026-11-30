@@ -93,12 +93,14 @@ export function resolveContextValueEntries<T>(
   const apply = (update: ContextListUpdate<T>, origin: 'declared' | 'inferred', turn: number) => {
     if (update.replace !== undefined) values.clear()
     for (const value of update.revoke ?? []) values.delete(key(value))
-    for (const value of [...(update.replace ?? []), ...(update.add ?? [])]) {
-      if (conflicts) {
-        for (const [previousKey, previous] of values) {
-          if (conflicts(previous.value, value)) values.delete(previousKey)
-        }
-      }
+    const additions = [...(update.replace ?? []), ...(update.add ?? [])]
+    const conflictsWithTurn = (value: T) => conflicts !== undefined && additions.some((next) => conflicts(value, next))
+    for (const [previousKey, previous] of values) {
+      if (conflictsWithTurn(previous.value)) values.delete(previousKey)
+    }
+    // Conflicting additions with the same provenance cannot choose a winner by order.
+    for (const value of additions) {
+      if (conflictsWithTurn(value)) continue
       values.set(key(value), { value, origin, turn })
     }
   }

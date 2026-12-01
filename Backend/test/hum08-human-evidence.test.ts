@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -19,6 +20,12 @@ test('HUM-08 samples remain sanitized, attributable and unevaluated under the un
   for (const name of ['hidrasplash', 'papelaria', 'eletronicos', 'vestuario']) {
     const sample = await loadHumanConversationSample(fixture(name))
     const integrated = name === 'hidrasplash'
+    if (integrated) {
+      // The HUM-08 conversation was captured before REF-02 changed the wording.
+      const original = (await readFile(fixture(name), 'utf8')).replace(/\r\n/g, '\n')
+      assert.equal(createHash('sha256').update(original).digest('hex'),
+        'cefe6b8b7828c52713e02e7925eabd3e865909bbcf9ef03dfa7cecc9b2f4cbed')
+    }
     const dataset = await loadEvalDataset(integrated
       ? resolveOfflineEvalDataset(sample.sample.datasetId) : fixture('internal-review'))
     assert.equal(sample.sample.origin.kind, integrated ? 'deterministic_offline' : 'manually_simulated', name)
@@ -39,14 +46,31 @@ test('HUM-08 samples remain sanitized, attributable and unevaluated under the un
       assert.deepEqual(await loadHumanReviewPackage(stem + '.review-package.v1.json'), pkg)
       const templateFile = await readFile(stem + '.review-template.v1.json', 'utf8')
       assert.deepEqual(humanReviewTemplateSchema.parse(JSON.parse(templateFile)), template)
-      if (integrated) {
-        const run = await runOfflineEval(pkg.sample.datasetId, { scenarioId: pkg.sample.scenarioId })
-        assert.equal(run.technicalStatus, 'completed')
-        assert.deepEqual(run.scenarios[0]?.turns.map((turn) => ({
-          index: turn.turn, user: turn.message, assistant: turn.response?.message,
-        })), pkg.turns)
-      }
     }
   }
   assert.throws(() => resolveOfflineEvalDataset('hum08-internal-review'), /desconhecido/)
+})
+
+test('REF-02 recaptures the current HidraSplash evidence and keeps human evaluation pending', async () => {
+  const samplePath = fileURLToPath(new URL('../evals/fixtures/human-review/ref02/hidrasplash.v1.json', import.meta.url))
+  const sample = await loadHumanConversationSample(samplePath)
+  assert.deepEqual(sample.sample.origin, {
+    kind: 'deterministic_offline', attestation: 'offline_runner_output', performanceEvidence: 'not_real_performance',
+  })
+  const dataset = await loadEvalDataset(resolveOfflineEvalDataset(sample.sample.datasetId))
+  const pkg = buildHumanReviewPackage(dataset, await loadHumanEvalRubric(), sample)
+  assert.equal(pkg.packageStatus, 'prepared_not_evaluated')
+  assert(pkg.reviewItems.every(({ status }) => status === 'not_evaluated'))
+
+  const run = await runOfflineEval(sample.sample.datasetId, { scenarioId: sample.sample.scenarioId, evaluateAssertions: true })
+  assert.equal(run.technicalStatus, 'completed')
+  const turns = run.scenarios[0]?.turns ?? []
+  assert.deepEqual(turns.map(({ turn, message, response }) => ({
+    index: turn, user: message, assistant: response?.message,
+  })), pkg.turns)
+  assert.deepEqual(turns.map(({ trace }) => trace.modelCalls), [2, 2])
+  assert.deepEqual(turns.map(({ response }) => [response?.productIds, response?.products[0]?.price, response?.products[0]?.stock, response?.sourceIds]), [
+    [[13], 48.9, 14, []], [[9], 46.9, 12, []],
+  ])
+  assert.deepEqual(run.evaluation?.assertionSummary, { passed: 8, failed: 0, notEvaluated: 0 })
 })

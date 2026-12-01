@@ -77,24 +77,46 @@ export interface ContextListUpdate<T> {
   readonly revoke?: readonly T[]
 }
 
+export interface ContextValueEntry<T> {
+  readonly value: T
+  readonly origin: 'declared' | 'inferred'
+  readonly turn: number
+}
+
+export function resolveContextValueEntries<T>(
+  history: readonly ContextListUpdate<T>[],
+  current: ContextListUpdate<T>,
+  key: (value: T) => string = String,
+  conflicts?: (previous: T, next: T) => boolean,
+) {
+  const values = new Map<string, ContextValueEntry<T>>()
+  const apply = (update: ContextListUpdate<T>, origin: 'declared' | 'inferred', turn: number) => {
+    if (update.replace !== undefined) values.clear()
+    for (const value of update.revoke ?? []) values.delete(key(value))
+    const additions = [...(update.replace ?? []), ...(update.add ?? [])]
+    const conflictsWithTurn = (value: T) => conflicts !== undefined && additions.some((next) => conflicts(value, next))
+    for (const [previousKey, previous] of values) {
+      if (conflictsWithTurn(previous.value)) values.delete(previousKey)
+    }
+    // Conflicting additions with the same provenance cannot choose a winner by order.
+    for (const value of additions) {
+      if (conflictsWithTurn(value)) continue
+      values.set(key(value), { value, origin, turn })
+    }
+  }
+  history.forEach((update, turn) => apply(update, 'inferred', turn))
+  apply(current, 'declared', history.length)
+  return [...values.values()]
+}
+
 /** An omitted field preserves the active value. Revocation removes only named values. */
 export function resolveContextValues<T>(
   history: readonly ContextListUpdate<T>[],
   current: ContextListUpdate<T>,
   key: (value: T) => string = String,
 ): Need<readonly T[]> {
-  const values = new Map<string, { value: T; origin: 'declared' | 'inferred' }>()
-  const apply = (update: ContextListUpdate<T>, origin: 'declared' | 'inferred') => {
-    if (update.replace !== undefined) values.clear()
-    for (const value of update.revoke ?? []) values.delete(key(value))
-    for (const value of [...(update.replace ?? []), ...(update.add ?? [])]) {
-      values.set(key(value), { value, origin })
-    }
-  }
-  for (const update of history) apply(update, 'inferred')
-  apply(current, 'declared')
-  if (values.size === 0) return { origin: 'absent' }
-  const entries = [...values.values()]
+  const entries = resolveContextValueEntries(history, current, key)
+  if (entries.length === 0) return { origin: 'absent' }
   return {
     origin: entries.some(({ origin }) => origin === 'declared') ? 'declared' : 'inferred',
     value: entries.map(({ value }) => value),

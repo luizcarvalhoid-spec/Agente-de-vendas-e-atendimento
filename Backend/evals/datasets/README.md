@@ -80,3 +80,11 @@ O conjunto deve crescer para aproximadamente 30 cenários em lotes revisáveis:
    consultiva.
 
 Essa expansão pertence a tarefas futuras e não inicia a EVAL-03.
+
+## Expansão diagnóstica de cosméticos (REF-03)
+
+Os seis datasets `stores/hidrasplash/cosmetic-*.v1.json` acrescentam 60
+jornadas ao runner offline. A [documentação da REF-03](../../../docs/agent-cosmetics-dataset-expansion.md)
+reúne a cobertura, os comandos de reprodução, a procedência das fixtures e os
+resultados da primeira rodada. As referências canônicas de regressão continuam
+na matriz dos quatro datasets históricos.

@@ -9,7 +9,7 @@ import {
 import { loadEvalDataset } from '../evals/eval-loader.js'
 import {
   OFFLINE_EVAL_DATASETS,
-  resolveOfflineEvalDataset,
+  resolveLocalEvalDataset,
   runOfflineEvalDataset,
 } from '../evals/offline-eval-runner.js'
 
@@ -107,7 +107,7 @@ async function main() {
   }
 
   const loaded = await loadEvalDataset(
-    resolveOfflineEvalDataset(options.dataset),
+    resolveLocalEvalDataset(options.dataset),
   )
   const execution = await runOfflineEvalDataset(loaded, {
     ...(options.scenario === undefined

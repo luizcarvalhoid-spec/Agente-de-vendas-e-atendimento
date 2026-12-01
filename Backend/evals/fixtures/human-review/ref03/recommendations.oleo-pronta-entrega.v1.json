@@ -1,0 +1,23 @@
+{
+  "sampleVersion": 1,
+  "sample": {
+    "id": "ref03.recommendations.oleo-pronta-entrega",
+    "datasetId": "hidrasplash-cosmetic-recommendations",
+    "datasetVersion": "1.0.0",
+    "scenarioId": "ref03.recommendations.oleo-pronta-entrega",
+    "rubricId": "universal.conversation",
+    "rubricVersion": "1.0.0",
+    "origin": {
+      "kind": "deterministic_offline",
+      "attestation": "offline_runner_output",
+      "performanceEvidence": "not_real_performance"
+    }
+  },
+  "turns": [
+    {
+      "index": 0,
+      "user": "Quero óleo corporal amadeirado em estoque, até R$ 45.",
+      "assistant": "Pelo que você me contou, eu escolheria Óleo Corporal Revigorante Damasco & Sândalo. Essa opção tem posicionamento comercial para pele de perfil normal e custa R$ 43,90, dentro do limite de R$ 45,00."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "sampleVersion": 1,
+  "sample": {
+    "id": "ref03.continuity.conflito-releitura",
+    "datasetId": "hidrasplash-cosmetic-continuity",
+    "datasetVersion": "1.0.0",
+    "scenarioId": "ref03.continuity.conflito-releitura",
+    "rubricId": "universal.conversation",
+    "rubricVersion": "1.0.0",
+    "origin": {
+      "kind": "deterministic_offline",
+      "attestation": "offline_runner_output",
+      "performanceEvidence": "not_real_performance"
+    }
+  },
+  "turns": [
+    {
+      "index": 0,
+      "user": "Quero shampoo anticaspa com limpeza intensa e frescor para couro oleoso até R$ 48.",
+      "assistant": "Pelo que você me contou, eu escolheria Shampoo Anticaspa Coco — Nível 2. Essa opção tem posicionamento comercial para couro cabeludo com tendência à oleosidade, combina com a preferência por limpeza intensa e custa R$ 46,90, dentro do limite de R$ 48,00."
+    },
+    {
+      "index": 1,
+      "user": "Continuo querendo shampoo anticaspa até R$ 48. Prefiro limpeza intensa e limpeza suave.",
+      "assistant": "Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja."
+    },
+    {
+      "index": 2,
+      "user": "Meu limite agora é R$ 47.",
+      "assistant": "Para o que você procura, sugiro Shampoo Anticaspa Coco — Nível 2. Essa opção tem posicionamento comercial para couro cabeludo com tendência à oleosidade, combina com a preferência por frescor e custa R$ 46,90, dentro do limite de R$ 47,00."
+    }
+  ]
+}

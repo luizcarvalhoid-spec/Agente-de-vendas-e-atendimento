@@ -16,7 +16,7 @@ import {
 import { EvalRegressionWriteError, writeEvalRegressionReports } from '../evals/eval-regression-writer.js'
 import {
   OFFLINE_EVAL_DATASETS,
-  resolveOfflineEvalDataset,
+  resolveLocalEvalDataset,
   runOfflineEvalDataset,
 } from '../evals/offline-eval-runner.js'
 
@@ -82,7 +82,7 @@ function parseArguments(args: readonly string[]) {
 }
 
 async function evaluatedReport(datasetId: string) {
-  const loaded = await loadEvalDataset(resolveOfflineEvalDataset(datasetId))
+  const loaded = await loadEvalDataset(resolveLocalEvalDataset(datasetId))
   const execution = await runOfflineEvalDataset(loaded, {
     evaluateAssertions: true,
   })

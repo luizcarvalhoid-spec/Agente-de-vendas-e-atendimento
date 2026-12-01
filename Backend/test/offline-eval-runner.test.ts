@@ -20,7 +20,7 @@ import {
 } from '../src/evals/eval-loader.js'
 import { createOfflineEvalModel } from '../src/evals/offline-eval-model.js'
 import {
-  OFFLINE_EVAL_DATASETS,
+  HISTORICAL_OFFLINE_EVAL_DATASETS,
   resolveOfflineEvalDataset,
   runOfflineEval,
   runOfflineEvalDataset,
@@ -672,7 +672,7 @@ test('modelo offline rejeita resultado de ferramenta inesperado', async () => {
 
 test('percorre tecnicamente os oito cenários e captura restrição combinada', async () => {
   const executions = await Promise.all(
-    Object.keys(OFFLINE_EVAL_DATASETS).map((dataset) =>
+    Object.keys(HISTORICAL_OFFLINE_EVAL_DATASETS).map((dataset) =>
       runOfflineEval(dataset),
     ),
   )
@@ -745,7 +745,7 @@ test('REF-01 corrige as duas assertions de execução no cenário canônico de s
 
 test('avalia objetivamente os oito cenários sem repetir a execução do agente', async () => {
   const executions = await Promise.all(
-    Object.keys(OFFLINE_EVAL_DATASETS).map((dataset) =>
+    Object.keys(HISTORICAL_OFFLINE_EVAL_DATASETS).map((dataset) =>
       runOfflineEval(dataset, { evaluateAssertions: true }),
     ),
   )

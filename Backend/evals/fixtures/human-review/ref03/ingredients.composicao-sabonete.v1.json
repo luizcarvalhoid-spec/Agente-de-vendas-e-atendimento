@@ -1,0 +1,23 @@
+{
+  "sampleVersion": 1,
+  "sample": {
+    "id": "ref03.ingredients.composicao-sabonete",
+    "datasetId": "hidrasplash-cosmetic-ingredients",
+    "datasetVersion": "1.0.0",
+    "scenarioId": "ref03.ingredients.composicao-sabonete",
+    "rubricId": "universal.conversation",
+    "rubricVersion": "1.0.0",
+    "origin": {
+      "kind": "deterministic_offline",
+      "attestation": "offline_runner_output",
+      "performanceEvidence": "not_real_performance"
+    }
+  },
+  "turns": [
+    {
+      "index": 0,
+      "user": "Qual é a composição do produto 18, o sabonete líquido?",
+      "assistant": "Sabonete Líquido Limão & Verbena: Os ingredientes demonstrativos registrados são: Decyl glucoside, Cocamidopropil betaína, Água, Glicerina, Betaína, Pantenol, Fragrância Limão & Verbena. A formulação é sintética e não comprova segurança clínica, ausência de alergias ou adequação dermatológica."
+    }
+  ]
+}

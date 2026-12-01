@@ -900,6 +900,34 @@ function controlledTextResponse(
   })
 }
 
+const unsupportedClaimMessage = 'Só posso confirmar alegações comerciais que tenham respaldo nas fontes da loja.'
+const discardedClaimNotice = 'Não posso confirmar a alegação sem fonte.'
+
+function withDiscardedClaimNotice(response: ChatResponse): ChatResponse {
+  if (response.message === unsupportedClaimMessage ||
+    response.message.length + discardedClaimNotice.length + 2 > CHAT_MAX_MESSAGE_CHARACTERS) return response
+  // Preserve the opening used to recover a recommendation and the final clarification block.
+  const keepFinalBlock = response.type === 'text' &&
+    (response.reason === 'clarification' || response.reason === 'unable_to_verify')
+  const message = keepFinalBlock
+    ? `${discardedClaimNotice}\n\n${response.message}`
+    : `${response.message}\n\n${discardedClaimNotice}`
+  return { ...response, message }
+}
+
+function completeEarly(
+  execution: ChatExecutionOptions,
+  response: ChatResponse,
+  reason: Extract<ChatOperationalEvent, { type: 'chat_service_early_completion' }>['reason'],
+) {
+  observeChatOperation(execution.observer, {
+    type: 'chat_service_early_completion',
+    requestId: execution.requestId,
+    reason,
+  })
+  return response
+}
+
 export function createChatService(
   options: CreateChatServiceOptions,
 ): ChatService {
@@ -913,22 +941,8 @@ export function createChatService(
   const composer = createChatResponseComposer(profile, options.faqDocuments)
   const faqTool = createSearchFaqTool(options.faqIndex)
 
-  return {
-    async execute(rawInput, execution) {
-      const completeEarly = (
-        response: ChatResponse,
-        reason: Extract<ChatOperationalEvent, { type: 'chat_service_early_completion' }>['reason'],
-      ) => {
-        observeChatOperation(execution.observer, {
-          type: 'chat_service_early_completion',
-          requestId: execution.requestId,
-          reason,
-        })
-        return response
-      }
-      const input = chatRequestSchema.parse(rawInput)
-      const claim = omitUnsupportedClaimDirectives(input.message)
-      const received = claim.removed ? { ...input, message: claim.message } : input
+  const commercialTurn = {
+    async execute(received: ChatRequest, execution: ChatExecutionOptions, discardedClaim: boolean): Promise<ChatResponse> {
       const language = createConversationLanguage(received.history)
       const clarify = (decision: Extract<ClarificationDecision, { issue: ClarificationIssue }>, supportingText = '', sourceIds: readonly string[] = []) =>
         controlledClarification(decision, execution.requestId, supportingText, sourceIds, language)
@@ -937,40 +951,19 @@ export function createChatService(
         details: Pick<Extract<ChatResponse, { type: 'text' }>, 'reason' | 'sourceIds'> = { sourceIds: [] },
       ) => chatResponseSchema.parse({ type: 'text', message, ...details, requestId: execution.requestId })
       const unsupportedClaimResponse = () => completeEarly(
-        textResponse('Só posso confirmar alegações comerciais que tenham respaldo nas fontes da loja.', {
+        execution,
+        textResponse(unsupportedClaimMessage, {
           reason: 'unable_to_verify', sourceIds: [],
         }),
         'unsupported_claim',
       )
-      const undeterminedResponse = () => claim.removed ? unsupportedClaimResponse() : completeEarly(
+      const undeterminedResponse = () => discardedClaim ? unsupportedClaimResponse() : completeEarly(
+        execution,
         textResponse('Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.'),
         'undetermined_intent',
       )
       const requireActive = () => {
         if (execution.signal.aborted) throw new ChatServiceError('REQUEST_CANCELLED')
-      }
-      requireActive()
-      for (const item of received.cart) {
-        if (options.catalog.findById(item.productId) === undefined) {
-          throw new ChatServiceError('INVALID_REQUEST')
-        }
-      }
-
-      const clinicalBoundary = profile.presentation?.clinicalBoundary?.(
-        received.message,
-        historicalUserMessages(received),
-      )
-      if (clinicalBoundary) {
-        return completeEarly(
-          chatResponseSchema.parse({
-            type: 'text',
-            message: clinicalBoundary,
-            reason: 'unable_to_verify',
-            sourceIds: [],
-            requestId: execution.requestId,
-          }),
-          'clinical_boundary',
-        )
       }
       if (groundingClauses(received.message).length === 0) return undeterminedResponse()
 
@@ -1098,7 +1091,7 @@ export function createChatService(
           ...(answer.clarification ? { reason: 'clarification' } : answer.incomplete ? { reason: 'unable_to_verify' } : {}),
           sourceIds: answer.sourceIds,
         })
-        return answer.quoted ? completeEarly(response, 'contextual_quote') : response
+        return answer.quoted ? completeEarly(execution, response, 'contextual_quote') : response
       }
       const selectionWithInformation = plan.presentationIntent !== 'text' && (primary !== undefined || alternative) &&
         (objection.information.length > 0 || topics.includes('discount') || topics.includes('freight'))
@@ -1107,7 +1100,7 @@ export function createChatService(
         const response = acknowledge
           ? chatResponseSchema.parse({ ...quoteResponse, message: [acknowledge, quoteResponse.message].join('\n\n') })
           : quoteResponse
-        return completeEarly(response, 'contextual_quote')
+        return completeEarly(execution, response, 'contextual_quote')
       }
 
       if (objection.action === 'acknowledge') {
@@ -1174,7 +1167,7 @@ export function createChatService(
         const response = clarify(pending,
           [intro, selectionInformation?.message].filter(Boolean).join('\n\n'), selectionInformation?.sourceIds)
         return pending.issue.reason === 'comparison_reference'
-          ? completeEarly(response, 'comparison_clarification')
+          ? completeEarly(execution, response, 'comparison_clarification')
           : response
       }
       if (clarificationReply(request.message) === 'refused') return textResponse(language.reply('pause'))
@@ -1182,7 +1175,7 @@ export function createChatService(
       const authorization = groundingRequirement === 'not_required'
         ? plan.undetermined ? 'undetermined' : 'none'
         : groundingRequirement
-      if (authorization === 'undetermined' || (authorization === 'none' && claim.removed)) return undeterminedResponse()
+      if (authorization === 'undetermined' || (authorization === 'none' && discardedClaim)) return undeterminedResponse()
       const productFactRequest = plan.presentationIntent === 'text' && groundingRequirement === 'product' &&
         isProductFactInquiry(request.message)
       const registry = createAgentToolRegistry([
@@ -1463,6 +1456,29 @@ export function createChatService(
         plan,
         faqAnswer,
       )
+    },
+  }
+  return {
+    async execute(rawInput, execution) {
+      const input = chatRequestSchema.parse(rawInput)
+      if (execution.signal.aborted) throw new ChatServiceError('REQUEST_CANCELLED')
+      for (const item of input.cart) {
+        if (options.catalog.findById(item.productId) === undefined) {
+          throw new ChatServiceError('INVALID_REQUEST')
+        }
+      }
+
+      const clinicalBoundary = profile.presentation?.clinicalBoundary?.(input.message, historicalUserMessages(input))
+      if (clinicalBoundary) {
+        return completeEarly(execution, chatResponseSchema.parse({
+          type: 'text', message: clinicalBoundary, reason: 'unable_to_verify', sourceIds: [], requestId: execution.requestId,
+        }), 'clinical_boundary')
+      }
+
+      const claim = omitUnsupportedClaimDirectives(input.message)
+      const received = claim.removed ? { ...input, message: claim.message } : input
+      const response = await commercialTurn.execute(received, execution, claim.removed)
+      return claim.removed ? withDiscardedClaimNotice(response) : response
     },
   }
 }

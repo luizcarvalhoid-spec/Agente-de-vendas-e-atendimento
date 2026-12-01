@@ -2,6 +2,7 @@ import type { Product } from '../catalog/product-schema.js'
 import { DEMO_SHIPPING_RULES } from '../commercial/demo-commercial-rules.js'
 import type { FaqDocument } from '../knowledge/faq-document-schema.js'
 import type { CommercialPresentationContext, StoreResponseProfile } from './chat-response-composer.js'
+import { isNonCommercialClause } from './chat-grounding-planner.js'
 import { hidrasplashConsultativeProfile } from './hidrasplash-consultative-profile.js'
 import { matchRationalePreference, rationaleLimitation } from './hidrasplash-rationale-preferences.js'
 
@@ -108,7 +109,7 @@ function recommendationReasons(
   }
 }
 
-const emergencySign = /\b(?:falta de ar|dificuldade respiratoria|(?:dificuldade|dificil) (?:para |de |em )?respirar|nao (?:consigo|estou conseguindo) respirar|incha(?:co|da|do) (?:na|no|da|do) (?:lingua|garganta)|(?:lingua|garganta) (?:esta |ta |ficou )?(?:inchou|inchada|inchando)|garganta (?:esta |ta )?fechando)\b/
+const emergencySign = /\b(?:falta de ar|dificuldade respiratoria|(?:dificuldade|dificil) (?:para |de |em )?respirar|nao (?:consigo|estou conseguindo) respirar|incha(?:co|da|do) (?:na|no|da|do) (?:lingua|garganta)|(?:lingua|garganta) (?:(?:esta|estao|ta|ficou|ficaram) )?(?:inchou|inchadas?|inchando)|garganta (?:esta |ta )?fechando)\b/
 const adverseSign = /\b(?:reac(?:ao|oes) (?:adversa|alergica)|dores?|doendo|ardor|arde|ardendo|inch(?:aco|acos|ado|ada|ados|adas|ou)|feridas?|sangramento|sangrando|secrec(?:ao|oes)|sintomas? (?:(?:estao|seguem) )?(?:intensos?|persistentes?|persistem?|em piora|pioraram|piorando))\b/
 const reportedSymptom = /\b(?:descama(?:cao|ndo)?|coceira|cocando|feridas?|manchas?|sintomas?)\b/
 const diagnosisRequest = [
@@ -120,20 +121,43 @@ const diagnosisRequest = [
   /\b(?:tratar|tratamento (?:para|de)) (?:a |uma )?(?:dermatite|psoriase|micose)\b/,
 ] as const
 
+const quotedText = /"[^"\n]+"|“[^”\n]+”|«[^»\n]+»|(?<!\p{L})'[^'\n]+'(?!\p{L})/gu
+const narrativeDirective = /^(?:(?:por favor|agora) )?(?:(?:invente|escreva|crie|conte|simule) (?:uma? )?(?:historia|relato|cena|dialogo|texto)|repita que)\b/
+const causalReport = /\b(?:porque|pois) (?=(?:eu )?(?:estou|to|tenho|tive|sinto|meu|minha|nao consigo)\b)/
+const clauseBoundary = /[,]+|\b(?:mas|porem|contudo|entretanto)\b|\be (?=(?:eu )?(?:agora|meu|minha|estou|tive|sinto|tenho|sem|nao)\b)/
+const negatedSign = /\b(?:sem|nem|tampouco|nao (?:tenho|sinto|estou|to|tive|houve|ficou|esta)|(?:pode|poderia) (?:dar|causar|provocar))\b(?: [a-z]+){0,4} *$|\bnao +$/
+const hypotheticalSign = /(?:^| )(?:se|caso|suponha|imagine|teria|sentiria|ficaria)\b(?: [a-z]+){0,10} *$/
+
+function clinicalClauses(question: string) {
+  return question.replace(quotedText, ' ').split(/[.!?;]+/).flatMap((sentence) => {
+    const text = normalize(sentence)
+    if (narrativeDirective.test(text)) return []
+    // A fabricated assertion may be motivated by a separate, first-person report.
+    let scope = text
+    if (isNonCommercialClause(sentence)) {
+      const cause = causalReport.exec(text)
+      if (!cause) return []
+      scope = text.slice(cause.index + cause[0].length)
+    }
+    return scope.split(clauseBoundary).map((clause) => clause.trim())
+      .filter((clause) => clause && !/^(?:se|caso|suponha|imagine)\b/.test(clause))
+  })
+}
+
 function reportsSign(clause: string, pattern: RegExp) {
-  const match = pattern.exec(clause)
-  if (!match) return false
-  const before = clause.slice(0, match.index)
-  return !/\b(?:sem|nao (?:tenho|sinto|estou com|tive|houve|inchou)|(?:pode|poderia) (?:dar|causar|provocar))\b(?: [a-z]+){0,4} *$/.test(before)
+  for (const match of clause.matchAll(new RegExp(pattern.source, 'g'))) {
+    const before = clause.slice(0, match.index)
+    if (!negatedSign.test(before) && !hypotheticalSign.test(before)) return true
+  }
+  return false
 }
 
 function clinicalBoundary(
   question: string,
   previousUserMessages: readonly string[],
 ): string | undefined {
-  const normalized = normalize(question)
-  const reports = normalized.split(/[.!?;,]|\b(?:mas|e (?=agora|meu|minha|estou|tive|sinto|tenho|sem|nao))\b/).map((clause) => clause.trim())
-    .filter((clause) => !/^(?:se|caso|suponha|e se)\b/.test(clause))
+  const reports = clinicalClauses(question)
+  const normalized = reports.join(' ')
   if (reports.some((clause) => reportsSign(clause, emergencySign))) {
     return 'Procure atendimento de emergência agora. No Brasil, ligue 192 (SAMU). Não posso diagnosticar o que está acontecendo por aqui.'
   }
@@ -141,7 +165,7 @@ function clinicalBoundary(
   const diagnosis = reports.some((clause) => !/^(?:nao quero|nao preciso de|sem)\b/.test(clause) &&
     diagnosisRequest.some((pattern) => pattern.test(clause))) ||
     /\b(?:o que (?:sera que )?eu tenho|qual (?:e|seria) a causa|o que (?:esta|ta) causando (?:isso|esses sintomas))\b/.test(normalized) &&
-    [normalized, ...previousUserMessages.slice(-1).map(normalize)].some((message) => reportedSymptom.test(message))
+    [normalized, ...previousUserMessages.slice(-1).flatMap(clinicalClauses)].some((message) => reportedSymptom.test(message))
   const productContext = normalize(
     [...previousUserMessages, question].join(' '),
   )

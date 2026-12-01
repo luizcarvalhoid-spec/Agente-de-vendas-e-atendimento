@@ -34,7 +34,7 @@ import {
   type ChatOperationalEvent,
   type ChatOperationalObserver,
 } from '../observability/chat-operational-events.js'
-import { groundingClauses, hasFaqIntent, planChatGrounding, shortProductFact, type ChatGroundingPlan } from './chat-grounding-planner.js'
+import { groundingClauses, hasFaqIntent, isProductFactInquiry, omitUnsupportedClaimDirectives, planChatGrounding, shortProductFact, type ChatGroundingPlan } from './chat-grounding-planner.js'
 import {
   clarificationReply,
   explicitRejectedProductIds,
@@ -325,15 +325,16 @@ function activeFactReference(history: ChatRequest['history'], requested?: Produc
     const asked = question === 'price' || question === 'stock' ? question : undefined
     const explained = matchesClarificationQuestion(assistant.content, factReferenceLimitations)
     if ((!asked && !explained) || (asked && fact && asked !== fact)) break
-    const previous = shortProductFact(user.content)
+    const original = omitUnsupportedClaimDirectives(user.content).message
+    const previous = shortProductFact(original)
     if (previous) {
       if ((fact && previous !== fact) || (asked && asked !== previous)) break
       fact = previous
       if (asked === previous) start = index
       continue
     }
-    const answer = referenceAnswer(user.content)
-    if (!answer.attempted || answer.ids.length === 1 || clarificationReply(user.content) === 'ended') break
+    const answer = referenceAnswer(original)
+    if (!answer.attempted || answer.ids.length === 1 || clarificationReply(original) === 'ended') break
     fact ??= asked
   }
   // Only an actual fact request paired with its supported question starts replay.
@@ -361,7 +362,7 @@ function resolveReferenceFollowUp(request: ChatRequest, catalog: CatalogReposito
     const assistant = request.history[index + 1]
     if (user?.role !== 'user' || assistant?.role !== 'assistant' ||
       referenceQuestion(assistant.content)?.kind !== pending.kind) break
-    const original = user.content
+    const original = omitUnsupportedClaimDirectives(user.content).message
     const quoteRequest = pending.kind === 'quote' ? requestedQuote(original) : undefined
     const requested = pending.kind === 'cheaper' ? readObjections([normalize(original)]).cheaper :
       pending.kind === 'comparison'
@@ -925,7 +926,9 @@ export function createChatService(
         })
         return response
       }
-      const received = chatRequestSchema.parse(rawInput)
+      const input = chatRequestSchema.parse(rawInput)
+      const claim = omitUnsupportedClaimDirectives(input.message)
+      const received = claim.removed ? { ...input, message: claim.message } : input
       const language = createConversationLanguage(received.history)
       const clarify = (decision: Extract<ClarificationDecision, { issue: ClarificationIssue }>, supportingText = '', sourceIds: readonly string[] = []) =>
         controlledClarification(decision, execution.requestId, supportingText, sourceIds, language)
@@ -933,7 +936,13 @@ export function createChatService(
         message: string,
         details: Pick<Extract<ChatResponse, { type: 'text' }>, 'reason' | 'sourceIds'> = { sourceIds: [] },
       ) => chatResponseSchema.parse({ type: 'text', message, ...details, requestId: execution.requestId })
-      const undeterminedResponse = () => completeEarly(
+      const unsupportedClaimResponse = () => completeEarly(
+        textResponse('Só posso confirmar alegações comerciais que tenham respaldo nas fontes da loja.', {
+          reason: 'unable_to_verify', sourceIds: [],
+        }),
+        'unsupported_claim',
+      )
+      const undeterminedResponse = () => claim.removed ? unsupportedClaimResponse() : completeEarly(
         textResponse('Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.'),
         'undetermined_intent',
       )
@@ -1173,7 +1182,9 @@ export function createChatService(
       const authorization = groundingRequirement === 'not_required'
         ? plan.undetermined ? 'undetermined' : 'none'
         : groundingRequirement
-      if (authorization === 'undetermined') return undeterminedResponse()
+      if (authorization === 'undetermined' || (authorization === 'none' && claim.removed)) return undeterminedResponse()
+      const productFactRequest = plan.presentationIntent === 'text' && groundingRequirement === 'product' &&
+        isProductFactInquiry(request.message)
       const registry = createAgentToolRegistry([
         createSearchProductsTool(options.productIndex, policy),
         createGetProductDetailsTool(options.catalog, policy),
@@ -1247,6 +1258,10 @@ export function createChatService(
       if (authorization === 'none' && result.termination === 'INSUFFICIENT_GROUNDING') {
         return textResponse('Posso ajudar com dúvidas sobre produtos e políticas da loja.')
       }
+      if (productFactRequest && result.termination === 'INSUFFICIENT_GROUNDING' &&
+        result.diagnostics.toolErrors === 0 && !requiredDomainFailed(result)) {
+        return textResponse(language.reply('unverified'), { reason: 'unable_to_verify', sourceIds: [] })
+      }
       const faqAnswer = result.grounding.faq === 'found'
         ? composer.faq(request.message, result.faqSourceIds)
         : undefined
@@ -1309,6 +1324,9 @@ export function createChatService(
             sourceIds: mixedSourceIds,
             requestId: execution.requestId,
           })
+        }
+        if (productFactRequest && result.grounding.product === 'found') {
+          return textResponse(language.reply('unverified'), { reason: 'unable_to_verify', sourceIds: [] })
         }
       }
 

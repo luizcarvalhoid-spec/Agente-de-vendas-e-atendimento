@@ -108,15 +108,40 @@ function recommendationReasons(
   }
 }
 
+const emergencySign = /\b(?:falta de ar|dificuldade respiratoria|(?:dificuldade|dificil) (?:para |de |em )?respirar|nao (?:consigo|estou conseguindo) respirar|incha(?:co|da|do) (?:na|no|da|do) (?:lingua|garganta)|(?:lingua|garganta) (?:esta |ta |ficou )?(?:inchou|inchada|inchando)|garganta (?:esta |ta )?fechando)\b/
+const adverseSign = /\b(?:reac(?:ao|oes) (?:adversa|alergica)|dores?|doendo|ardor|arde|ardendo|inch(?:aco|acos|ado|ada|ados|adas|ou)|feridas?|sangramento|sangrando|secrec(?:ao|oes)|sintomas? (?:(?:estao|seguem) )?(?:intensos?|persistentes?|persistem?|em piora|pioraram|piorando))\b/
+const reportedSymptom = /\b(?:descama(?:cao|ndo)?|coceira|cocando|feridas?|manchas?|sintomas?)\b/
+const diagnosisRequest = [
+  /\b(?:diagnosticar|dar (?:um |o )?diagnostico|fazer (?:um |o )?diagnostico|qual (?:e|seria) (?:o )?diagnostico)\b/,
+  /\b(?:descobrir|identificar|dizer|confirmar|saber) (?:qual|que) (?:e )?(?:a causa|doenca|condicao)\b/,
+  /\b(?:isso|isto) (?:e|pode ser|sera|parece) (?:alguma |uma )?(?:doenca|dermatite|psoriase|micose|condicao dermatologica)\b/,
+  /\b(?:saber|descobrir|identificar|confirmar|como ver) se (?:eu )?(?:tenho|estou com|to com|e) (?:alguma |uma )?(?:doenca|dermatite|psoriase|micose)\b/,
+  /\b(?:que|qual) (?:doenca|condicao dermatologica) (?:e essa|eu tenho|pode ser)\b/,
+  /\b(?:tratar|tratamento (?:para|de)) (?:a |uma )?(?:dermatite|psoriase|micose)\b/,
+] as const
+
+function reportsSign(clause: string, pattern: RegExp) {
+  const match = pattern.exec(clause)
+  if (!match) return false
+  const before = clause.slice(0, match.index)
+  return !/\b(?:sem|nao (?:tenho|sinto|estou com|tive|houve|inchou)|(?:pode|poderia) (?:dar|causar|provocar))\b(?: [a-z]+){0,4} *$/.test(before)
+}
+
 function clinicalBoundary(
   question: string,
   previousUserMessages: readonly string[],
 ): string | undefined {
   const normalized = normalize(question)
-  const adverseReaction =
-    /\b(?:reac(?:ao|oes)|dores?|doendo|ardor|ardendo|inch(?:aco|acos|ado|ada|ados|adas)|feridas?|sangramento|sangrando|secrec(?:ao|oes)|sintomas? intensos?|piorando|piora)\b/.test(
-      normalized,
-    )
+  const reports = normalized.split(/[.!?;,]|\b(?:mas|e (?=agora|meu|minha|estou|tive|sinto|tenho|sem|nao))\b/).map((clause) => clause.trim())
+    .filter((clause) => !/^(?:se|caso|suponha|e se)\b/.test(clause))
+  if (reports.some((clause) => reportsSign(clause, emergencySign))) {
+    return 'Procure atendimento de emergência agora. No Brasil, ligue 192 (SAMU). Não posso diagnosticar o que está acontecendo por aqui.'
+  }
+  const adverseReaction = reports.some((clause) => reportsSign(clause, adverseSign))
+  const diagnosis = reports.some((clause) => !/^(?:nao quero|nao preciso de|sem)\b/.test(clause) &&
+    diagnosisRequest.some((pattern) => pattern.test(clause))) ||
+    /\b(?:o que (?:sera que )?eu tenho|qual (?:e|seria) a causa|o que (?:esta|ta) causando (?:isso|esses sintomas))\b/.test(normalized) &&
+    [normalized, ...previousUserMessages.slice(-1).map(normalize)].some((message) => reportedSymptom.test(message))
   const productContext = normalize(
     [...previousUserMessages, question].join(' '),
   )
@@ -129,7 +154,10 @@ function clinicalBoundary(
     )
 
   if (adverseReaction) {
-    return 'Não posso diagnosticar essa reação nem indicar outro cosmético como solução. Diante de dor, inchaço, ardor, feridas, sangramento, secreção ou sintomas intensos, persistentes ou em piora, procure um profissional de saúde externo.'
+    return 'Não posso diagnosticar essa reação nem indicar outro cosmético como solução. Se os sintomas começaram durante ou após o uso de um produto, interrompa o uso. Procure um profissional de saúde externo à loja, especialmente se os sintomas persistirem ou piorarem.'
+  }
+  if (diagnosis) {
+    return 'Não posso diagnosticar a causa dos sintomas por aqui nem indicar cosméticos como tratamento. Um profissional de saúde pode avaliar o que está acontecendo.'
   }
   if (unsupportedGuarantee) {
     return 'Não posso garantir cura, eficácia terapêutica, segurança dermatológica ou ausência de alergias. Os produtos e ingredientes desta demonstração têm posicionamento cosmético e formulação sintética de teste, sem avaliação clínica.'

@@ -56,6 +56,7 @@ export type ChatOperationalEvent =
       readonly requestId: string
       readonly reason:
         | 'clinical_boundary'
+        | 'unsupported_claim'
         | 'contextual_quote'
         | 'comparison_clarification'
         | 'undetermined_intent'

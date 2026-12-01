@@ -88,3 +88,8 @@ jornadas ao runner offline. A [documentação da REF-03](../../../docs/agent-cos
 reúne a cobertura, os comandos de reprodução, a procedência das fixtures e os
 resultados da primeira rodada. As referências canônicas de regressão continuam
 na matriz dos quatro datasets históricos.
+
+O runner local usa `cosmetic-continuity.v1.1.json`. O arquivo `cosmetic-continuity.v1.json`
+permanece versionado com a especificação inicial e permite preparar as respectivas
+amostras humanas. A revisão registra a comparação entre as duas versões.
+[Revisão metodológica](../../../docs/agent-cosmetics-dataset-methodology-review.md)

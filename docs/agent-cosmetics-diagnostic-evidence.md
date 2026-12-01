@@ -1,5 +1,7 @@
 # Evidência por cenário da REF-03
 
+Rodada inicial capturada em `844ac55`. Os relatórios do motor, fingerprints e traces sanitizados desta rodada foram arquivados. [Manifesto da rodada inicial](../Backend/evals/diagnostics/ref03/initial-844ac55/run-evidence.v1.json) · [Revisão metodológica](agent-cosmetics-dataset-methodology-review.md)
+
 Índice da rodada integral offline. Os IDs da última coluna correspondem às assertions originais dos datasets. Os números de ferramentas são pedidos e execuções observados no trace, respectivamente. A coluna de cartões usa a ordem da resposta em cada turno, com `—` para turnos sem cartão.
 
 ## hidrasplash-cosmetic-recommendations

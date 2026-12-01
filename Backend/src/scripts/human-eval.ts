@@ -103,7 +103,7 @@ async function prepare(options: CliOptions) {
   // The internal fixtures have no ChatService runtime and are only for human preparation.
   const datasetPath = sample.sample.datasetId === 'hum08-internal-review'
     ? fileURLToPath(new URL('../../evals/fixtures/human-review/hum08/internal-review.v1.json', import.meta.url))
-    : resolveLocalEvalDataset(sample.sample.datasetId)
+    : resolveLocalEvalDataset(sample.sample.datasetId, undefined, sample.sample.datasetVersion)
   const loaded = await loadEvalDataset(datasetPath)
   const reviewPackage = buildHumanReviewPackage(loaded, rubric, sample)
   const written = await writeHumanReviewArtifacts(

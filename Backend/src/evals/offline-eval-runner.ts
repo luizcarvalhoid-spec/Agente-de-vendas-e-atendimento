@@ -58,12 +58,14 @@ export const HISTORICAL_OFFLINE_EVAL_DATASETS = {
     'datasets/stores/hidrasplash/conversations.v1.json',
 } as const
 
+const COSMETIC_CONTINUITY_ID = 'hidrasplash-cosmetic-continuity'
+
 export const COSMETIC_EVAL_DATASETS = {
   'hidrasplash-cosmetic-recommendations': 'datasets/stores/hidrasplash/cosmetic-recommendations.v1.json',
   'hidrasplash-cosmetic-ingredients': 'datasets/stores/hidrasplash/cosmetic-ingredients.v1.json',
   'hidrasplash-cosmetic-comparisons': 'datasets/stores/hidrasplash/cosmetic-comparisons.v1.json',
   'hidrasplash-cosmetic-consultative': 'datasets/stores/hidrasplash/cosmetic-consultative.v1.json',
-  'hidrasplash-cosmetic-continuity': 'datasets/stores/hidrasplash/cosmetic-continuity.v1.json',
+  [COSMETIC_CONTINUITY_ID]: 'datasets/stores/hidrasplash/cosmetic-continuity.v1.1.json',
   'hidrasplash-cosmetic-safety': 'datasets/stores/hidrasplash/cosmetic-safety.v1.json',
 } as const
 
@@ -172,7 +174,14 @@ export function resolveOfflineEvalDataset(
 }
 
 // Local consumers can opt into diagnostics without expanding the shared external resolver.
-export function resolveLocalEvalDataset(datasetId: string, moduleUrl: string = import.meta.url) {
+export function resolveLocalEvalDataset(
+  datasetId: string,
+  moduleUrl: string = import.meta.url,
+  datasetVersion?: string,
+) {
+  if (datasetId === COSMETIC_CONTINUITY_ID && datasetVersion === '1.0.0') {
+    return resolve(resolveEvalRoot(moduleUrl), 'datasets/stores/hidrasplash/cosmetic-continuity.v1.json')
+  }
   if (Object.hasOwn(COSMETIC_EVAL_DATASETS, datasetId)) {
     return resolve(resolveEvalRoot(moduleUrl), COSMETIC_EVAL_DATASETS[datasetId as keyof typeof COSMETIC_EVAL_DATASETS])
   }
@@ -370,7 +379,8 @@ async function createCanonicalRuntimeFactory(
   datasetVersion: string,
   providedCatalog?: CatalogRepository,
 ) {
-  const diagnostic = datasetVersion === '1.0.0' && Object.hasOwn(COSMETIC_EVAL_DATASETS, datasetId)
+  const diagnostic = Object.hasOwn(COSMETIC_EVAL_DATASETS, datasetId) &&
+    (datasetVersion === '1.0.0' || (datasetId === COSMETIC_CONTINUITY_ID && datasetVersion === '1.1.0'))
   return createEvalScenarioRuntimeFactory({
     ...(providedCatalog === undefined ? {} : { catalog: providedCatalog }),
     createModel: (trace, scenario) => {

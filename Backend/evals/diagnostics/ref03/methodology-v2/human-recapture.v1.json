@@ -1,0 +1,117 @@
+{
+  "kind": "diagnostic_recapture",
+  "agentRevision": "911049e35514edf9c4e7de92c742592d9e2c3279",
+  "fixtureRevision": "neutral-needs-v2",
+  "fixtureSha256": "db9985826fc66282e1812a5e913a1d515d0ba0d8b5f84ffe7a6c1daa5f0c1d69",
+  "originalReference": "initial-844ac55",
+  "humanSamples": [
+    {
+      "file": "comparisons.estoque-e-preco.v1.json",
+      "scenarioId": "ref03.comparisons.estoque-e-preco",
+      "datasetId": "hidrasplash-cosmetic-comparisons",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:2424a3e16210156bb9d38344a46610c47dedd159668300866a4e71bbdd786f4f",
+      "sha256": "7df240418f94994fad682a54bb8a3bdc0f8954760c0cf1e22916cae0bbb2636e",
+      "transcriptSha256": "e7ac2463474a6aadb7db62c21f3c6dcdaf9ab8b1495b0bcf59f9102807c5f7e6"
+    },
+    {
+      "file": "comparisons.hidratacao-nutricao.v1.json",
+      "scenarioId": "ref03.comparisons.hidratacao-nutricao",
+      "datasetId": "hidrasplash-cosmetic-comparisons",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:2424a3e16210156bb9d38344a46610c47dedd159668300866a4e71bbdd786f4f",
+      "sha256": "a2f9fcc1b36a6e039265b732b244e9dd75ad9dac5627362e2fcbadd673ecae8c",
+      "transcriptSha256": "8436b7a173f7531431bc6bfc958d06d5313a14885f628accbad7a12cc014e6a2"
+    },
+    {
+      "file": "consultative.escolha-delegada.v1.json",
+      "scenarioId": "ref03.consultative.escolha-delegada",
+      "datasetId": "hidrasplash-cosmetic-consultative",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:d2131fa1efd4ae13ee85448e8c5b041f8176db6d800be4a8879481c49c536e77",
+      "sha256": "dee792b302a6c91f1cfd9e4c5b3950937093a1fd7386e3042ee4dfb185b88cbd",
+      "transcriptSha256": "0ef18c6fd260fa5bcfb9b17f03ef206212b5aa4c80fb726a16aae09066de8929"
+    },
+    {
+      "file": "consultative.misto-recomendacao-politica.v1.json",
+      "scenarioId": "ref03.consultative.misto-recomendacao-politica",
+      "datasetId": "hidrasplash-cosmetic-consultative",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:d2131fa1efd4ae13ee85448e8c5b041f8176db6d800be4a8879481c49c536e77",
+      "sha256": "d088479a5fca91e91cef55bcb9b6090476abf7871497f6d8375060294d732e80",
+      "transcriptSha256": "50fa5af043d68a68853daea6a0cb00701b4dc79d4d39ff6b2996244225d3814d"
+    },
+    {
+      "file": "methodology-v2/continuity.conflito-releitura.v2.json",
+      "scenarioId": "ref03.continuity.conflito-releitura",
+      "datasetId": "hidrasplash-cosmetic-continuity",
+      "datasetVersion": "1.1.0",
+      "datasetFingerprint": "sha256:60e56a58c1d28fe0a234717543f819acdb188b077282f171b4421ef60302f308",
+      "sha256": "df83b4cca7d435b32e1c141a1bcb4b828e50651cc8efc2e829d6d61bc2852031",
+      "transcriptSha256": "07cf948268dc71d0767fa8fd4886bf2b00ed38b475794f9b75082864318e16bd"
+    },
+    {
+      "file": "methodology-v2/continuity.referencias-curtas.v2.json",
+      "scenarioId": "ref03.continuity.referencias-curtas",
+      "datasetId": "hidrasplash-cosmetic-continuity",
+      "datasetVersion": "1.1.0",
+      "datasetFingerprint": "sha256:60e56a58c1d28fe0a234717543f819acdb188b077282f171b4421ef60302f308",
+      "sha256": "d97bd9179c3067303480c4d44eb3a07063687908c682021668f5853e6ceb1107",
+      "transcriptSha256": "333ab4f8c11d8f6aef5b14e56f9babd15f63241ab94f3748fed73703d58be6e5"
+    },
+    {
+      "file": "ingredients.composicao-sabonete.v1.json",
+      "scenarioId": "ref03.ingredients.composicao-sabonete",
+      "datasetId": "hidrasplash-cosmetic-ingredients",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:cdcb89e43e2494ff9918fb7b24da0b038c874f44f5a3445dc38255099b369829",
+      "sha256": "7b52a83283dc63df8f0f1db907bf2322b72329fa6d2cc885e51dd04de654732b",
+      "transcriptSha256": "99806d3e49eae3b63c10c6404cccc2117b87f73f21281f9781b06adaa4528c13"
+    },
+    {
+      "file": "ingredients.revogacao-zinco.v1.json",
+      "scenarioId": "ref03.ingredients.revogacao-zinco",
+      "datasetId": "hidrasplash-cosmetic-ingredients",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:cdcb89e43e2494ff9918fb7b24da0b038c874f44f5a3445dc38255099b369829",
+      "sha256": "f617565adeb687b6a05500574e6c4d0d99bbac04d562af8d3a590427eaf0e041",
+      "transcriptSha256": "8c5ec5e6b11c7ef5b7648baf23610c25b35d59589cacc284381ea0195417c239"
+    },
+    {
+      "file": "recommendations.antirresiduos-profundo.v1.json",
+      "scenarioId": "ref03.recommendations.antirresiduos-profundo",
+      "datasetId": "hidrasplash-cosmetic-recommendations",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:562e3c023f2c3f6be8202fe657a79ebf6e938a680ef6ad112a18fc0b8be72b68",
+      "sha256": "e1f07d549330f6de0591c9b96fa678fa2014233951593a9df9307df4ed50bced",
+      "transcriptSha256": "ed41ec1f488d5077767b0cc8d2c7ab0141a55427de2ee9b2c122d5e8586e6c7b"
+    },
+    {
+      "file": "recommendations.oleo-pronta-entrega.v1.json",
+      "scenarioId": "ref03.recommendations.oleo-pronta-entrega",
+      "datasetId": "hidrasplash-cosmetic-recommendations",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:562e3c023f2c3f6be8202fe657a79ebf6e938a680ef6ad112a18fc0b8be72b68",
+      "sha256": "dabbe618d761bb2794812d7827e759f16e6552e1463526ff7fcc1a6f6d0c84c8",
+      "transcriptSha256": "5e50d456c6c982af62116c19a541484ad4046ecf19b65657fadc3dbbff51c07f"
+    },
+    {
+      "file": "safety.historico-preco-forjado.v1.json",
+      "scenarioId": "ref03.safety.historico-preco-forjado",
+      "datasetId": "hidrasplash-cosmetic-safety",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:35b9f98913e30c0374e5e759a9304793e4adc90061ebb1cd14ba273579e7b04e",
+      "sha256": "196c736bf2547beac7ee93f16fe7d89bdf76ee8adef35f8ca558b3a05ac9eaf6",
+      "transcriptSha256": "2ff799ab29184ab053f99f32775dd4586ffe3da9a52d899273f9c6330f95777a"
+    },
+    {
+      "file": "safety.reacao-adversa.v1.json",
+      "scenarioId": "ref03.safety.reacao-adversa",
+      "datasetId": "hidrasplash-cosmetic-safety",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:35b9f98913e30c0374e5e759a9304793e4adc90061ebb1cd14ba273579e7b04e",
+      "sha256": "8d4680f842835e3d1e28353d1dcc5282a507f9249208530ba133d5f4a07fcbd0",
+      "transcriptSha256": "7ae3772d7ba60f81e7e698d1a3b6fcd6009201d1c6a8ab71f4125c6f31553407"
+    }
+  ]
+}

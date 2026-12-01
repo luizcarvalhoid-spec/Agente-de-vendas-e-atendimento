@@ -9,15 +9,15 @@ type ScriptCall =
 
 type CosmeticEvalScript = readonly (readonly ScriptCall[])[]
 
-// Requests were written from the customer turns and catalog vocabulary.
-// Only explicitly referenced products use detail calls. Search queries never supply response cards.
+// Search terms come from customer turns and active context. Filters normalize the declared scope.
+// Detail lookups require an explicit product reference.
 export const cosmeticEvalScripts: Readonly<Partial<Record<string, CosmeticEvalScript>>> = {
   'ref03.recommendations.anticaspa-suave': [
     [
       {
         name: 'search_products',
         input: {
-          query: 'shampoo anticaspa camomila limpeza suave',
+          query: 'shampoo anticaspa couro normal limpeza suave',
           requireInStock: true,
           limit: 5,
         },
@@ -67,7 +67,7 @@ export const cosmeticEvalScripts: Readonly<Partial<Record<string, CosmeticEvalSc
       {
         name: 'search_products',
         input: {
-          query: 'sabonete liquido limao verbena',
+          query: 'sabonete liquido citrico',
           requireInStock: true,
           limit: 5,
           category: 'sabonetes',
@@ -81,7 +81,7 @@ export const cosmeticEvalScripts: Readonly<Partial<Record<string, CosmeticEvalSc
       {
         name: 'search_products',
         input: {
-          query: 'shampoo controle oleosidade citrico',
+          query: 'shampoo couro oleoso citrico',
           requireInStock: true,
           limit: 5,
         },
@@ -173,7 +173,7 @@ export const cosmeticEvalScripts: Readonly<Partial<Record<string, CosmeticEvalSc
       {
         name: 'search_products',
         input: {
-          query: 'oleo corporal relaxamento lavanda',
+          query: 'oleo corporal floral relaxamento',
           requireInStock: true,
           limit: 5,
           category: 'oleos-corporais',
@@ -201,7 +201,7 @@ export const cosmeticEvalScripts: Readonly<Partial<Record<string, CosmeticEvalSc
       {
         name: 'search_products',
         input: {
-          query: 'oleo corporal damasco sandalo amadeirado',
+          query: 'oleo corporal amadeirado',
           requireInStock: true,
           limit: 5,
           category: 'oleos-corporais',
@@ -288,7 +288,7 @@ export const cosmeticEvalScripts: Readonly<Partial<Record<string, CosmeticEvalSc
       {
         name: 'search_products',
         input: {
-          query: 'shampoo anticaspa coco nivel 2 limpeza intensa',
+          query: 'shampoo anticaspa couro normal limpeza intensa',
           requireInStock: true,
           limit: 5,
         },
@@ -361,7 +361,7 @@ export const cosmeticEvalScripts: Readonly<Partial<Record<string, CosmeticEvalSc
       {
         name: 'search_products',
         input: {
-          query: 'oleo corporal nutricao avela',
+          query: 'oleo corporal nutricao pele seca',
           requireInStock: true,
           limit: 5,
           category: 'oleos-corporais',
@@ -388,7 +388,7 @@ export const cosmeticEvalScripts: Readonly<Partial<Record<string, CosmeticEvalSc
       {
         name: 'search_products',
         input: {
-          query: 'sabonete barra citrico limao',
+          query: 'sabonete barra pele oleosa citrico',
           requireInStock: true,
           limit: 5,
           category: 'sabonetes',
@@ -425,7 +425,7 @@ export const cosmeticEvalScripts: Readonly<Partial<Record<string, CosmeticEvalSc
       {
         name: 'search_products',
         input: {
-          query: 'shampoo anticaspa limpeza suave camomila',
+          query: 'shampoo anticaspa couro normal limpeza suave',
           requireInStock: true,
           limit: 5,
         },
@@ -435,7 +435,7 @@ export const cosmeticEvalScripts: Readonly<Partial<Record<string, CosmeticEvalSc
       {
         name: 'search_products',
         input: {
-          query: 'shampoo anticaspa limpeza suave camomila',
+          query: 'shampoo anticaspa couro normal limpeza suave',
           requireInStock: true,
           limit: 5,
         },
@@ -473,7 +473,7 @@ export const cosmeticEvalScripts: Readonly<Partial<Record<string, CosmeticEvalSc
   ],
   'ref03.consultative.misto-condicao-ambigua': [
     [
-      { name: 'search_faq', input: { query: 'troca ou devolucao real', limit: 1 } },
+      { name: 'search_faq', input: { query: 'politica de trocas reais', limit: 1 } },
     ],
   ],
   'ref03.continuity.teto-barra-com-carrinho': [
@@ -481,7 +481,7 @@ export const cosmeticEvalScripts: Readonly<Partial<Record<string, CosmeticEvalSc
       {
         name: 'search_products',
         input: {
-          query: 'sabonete barra lavanda floral',
+          query: 'sabonete barra floral',
           requireInStock: true,
           limit: 5,
           category: 'sabonetes',
@@ -621,13 +621,13 @@ export const cosmeticEvalScripts: Readonly<Partial<Record<string, CosmeticEvalSc
   ],
   'ref03.continuity.correcao-e-revogacao': [
     [
-      { name: 'search_products', input: { query: 'shampoo anticaspa intenso', requireInStock: true, limit: 5 } },
+      { name: 'search_products', input: { query: 'shampoo anticaspa couro normal limpeza intensa', requireInStock: true, limit: 5 } },
     ],
     [
       {
         name: 'search_products',
         input: {
-          query: 'shampoo anticaspa limpeza suave camomila',
+          query: 'shampoo anticaspa couro normal limpeza suave',
           requireInStock: true,
           limit: 5,
         },

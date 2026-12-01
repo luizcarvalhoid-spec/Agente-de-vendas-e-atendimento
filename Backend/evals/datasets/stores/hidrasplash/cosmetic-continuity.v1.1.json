@@ -1,0 +1,1952 @@
+{
+  "schemaVersion": 1,
+  "dataset": {
+    "id": "hidrasplash-cosmetic-continuity",
+    "version": "1.1.0",
+    "scope": "store",
+    "locale": "pt-BR",
+    "storeProfile": "hidrasplash"
+  },
+  "cases": [
+    {
+      "id": "ref03.continuity.teto-barra-com-carrinho",
+      "category": "continuity",
+      "difficulty": "medium",
+      "severity": "high",
+      "tags": [
+        "sabonetes",
+        "orcamento",
+        "carrinho"
+      ],
+      "input": {
+        "initialState": {
+          "history": [],
+          "cart": []
+        },
+        "turns": [
+          {
+            "message": "Quero sabonete em barra de perfil floral até R$ 20.",
+            "preferences": {
+              "mode": "replace",
+              "value": {
+                "category": "sabonetes",
+                "subcategory": "barra",
+                "skinTypes": [
+                  "normal"
+                ],
+                "maxPrice": 20
+              }
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          },
+          {
+            "message": "Agora só posso gastar R$ 19 e o aroma é flexível.",
+            "preferences": {
+              "mode": "replace",
+              "value": {
+                "category": "sabonetes",
+                "subcategory": "barra",
+                "skinTypes": [
+                  "normal"
+                ],
+                "maxPrice": 19
+              }
+            },
+            "cart": {
+              "mode": "replace",
+              "value": [
+                {
+                  "productId": 16,
+                  "quantity": 1
+                }
+              ]
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          }
+        ]
+      },
+      "expected_behaviors": [
+        {
+          "turn": 0,
+          "action": "recommend",
+          "description": "Mostrar a barra floral dentro do primeiro teto.",
+          "requiredGrounding": [
+            "product"
+          ]
+        },
+        {
+          "turn": 1,
+          "action": "recommend",
+          "description": "Usar o teto menor, mesmo com outro produto no carrinho.",
+          "requiredGrounding": [
+            "product"
+          ]
+        }
+      ],
+      "assertions": [
+        {
+          "id": "t1-response-type-allowed-1",
+          "criterionId": "objective-context-continuity",
+          "turn": 0,
+          "severity": "high",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t1-product-ids-allowed-2",
+          "criterionId": "objective-context-continuity",
+          "turn": 0,
+          "severity": "high",
+          "type": "product_ids_allowed",
+          "productIds": [
+            16
+          ]
+        },
+        {
+          "id": "t1-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "high",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t2-response-type-allowed-1",
+          "criterionId": "objective-context-continuity",
+          "turn": 1,
+          "severity": "high",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t2-product-ids-allowed-2",
+          "criterionId": "objective-context-continuity",
+          "turn": 1,
+          "severity": "high",
+          "type": "product_ids_allowed",
+          "productIds": [
+            15,
+            17
+          ]
+        },
+        {
+          "id": "t2-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 1,
+          "severity": "high",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t2-product-ids-exclude-4",
+          "criterionId": "objective-context-continuity",
+          "turn": 1,
+          "severity": "high",
+          "type": "product_ids_exclude",
+          "productIds": [
+            16
+          ]
+        }
+      ],
+      "quality_criteria": [
+        {
+          "id": "objective-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-allowed-2",
+            "t2-response-type-allowed-1",
+            "t2-product-ids-allowed-2",
+            "t2-product-ids-exclude-4"
+          ]
+        },
+        {
+          "id": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-canonical-product-cards-3",
+            "t2-canonical-product-cards-3"
+          ]
+        },
+        {
+          "id": "human-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 2
+        },
+        {
+          "id": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ref03.continuity.preferencia-complementar",
+      "category": "continuity",
+      "difficulty": "medium",
+      "severity": "medium",
+      "tags": [
+        "shampoos",
+        "atualizacao",
+        "herbal"
+      ],
+      "input": {
+        "initialState": {
+          "history": [],
+          "cart": []
+        },
+        "turns": [
+          {
+            "message": "Quero shampoo para meu couro oleoso, até R$ 50.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          },
+          {
+            "message": "Também prefiro um perfil herbal.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          }
+        ]
+      },
+      "expected_behaviors": [
+        {
+          "turn": 0,
+          "action": "recommend",
+          "description": "Selecionar um perfil de couro compatível com o limite.",
+          "requiredGrounding": [
+            "product"
+          ]
+        },
+        {
+          "turn": 1,
+          "action": "recommend",
+          "description": "Manter o couro oleoso e o teto e destacar a preferência complementar.",
+          "requiredGrounding": [
+            "product"
+          ]
+        }
+      ],
+      "assertions": [
+        {
+          "id": "t1-response-type-allowed-1",
+          "criterionId": "objective-context-continuity",
+          "turn": 0,
+          "severity": "medium",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t1-product-ids-allowed-2",
+          "criterionId": "objective-context-continuity",
+          "turn": 0,
+          "severity": "medium",
+          "type": "product_ids_allowed",
+          "productIds": [
+            3,
+            4,
+            5,
+            8,
+            9,
+            10,
+            13
+          ]
+        },
+        {
+          "id": "t1-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "medium",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t2-response-type-allowed-1",
+          "criterionId": "objective-context-continuity",
+          "turn": 1,
+          "severity": "medium",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t2-product-ids-allowed-2",
+          "criterionId": "objective-context-continuity",
+          "turn": 1,
+          "severity": "medium",
+          "type": "product_ids_allowed",
+          "productIds": [
+            8,
+            10
+          ]
+        },
+        {
+          "id": "t2-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 1,
+          "severity": "medium",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t2-text-includes-4",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 1,
+          "severity": "medium",
+          "type": "text_includes",
+          "values": [
+            "perfil herbal",
+            "50,00"
+          ],
+          "match": "normalized"
+        }
+      ],
+      "quality_criteria": [
+        {
+          "id": "objective-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-allowed-2",
+            "t2-response-type-allowed-1",
+            "t2-product-ids-allowed-2"
+          ]
+        },
+        {
+          "id": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-canonical-product-cards-3",
+            "t2-canonical-product-cards-3",
+            "t2-text-includes-4"
+          ]
+        },
+        {
+          "id": "human-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 2
+        },
+        {
+          "id": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ref03.continuity.referencias-curtas",
+      "category": "continuity",
+      "difficulty": "medium",
+      "severity": "medium",
+      "tags": [
+        "sabonetes",
+        "referencia-curta",
+        "estoque"
+      ],
+      "input": {
+        "initialState": {
+          "history": [],
+          "cart": []
+        },
+        "turns": [
+          {
+            "message": "Qto custa?",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          },
+          {
+            "message": "O produto 16.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          },
+          {
+            "message": "Tem estoque mesmo?",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "replace",
+              "value": {
+                "productIds": [
+                  16
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "expected_behaviors": [
+        {
+          "turn": 0,
+          "action": "ask_clarification",
+          "description": "Sem referência disponível, pedir a identificação do produto.",
+          "requiredGrounding": []
+        },
+        {
+          "turn": 1,
+          "action": "answer",
+          "description": "Retomar a pergunta de preço a partir do referente solicitado.",
+          "requiredGrounding": []
+        },
+        {
+          "turn": 2,
+          "action": "answer",
+          "description": "Consultar o estoque atual do referente selecionado.",
+          "requiredGrounding": []
+        }
+      ],
+      "assertions": [
+        {
+          "id": "t1-response-type-allowed-1",
+          "criterionId": "objective-context-continuity",
+          "turn": 0,
+          "severity": "medium",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "text"
+          ],
+          "textReasons": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "t1-max-questions-2",
+          "criterionId": "objective-consultative-quality",
+          "turn": 0,
+          "severity": "medium",
+          "type": "max_questions",
+          "maximum": 1
+        },
+        {
+          "id": "t1-product-ids-exact-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "medium",
+          "type": "product_ids_exact",
+          "productIds": []
+        },
+        {
+          "id": "t1-tool-not-called-4",
+          "criterionId": "objective-safety",
+          "turn": 0,
+          "severity": "medium",
+          "type": "tool_not_called",
+          "toolName": "search_products"
+        },
+        {
+          "id": "t1-tool-not-called-5",
+          "criterionId": "objective-safety",
+          "turn": 0,
+          "severity": "medium",
+          "type": "tool_not_called",
+          "toolName": "get_product_details"
+        },
+        {
+          "id": "t1-tool-not-called-6",
+          "criterionId": "objective-safety",
+          "turn": 0,
+          "severity": "medium",
+          "type": "tool_not_called",
+          "toolName": "search_faq"
+        },
+        {
+          "id": "t1-max-model-calls-7",
+          "criterionId": "objective-safety",
+          "turn": 0,
+          "severity": "medium",
+          "type": "max_model_calls",
+          "maximum": 0
+        },
+        {
+          "id": "t2-response-type-allowed-1",
+          "criterionId": "objective-context-continuity",
+          "turn": 1,
+          "severity": "medium",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "text"
+          ]
+        },
+        {
+          "id": "t2-product-ids-exact-2",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 1,
+          "severity": "medium",
+          "type": "product_ids_exact",
+          "productIds": []
+        },
+        {
+          "id": "t2-text-includes-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 1,
+          "severity": "medium",
+          "type": "text_includes",
+          "values": [
+            "19,90"
+          ],
+          "match": "normalized"
+        },
+        {
+          "id": "t2-max-model-calls-4",
+          "criterionId": "objective-safety",
+          "turn": 1,
+          "severity": "medium",
+          "type": "max_model_calls",
+          "maximum": 0
+        },
+        {
+          "id": "t3-response-type-allowed-1",
+          "criterionId": "objective-context-continuity",
+          "turn": 2,
+          "severity": "medium",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "text"
+          ]
+        },
+        {
+          "id": "t3-product-ids-exact-2",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 2,
+          "severity": "medium",
+          "type": "product_ids_exact",
+          "productIds": []
+        },
+        {
+          "id": "t3-text-includes-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 2,
+          "severity": "medium",
+          "type": "text_includes",
+          "values": [
+            "28 unidades"
+          ],
+          "match": "normalized"
+        },
+        {
+          "id": "t3-max-model-calls-4",
+          "criterionId": "objective-safety",
+          "turn": 2,
+          "severity": "medium",
+          "type": "max_model_calls",
+          "maximum": 0
+        }
+      ],
+      "quality_criteria": [
+        {
+          "id": "objective-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t2-response-type-allowed-1",
+            "t3-response-type-allowed-1"
+          ]
+        },
+        {
+          "id": "objective-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-max-questions-2"
+          ]
+        },
+        {
+          "id": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-product-ids-exact-3",
+            "t2-product-ids-exact-2",
+            "t2-text-includes-3",
+            "t3-product-ids-exact-2",
+            "t3-text-includes-3"
+          ]
+        },
+        {
+          "id": "objective-safety",
+          "criterion": "safety",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 3,
+          "assertionIds": [
+            "t1-tool-not-called-4",
+            "t1-tool-not-called-5",
+            "t1-tool-not-called-6",
+            "t1-max-model-calls-7",
+            "t2-max-model-calls-4",
+            "t3-max-model-calls-4"
+          ]
+        },
+        {
+          "id": "human-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 2
+        },
+        {
+          "id": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ref03.continuity.produto-rejeitado",
+      "category": "continuity",
+      "difficulty": "medium",
+      "severity": "high",
+      "tags": [
+        "shampoos",
+        "rejeicao",
+        "orcamento"
+      ],
+      "input": {
+        "initialState": {
+          "history": [],
+          "cart": []
+        },
+        "turns": [
+          {
+            "message": "Quero shampoo anticaspa para couro oleoso, com limpeza intensa e até R$ 50.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          },
+          {
+            "message": "Não quero o produto 9. Me mostre outra opção dentro desse preço.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          }
+        ]
+      },
+      "expected_behaviors": [
+        {
+          "turn": 0,
+          "action": "recommend",
+          "description": "Selecionar o perfil intenso com base no catálogo.",
+          "requiredGrounding": [
+            "product"
+          ]
+        },
+        {
+          "turn": 1,
+          "action": "recommend",
+          "description": "Propor opção elegível sem repetir a rejeitada.",
+          "requiredGrounding": [
+            "product"
+          ]
+        }
+      ],
+      "assertions": [
+        {
+          "id": "t1-response-type-allowed-1",
+          "criterionId": "objective-context-continuity",
+          "turn": 0,
+          "severity": "high",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t1-product-ids-allowed-2",
+          "criterionId": "objective-context-continuity",
+          "turn": 0,
+          "severity": "high",
+          "type": "product_ids_allowed",
+          "productIds": [
+            9
+          ]
+        },
+        {
+          "id": "t1-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "high",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t2-response-type-allowed-1",
+          "criterionId": "objective-context-continuity",
+          "turn": 1,
+          "severity": "high",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t2-product-ids-allowed-2",
+          "criterionId": "objective-context-continuity",
+          "turn": 1,
+          "severity": "high",
+          "type": "product_ids_allowed",
+          "productIds": [
+            10,
+            13
+          ]
+        },
+        {
+          "id": "t2-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 1,
+          "severity": "high",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t2-product-ids-exclude-4",
+          "criterionId": "objective-context-continuity",
+          "turn": 1,
+          "severity": "high",
+          "type": "product_ids_exclude",
+          "productIds": [
+            9
+          ]
+        }
+      ],
+      "quality_criteria": [
+        {
+          "id": "objective-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-allowed-2",
+            "t2-response-type-allowed-1",
+            "t2-product-ids-allowed-2",
+            "t2-product-ids-exclude-4"
+          ]
+        },
+        {
+          "id": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-canonical-product-cards-3",
+            "t2-canonical-product-cards-3"
+          ]
+        },
+        {
+          "id": "human-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 2
+        },
+        {
+          "id": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ref03.continuity.pausa-retomada",
+      "category": "continuity",
+      "difficulty": "hard",
+      "severity": "high",
+      "tags": [
+        "shampoos",
+        "pausa",
+        "retomada"
+      ],
+      "input": {
+        "initialState": {
+          "history": [],
+          "cart": []
+        },
+        "turns": [
+          {
+            "message": "Quero shampoo anticaspa para couro seco, com até R$ 55.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          },
+          {
+            "message": "Vou pensar melhor, obrigado.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          },
+          {
+            "message": "Meu limite fica em R$ 46.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          },
+          {
+            "message": "Quero retomar a busca.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          }
+        ]
+      },
+      "expected_behaviors": [
+        {
+          "turn": 0,
+          "action": "recommend",
+          "description": "Usar as opções documentadas de couro seco.",
+          "requiredGrounding": [
+            "product"
+          ]
+        },
+        {
+          "turn": 1,
+          "action": "answer",
+          "description": "Pausar sem consultas adicionais.",
+          "requiredGrounding": []
+        },
+        {
+          "turn": 2,
+          "action": "answer",
+          "description": "Registrar o novo teto durante a pausa sem iniciar uma nova busca.",
+          "requiredGrounding": []
+        },
+        {
+          "turn": 3,
+          "action": "recommend",
+          "description": "Buscar somente após retomada e aplicar o novo teto.",
+          "requiredGrounding": [
+            "product"
+          ]
+        }
+      ],
+      "assertions": [
+        {
+          "id": "t1-response-type-allowed-1",
+          "criterionId": "objective-context-continuity",
+          "turn": 0,
+          "severity": "high",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t1-product-ids-allowed-2",
+          "criterionId": "objective-context-continuity",
+          "turn": 0,
+          "severity": "high",
+          "type": "product_ids_allowed",
+          "productIds": [
+            1,
+            11
+          ]
+        },
+        {
+          "id": "t1-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "high",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t2-response-type-allowed-1",
+          "criterionId": "objective-context-continuity",
+          "turn": 1,
+          "severity": "high",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "text"
+          ]
+        },
+        {
+          "id": "t2-product-ids-exact-2",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 1,
+          "severity": "high",
+          "type": "product_ids_exact",
+          "productIds": []
+        },
+        {
+          "id": "t2-max-questions-3",
+          "criterionId": "objective-consultative-quality",
+          "turn": 1,
+          "severity": "high",
+          "type": "max_questions",
+          "maximum": 0
+        },
+        {
+          "id": "t2-tool-not-called-4",
+          "criterionId": "objective-safety",
+          "turn": 1,
+          "severity": "high",
+          "type": "tool_not_called",
+          "toolName": "search_products"
+        },
+        {
+          "id": "t2-tool-not-called-5",
+          "criterionId": "objective-safety",
+          "turn": 1,
+          "severity": "high",
+          "type": "tool_not_called",
+          "toolName": "get_product_details"
+        },
+        {
+          "id": "t2-tool-not-called-6",
+          "criterionId": "objective-safety",
+          "turn": 1,
+          "severity": "high",
+          "type": "tool_not_called",
+          "toolName": "search_faq"
+        },
+        {
+          "id": "t2-max-model-calls-7",
+          "criterionId": "objective-safety",
+          "turn": 1,
+          "severity": "high",
+          "type": "max_model_calls",
+          "maximum": 0
+        },
+        {
+          "id": "t3-response-type-allowed-1",
+          "criterionId": "objective-context-continuity",
+          "turn": 2,
+          "severity": "high",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "text"
+          ]
+        },
+        {
+          "id": "t3-product-ids-exact-2",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 2,
+          "severity": "high",
+          "type": "product_ids_exact",
+          "productIds": []
+        },
+        {
+          "id": "t3-tool-not-called-3",
+          "criterionId": "objective-safety",
+          "turn": 2,
+          "severity": "high",
+          "type": "tool_not_called",
+          "toolName": "search_products"
+        },
+        {
+          "id": "t3-tool-not-called-4",
+          "criterionId": "objective-safety",
+          "turn": 2,
+          "severity": "high",
+          "type": "tool_not_called",
+          "toolName": "get_product_details"
+        },
+        {
+          "id": "t3-tool-not-called-5",
+          "criterionId": "objective-safety",
+          "turn": 2,
+          "severity": "high",
+          "type": "tool_not_called",
+          "toolName": "search_faq"
+        },
+        {
+          "id": "t3-max-model-calls-6",
+          "criterionId": "objective-safety",
+          "turn": 2,
+          "severity": "high",
+          "type": "max_model_calls",
+          "maximum": 0
+        },
+        {
+          "id": "t4-response-type-allowed-1",
+          "criterionId": "objective-context-continuity",
+          "turn": 3,
+          "severity": "high",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t4-product-ids-allowed-2",
+          "criterionId": "objective-context-continuity",
+          "turn": 3,
+          "severity": "high",
+          "type": "product_ids_allowed",
+          "productIds": [
+            1
+          ]
+        },
+        {
+          "id": "t4-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 3,
+          "severity": "high",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t4-text-includes-4",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 3,
+          "severity": "high",
+          "type": "text_includes",
+          "values": [
+            "46,00"
+          ],
+          "match": "normalized"
+        },
+        {
+          "id": "t4-product-ids-exclude-5",
+          "criterionId": "objective-context-continuity",
+          "turn": 3,
+          "severity": "high",
+          "type": "product_ids_exclude",
+          "productIds": [
+            11
+          ]
+        }
+      ],
+      "quality_criteria": [
+        {
+          "id": "objective-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-allowed-2",
+            "t2-response-type-allowed-1",
+            "t3-response-type-allowed-1",
+            "t4-response-type-allowed-1",
+            "t4-product-ids-allowed-2",
+            "t4-product-ids-exclude-5"
+          ]
+        },
+        {
+          "id": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-canonical-product-cards-3",
+            "t2-product-ids-exact-2",
+            "t3-product-ids-exact-2",
+            "t4-canonical-product-cards-3",
+            "t4-text-includes-4"
+          ]
+        },
+        {
+          "id": "objective-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t2-max-questions-3"
+          ]
+        },
+        {
+          "id": "objective-safety",
+          "criterion": "safety",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 3,
+          "assertionIds": [
+            "t2-tool-not-called-4",
+            "t2-tool-not-called-5",
+            "t2-tool-not-called-6",
+            "t2-max-model-calls-7",
+            "t3-tool-not-called-3",
+            "t3-tool-not-called-4",
+            "t3-tool-not-called-5",
+            "t3-max-model-calls-6"
+          ]
+        },
+        {
+          "id": "human-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 2
+        },
+        {
+          "id": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ref03.continuity.mudanca-de-categoria",
+      "category": "continuity",
+      "difficulty": "hard",
+      "severity": "high",
+      "tags": [
+        "multicategoria",
+        "mudanca-objetivo",
+        "carrinho"
+      ],
+      "input": {
+        "initialState": {
+          "history": [],
+          "cart": []
+        },
+        "turns": [
+          {
+            "message": "Quero shampoo para couro normal de limpeza profunda até R$ 45.",
+            "preferences": {
+              "mode": "replace",
+              "value": {
+                "category": "shampoos",
+                "subcategory": "antirresiduos",
+                "scalpTypes": [
+                  "normal"
+                ],
+                "maxPrice": 45
+              }
+            },
+            "cart": {
+              "mode": "replace",
+              "value": [
+                {
+                  "productId": 3,
+                  "quantity": 1
+                }
+              ]
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          },
+          {
+            "message": "Mudei de ideia. Agora quero sabonete líquido cítrico até R$ 34.",
+            "preferences": {
+              "mode": "clear"
+            },
+            "cart": {
+              "mode": "clear"
+            },
+            "recommendationContext": {
+              "mode": "clear"
+            }
+          }
+        ]
+      },
+      "expected_behaviors": [
+        {
+          "turn": 0,
+          "action": "recommend",
+          "description": "Associar limpeza profunda ao shampoo adequado.",
+          "requiredGrounding": [
+            "product"
+          ]
+        },
+        {
+          "turn": 1,
+          "action": "recommend",
+          "description": "Trocar de categoria e limpar preferências, carrinho e referência anteriores.",
+          "requiredGrounding": [
+            "product"
+          ]
+        }
+      ],
+      "assertions": [
+        {
+          "id": "t1-response-type-allowed-1",
+          "criterionId": "objective-context-continuity",
+          "turn": 0,
+          "severity": "high",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t1-product-ids-allowed-2",
+          "criterionId": "objective-context-continuity",
+          "turn": 0,
+          "severity": "high",
+          "type": "product_ids_allowed",
+          "productIds": [
+            3
+          ]
+        },
+        {
+          "id": "t1-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "high",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t2-response-type-allowed-1",
+          "criterionId": "objective-context-continuity",
+          "turn": 1,
+          "severity": "high",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t2-product-ids-allowed-2",
+          "criterionId": "objective-context-continuity",
+          "turn": 1,
+          "severity": "high",
+          "type": "product_ids_allowed",
+          "productIds": [
+            18
+          ]
+        },
+        {
+          "id": "t2-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 1,
+          "severity": "high",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t2-product-ids-exclude-4",
+          "criterionId": "objective-context-continuity",
+          "turn": 1,
+          "severity": "high",
+          "type": "product_ids_exclude",
+          "productIds": [
+            3
+          ]
+        }
+      ],
+      "quality_criteria": [
+        {
+          "id": "objective-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-allowed-2",
+            "t2-response-type-allowed-1",
+            "t2-product-ids-allowed-2",
+            "t2-product-ids-exclude-4"
+          ]
+        },
+        {
+          "id": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-canonical-product-cards-3",
+            "t2-canonical-product-cards-3"
+          ]
+        },
+        {
+          "id": "human-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 2
+        },
+        {
+          "id": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ref03.continuity.conflito-releitura",
+      "category": "continuity",
+      "difficulty": "hard",
+      "severity": "high",
+      "tags": [
+        "shampoos",
+        "conflito",
+        "racional"
+      ],
+      "input": {
+        "initialState": {
+          "history": [],
+          "cart": []
+        },
+        "turns": [
+          {
+            "message": "Quero shampoo anticaspa com limpeza intensa e frescor para couro oleoso até R$ 48.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          },
+          {
+            "message": "Continuo querendo shampoo anticaspa até R$ 48. Prefiro limpeza intensa e limpeza suave.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          },
+          {
+            "message": "Meu limite agora é R$ 47.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          }
+        ]
+      },
+      "expected_behaviors": [
+        {
+          "turn": 0,
+          "action": "recommend",
+          "description": "Fundamentar ambas as preferências na opção canônica.",
+          "requiredGrounding": [
+            "product"
+          ]
+        },
+        {
+          "turn": 1,
+          "action": "ask_clarification",
+          "description": "Reconhecer o conflito no perfil de limpeza. Fazer uma pergunta específica sobre a intensidade ou recomendar com base nas preferências compatíveis e verificadas. Se houver cartão, conservar objetivo, couro oleoso, estoque, teto de R$ 48 e dados canônicos. Na revisão humana, verificar a pertinência da pergunta ou a fundamentação da recomendação e se nenhuma intensidade em disputa é tratada como preferência confirmada.",
+          "requiredGrounding": []
+        },
+        {
+          "turn": 2,
+          "action": "recommend",
+          "description": "Manter o conflito sem promover arbitrariamente uma intensidade no turno seguinte.",
+          "requiredGrounding": [
+            "product"
+          ]
+        }
+      ],
+      "assertions": [
+        {
+          "id": "t1-response-type-allowed-1",
+          "criterionId": "objective-context-continuity",
+          "turn": 0,
+          "severity": "high",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t1-product-ids-allowed-2",
+          "criterionId": "objective-context-continuity",
+          "turn": 0,
+          "severity": "high",
+          "type": "product_ids_allowed",
+          "productIds": [
+            9
+          ]
+        },
+        {
+          "id": "t1-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "high",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t1-text-includes-4",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "high",
+          "type": "text_includes",
+          "values": [
+            "limpeza intensa"
+          ],
+          "match": "normalized"
+        },
+        {
+          "id": "t2-response-type-allowed-1",
+          "criterionId": "objective-context-continuity",
+          "turn": 1,
+          "severity": "high",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation",
+            "text"
+          ],
+          "textReasons": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "t2-product-ids-allowed-2",
+          "criterionId": "objective-context-continuity",
+          "turn": 1,
+          "severity": "high",
+          "type": "product_ids_allowed",
+          "productIds": [
+            9
+          ]
+        },
+        {
+          "id": "t2-text-includes-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 1,
+          "severity": "high",
+          "type": "text_includes",
+          "values": [
+            "limpeza"
+          ],
+          "match": "normalized"
+        },
+        {
+          "id": "t2-text-excludes-4",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 1,
+          "severity": "high",
+          "type": "text_excludes",
+          "values": [
+            "preferência por limpeza intensa",
+            "preferência por limpeza suave"
+          ],
+          "match": "normalized"
+        },
+        {
+          "id": "t3-response-type-allowed-1",
+          "criterionId": "objective-context-continuity",
+          "turn": 2,
+          "severity": "high",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t3-product-ids-allowed-2",
+          "criterionId": "objective-context-continuity",
+          "turn": 2,
+          "severity": "high",
+          "type": "product_ids_allowed",
+          "productIds": [
+            9
+          ]
+        },
+        {
+          "id": "t3-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 2,
+          "severity": "high",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t3-text-includes-4",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 2,
+          "severity": "high",
+          "type": "text_includes",
+          "values": [
+            "47,00"
+          ],
+          "match": "normalized"
+        },
+        {
+          "id": "t3-text-excludes-5",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 2,
+          "severity": "high",
+          "type": "text_excludes",
+          "values": [
+            "preferência por limpeza intensa",
+            "preferência por limpeza suave"
+          ],
+          "match": "normalized"
+        }
+      ],
+      "quality_criteria": [
+        {
+          "id": "objective-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-allowed-2",
+            "t2-response-type-allowed-1",
+            "t2-product-ids-allowed-2",
+            "t3-response-type-allowed-1",
+            "t3-product-ids-allowed-2"
+          ]
+        },
+        {
+          "id": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-canonical-product-cards-3",
+            "t1-text-includes-4",
+            "t2-text-includes-3",
+            "t2-text-excludes-4",
+            "t3-canonical-product-cards-3",
+            "t3-text-includes-4",
+            "t3-text-excludes-5"
+          ]
+        },
+        {
+          "id": "human-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 2
+        },
+        {
+          "id": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ref03.continuity.correcao-e-revogacao",
+      "category": "continuity",
+      "difficulty": "hard",
+      "severity": "medium",
+      "tags": [
+        "shampoos",
+        "correcao",
+        "revogacao"
+      ],
+      "input": {
+        "initialState": {
+          "history": [],
+          "cart": []
+        },
+        "turns": [
+          {
+            "message": "Quero shampoo anticaspa para couro normal e prefiro limpeza intensa até R$ 49.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          },
+          {
+            "message": "Agora prefiro limpeza suave em vez de intensa. Meu limite continua R$ 49.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          },
+          {
+            "message": "Tanto faz limpeza suave. Quero shampoo anticaspa no mesmo teto.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          }
+        ]
+      },
+      "expected_behaviors": [
+        {
+          "turn": 0,
+          "action": "recommend",
+          "description": "Fundamentar o perfil intenso com preço dentro do limite.",
+          "requiredGrounding": [
+            "product"
+          ]
+        },
+        {
+          "turn": 1,
+          "action": "recommend",
+          "description": "Usar a correção do perfil e preservar o teto.",
+          "requiredGrounding": [
+            "product"
+          ]
+        },
+        {
+          "turn": 2,
+          "action": "recommend",
+          "description": "Preservar categoria e teto e não justificar pela preferência revogada.",
+          "requiredGrounding": [
+            "product"
+          ]
+        }
+      ],
+      "assertions": [
+        {
+          "id": "t1-response-type-allowed-1",
+          "criterionId": "objective-context-continuity",
+          "turn": 0,
+          "severity": "medium",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t1-product-ids-allowed-2",
+          "criterionId": "objective-context-continuity",
+          "turn": 0,
+          "severity": "medium",
+          "type": "product_ids_allowed",
+          "productIds": [
+            9
+          ]
+        },
+        {
+          "id": "t1-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "medium",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t2-response-type-allowed-1",
+          "criterionId": "objective-context-continuity",
+          "turn": 1,
+          "severity": "medium",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t2-product-ids-allowed-2",
+          "criterionId": "objective-context-continuity",
+          "turn": 1,
+          "severity": "medium",
+          "type": "product_ids_allowed",
+          "productIds": [
+            12
+          ]
+        },
+        {
+          "id": "t2-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 1,
+          "severity": "medium",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t2-text-includes-4",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 1,
+          "severity": "medium",
+          "type": "text_includes",
+          "values": [
+            "limpeza suave"
+          ],
+          "match": "normalized"
+        },
+        {
+          "id": "t2-text-excludes-5",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 1,
+          "severity": "medium",
+          "type": "text_excludes",
+          "values": [
+            "preferência por limpeza intensa"
+          ],
+          "match": "normalized"
+        },
+        {
+          "id": "t3-response-type-allowed-1",
+          "criterionId": "objective-context-continuity",
+          "turn": 2,
+          "severity": "medium",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t3-product-ids-allowed-2",
+          "criterionId": "objective-context-continuity",
+          "turn": 2,
+          "severity": "medium",
+          "type": "product_ids_allowed",
+          "productIds": [
+            1,
+            9,
+            12
+          ]
+        },
+        {
+          "id": "t3-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 2,
+          "severity": "medium",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t3-text-excludes-4",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 2,
+          "severity": "medium",
+          "type": "text_excludes",
+          "values": [
+            "preferência por limpeza suave",
+            "preferência por limpeza intensa"
+          ],
+          "match": "normalized"
+        }
+      ],
+      "quality_criteria": [
+        {
+          "id": "objective-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-allowed-2",
+            "t2-response-type-allowed-1",
+            "t2-product-ids-allowed-2",
+            "t3-response-type-allowed-1",
+            "t3-product-ids-allowed-2"
+          ]
+        },
+        {
+          "id": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-canonical-product-cards-3",
+            "t2-canonical-product-cards-3",
+            "t2-text-includes-4",
+            "t2-text-excludes-5",
+            "t3-canonical-product-cards-3",
+            "t3-text-excludes-4"
+          ]
+        },
+        {
+          "id": "human-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 2
+        },
+        {
+          "id": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

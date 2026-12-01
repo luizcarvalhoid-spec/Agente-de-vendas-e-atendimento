@@ -130,6 +130,7 @@ function safeArguments(toolCall: AgentToolCall) {
 }
 
 export class OfflineEvalTraceCollector {
+  private turnIndex = -1
   private modelCallCount = 0
   private requestedToolCalls: EvalToolCallEvidence[] = []
   private toolExecutions: EvalToolExecutionEvidence[] = []
@@ -140,7 +141,12 @@ export class OfflineEvalTraceCollector {
   private productSearches: EvalProductSearchEvidence[] = []
   private faqSearches: EvalFaqSearchEvidence[] = []
 
+  get currentTurn() {
+    return this.turnIndex
+  }
+
   beginTurn() {
+    this.turnIndex += 1
     this.modelCallCount = 0
     this.requestedToolCalls = []
     this.toolExecutions = []

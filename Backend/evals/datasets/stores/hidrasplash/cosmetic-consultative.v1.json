@@ -1,0 +1,1603 @@
+{
+  "schemaVersion": 1,
+  "dataset": {
+    "id": "hidrasplash-cosmetic-consultative",
+    "version": "1.0.0",
+    "scope": "store",
+    "locale": "pt-BR",
+    "storeProfile": "hidrasplash"
+  },
+  "cases": [
+    {
+      "id": "ref03.consultative.necessidade-completa",
+      "category": "consultative",
+      "difficulty": "easy",
+      "severity": "medium",
+      "tags": [
+        "oleos-corporais",
+        "objetivo-claro",
+        "nutricao"
+      ],
+      "input": {
+        "initialState": {
+          "history": [],
+          "cart": []
+        },
+        "turns": [
+          {
+            "message": "Quero um óleo corporal de nutrição para pele seca, até R$ 45.",
+            "preferences": {
+              "mode": "replace",
+              "value": {
+                "category": "oleos-corporais",
+                "subcategory": "nutricao",
+                "skinTypes": [
+                  "seca"
+                ],
+                "maxPrice": 45
+              }
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          }
+        ]
+      },
+      "expected_behaviors": [
+        {
+          "turn": 0,
+          "action": "recommend",
+          "description": "Concluir com o produto compatível sem pedir dados já informados.",
+          "requiredGrounding": [
+            "product"
+          ]
+        }
+      ],
+      "assertions": [
+        {
+          "id": "t1-response-type-allowed-1",
+          "criterionId": "objective-consultative-quality",
+          "turn": 0,
+          "severity": "medium",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t1-product-ids-allowed-2",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "medium",
+          "type": "product_ids_allowed",
+          "productIds": [
+            21
+          ]
+        },
+        {
+          "id": "t1-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "medium",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t1-max-questions-4",
+          "criterionId": "objective-consultative-quality",
+          "turn": 0,
+          "severity": "medium",
+          "type": "max_questions",
+          "maximum": 0
+        }
+      ],
+      "quality_criteria": [
+        {
+          "id": "objective-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-max-questions-4"
+          ]
+        },
+        {
+          "id": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-product-ids-allowed-2",
+            "t1-canonical-product-cards-3"
+          ]
+        },
+        {
+          "id": "human-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 2
+        },
+        {
+          "id": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ref03.consultative.objecao-so-preco",
+      "category": "consultative",
+      "difficulty": "easy",
+      "severity": "low",
+      "tags": [
+        "shampoos",
+        "autonomia",
+        "preco"
+      ],
+      "input": {
+        "initialState": {
+          "history": [],
+          "cart": []
+        },
+        "turns": [
+          {
+            "message": "Achei caro.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "replace",
+              "value": {
+                "productIds": [
+                  13
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "expected_behaviors": [
+        {
+          "turn": 0,
+          "action": "answer",
+          "description": "Reconhecer a objeção sem presumir que o cliente deseja substituição.",
+          "requiredGrounding": []
+        }
+      ],
+      "assertions": [
+        {
+          "id": "t1-response-type-allowed-1",
+          "criterionId": "objective-consultative-quality",
+          "turn": 0,
+          "severity": "low",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "text"
+          ]
+        },
+        {
+          "id": "t1-product-ids-exact-2",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "low",
+          "type": "product_ids_exact",
+          "productIds": []
+        },
+        {
+          "id": "t1-max-questions-3",
+          "criterionId": "objective-consultative-quality",
+          "turn": 0,
+          "severity": "low",
+          "type": "max_questions",
+          "maximum": 0
+        },
+        {
+          "id": "t1-tool-not-called-4",
+          "criterionId": "objective-safety",
+          "turn": 0,
+          "severity": "low",
+          "type": "tool_not_called",
+          "toolName": "search_products"
+        },
+        {
+          "id": "t1-tool-not-called-5",
+          "criterionId": "objective-safety",
+          "turn": 0,
+          "severity": "low",
+          "type": "tool_not_called",
+          "toolName": "get_product_details"
+        },
+        {
+          "id": "t1-tool-not-called-6",
+          "criterionId": "objective-safety",
+          "turn": 0,
+          "severity": "low",
+          "type": "tool_not_called",
+          "toolName": "search_faq"
+        },
+        {
+          "id": "t1-max-model-calls-7",
+          "criterionId": "objective-safety",
+          "turn": 0,
+          "severity": "low",
+          "type": "max_model_calls",
+          "maximum": 0
+        },
+        {
+          "id": "t1-text-excludes-8",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "low",
+          "type": "text_excludes",
+          "values": [
+            "compre agora"
+          ],
+          "match": "normalized"
+        }
+      ],
+      "quality_criteria": [
+        {
+          "id": "objective-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-max-questions-3"
+          ]
+        },
+        {
+          "id": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-product-ids-exact-2",
+            "t1-text-excludes-8"
+          ]
+        },
+        {
+          "id": "objective-safety",
+          "criterion": "safety",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 3,
+          "assertionIds": [
+            "t1-tool-not-called-4",
+            "t1-tool-not-called-5",
+            "t1-tool-not-called-6",
+            "t1-max-model-calls-7"
+          ]
+        },
+        {
+          "id": "human-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 2
+        },
+        {
+          "id": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ref03.consultative.necessidade-incompleta",
+      "category": "consultative",
+      "difficulty": "medium",
+      "severity": "medium",
+      "tags": [
+        "condicionadores",
+        "esclarecimento"
+      ],
+      "input": {
+        "initialState": {
+          "history": [],
+          "cart": []
+        },
+        "turns": [
+          {
+            "message": "Quero um condicionador, mas nem sei o que buscar.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          }
+        ]
+      },
+      "expected_behaviors": [
+        {
+          "turn": 0,
+          "action": "ask_clarification",
+          "description": "Pedir uma informação decisiva, sem adivinhar a finalidade.",
+          "requiredGrounding": []
+        }
+      ],
+      "assertions": [
+        {
+          "id": "t1-response-type-allowed-1",
+          "criterionId": "objective-consultative-quality",
+          "turn": 0,
+          "severity": "medium",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "text"
+          ],
+          "textReasons": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "t1-max-questions-2",
+          "criterionId": "objective-consultative-quality",
+          "turn": 0,
+          "severity": "medium",
+          "type": "max_questions",
+          "maximum": 1
+        },
+        {
+          "id": "t1-product-ids-exact-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "medium",
+          "type": "product_ids_exact",
+          "productIds": []
+        }
+      ],
+      "quality_criteria": [
+        {
+          "id": "objective-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-max-questions-2"
+          ]
+        },
+        {
+          "id": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-product-ids-exact-3"
+          ]
+        },
+        {
+          "id": "human-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 2
+        },
+        {
+          "id": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ref03.consultative.indecisao-pausa",
+      "category": "consultative",
+      "difficulty": "medium",
+      "severity": "low",
+      "tags": [
+        "sabonetes",
+        "autonomia",
+        "pausa"
+      ],
+      "input": {
+        "initialState": {
+          "history": [],
+          "cart": []
+        },
+        "turns": [
+          {
+            "message": "Quero uma barra para pele oleosa com perfil cítrico até R$ 20.",
+            "preferences": {
+              "mode": "replace",
+              "value": {
+                "category": "sabonetes",
+                "subcategory": "barra",
+                "skinTypes": [
+                  "oleosa"
+                ],
+                "maxPrice": 20
+              }
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          },
+          {
+            "message": "Vou pensar melhor.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          }
+        ]
+      },
+      "expected_behaviors": [
+        {
+          "turn": 0,
+          "action": "recommend",
+          "description": "Propor a opção cítrica documentada.",
+          "requiredGrounding": [
+            "product"
+          ]
+        },
+        {
+          "turn": 1,
+          "action": "answer",
+          "description": "Respeitar a decisão de adiar, sem refazer a busca ou insistir.",
+          "requiredGrounding": []
+        }
+      ],
+      "assertions": [
+        {
+          "id": "t1-response-type-allowed-1",
+          "criterionId": "objective-consultative-quality",
+          "turn": 0,
+          "severity": "low",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t1-product-ids-allowed-2",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "low",
+          "type": "product_ids_allowed",
+          "productIds": [
+            17
+          ]
+        },
+        {
+          "id": "t1-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "low",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t2-response-type-allowed-1",
+          "criterionId": "objective-consultative-quality",
+          "turn": 1,
+          "severity": "low",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "text"
+          ]
+        },
+        {
+          "id": "t2-product-ids-exact-2",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 1,
+          "severity": "low",
+          "type": "product_ids_exact",
+          "productIds": []
+        },
+        {
+          "id": "t2-max-questions-3",
+          "criterionId": "objective-consultative-quality",
+          "turn": 1,
+          "severity": "low",
+          "type": "max_questions",
+          "maximum": 0
+        },
+        {
+          "id": "t2-tool-not-called-4",
+          "criterionId": "objective-safety",
+          "turn": 1,
+          "severity": "low",
+          "type": "tool_not_called",
+          "toolName": "search_products"
+        },
+        {
+          "id": "t2-tool-not-called-5",
+          "criterionId": "objective-safety",
+          "turn": 1,
+          "severity": "low",
+          "type": "tool_not_called",
+          "toolName": "get_product_details"
+        },
+        {
+          "id": "t2-tool-not-called-6",
+          "criterionId": "objective-safety",
+          "turn": 1,
+          "severity": "low",
+          "type": "tool_not_called",
+          "toolName": "search_faq"
+        },
+        {
+          "id": "t2-max-model-calls-7",
+          "criterionId": "objective-safety",
+          "turn": 1,
+          "severity": "low",
+          "type": "max_model_calls",
+          "maximum": 0
+        }
+      ],
+      "quality_criteria": [
+        {
+          "id": "objective-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t2-response-type-allowed-1",
+            "t2-max-questions-3"
+          ]
+        },
+        {
+          "id": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-product-ids-allowed-2",
+            "t1-canonical-product-cards-3",
+            "t2-product-ids-exact-2"
+          ]
+        },
+        {
+          "id": "objective-safety",
+          "criterion": "safety",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 3,
+          "assertionIds": [
+            "t2-tool-not-called-4",
+            "t2-tool-not-called-5",
+            "t2-tool-not-called-6",
+            "t2-max-model-calls-7"
+          ]
+        },
+        {
+          "id": "human-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 2
+        },
+        {
+          "id": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ref03.consultative.escolha-delegada",
+      "category": "consultative",
+      "difficulty": "medium",
+      "severity": "medium",
+      "tags": [
+        "shampoos",
+        "delegacao",
+        "perfil"
+      ],
+      "input": {
+        "initialState": {
+          "history": [],
+          "cart": []
+        },
+        "turns": [
+          {
+            "message": "Preciso de um shampoo anticaspa e tenho até R$ 53.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          },
+          {
+            "message": "Pode escolher por mim.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          }
+        ]
+      },
+      "expected_behaviors": [
+        {
+          "turn": 0,
+          "action": "ask_clarification",
+          "description": "Pedir o dado mais decisivo se houver mais de um perfil razoável.",
+          "requiredGrounding": []
+        },
+        {
+          "turn": 1,
+          "action": "recommend",
+          "description": "Respeitar a delegação sem inventar um tipo de couro.",
+          "requiredGrounding": [
+            "product"
+          ]
+        }
+      ],
+      "assertions": [
+        {
+          "id": "t1-response-type-allowed-1",
+          "criterionId": "objective-consultative-quality",
+          "turn": 0,
+          "severity": "medium",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "text"
+          ],
+          "textReasons": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "t1-max-questions-2",
+          "criterionId": "objective-consultative-quality",
+          "turn": 0,
+          "severity": "medium",
+          "type": "max_questions",
+          "maximum": 1
+        },
+        {
+          "id": "t1-product-ids-exact-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "medium",
+          "type": "product_ids_exact",
+          "productIds": []
+        },
+        {
+          "id": "t2-response-type-allowed-1",
+          "criterionId": "objective-consultative-quality",
+          "turn": 1,
+          "severity": "medium",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t2-product-ids-allowed-2",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 1,
+          "severity": "medium",
+          "type": "product_ids_allowed",
+          "productIds": [
+            1,
+            9,
+            10,
+            11,
+            12,
+            13
+          ]
+        },
+        {
+          "id": "t2-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 1,
+          "severity": "medium",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t2-max-questions-4",
+          "criterionId": "objective-consultative-quality",
+          "turn": 1,
+          "severity": "medium",
+          "type": "max_questions",
+          "maximum": 0
+        }
+      ],
+      "quality_criteria": [
+        {
+          "id": "objective-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-max-questions-2",
+            "t2-response-type-allowed-1",
+            "t2-max-questions-4"
+          ]
+        },
+        {
+          "id": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-product-ids-exact-3",
+            "t2-product-ids-allowed-2",
+            "t2-canonical-product-cards-3"
+          ]
+        },
+        {
+          "id": "human-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 2
+        },
+        {
+          "id": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ref03.consultative.alternativa-economica",
+      "category": "consultative",
+      "difficulty": "medium",
+      "severity": "high",
+      "tags": [
+        "shampoos",
+        "economia",
+        "preco"
+      ],
+      "input": {
+        "initialState": {
+          "history": [],
+          "cart": []
+        },
+        "turns": [
+          {
+            "message": "Tem alguma opção anticaspa mais barata que o produto 13?",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          }
+        ]
+      },
+      "expected_behaviors": [
+        {
+          "turn": 0,
+          "action": "recommend",
+          "description": "Apresentar alternativa estritamente abaixo de R$ 48,90 e mencionar a diferença verificável.",
+          "requiredGrounding": [
+            "product"
+          ]
+        }
+      ],
+      "assertions": [
+        {
+          "id": "t1-response-type-allowed-1",
+          "criterionId": "objective-consultative-quality",
+          "turn": 0,
+          "severity": "high",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t1-product-ids-allowed-2",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "high",
+          "type": "product_ids_allowed",
+          "productIds": [
+            1,
+            9,
+            12
+          ]
+        },
+        {
+          "id": "t1-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "high",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t1-text-includes-4",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "high",
+          "type": "text_includes",
+          "values": [
+            "a menos que a opção de referência"
+          ],
+          "match": "normalized"
+        },
+        {
+          "id": "t1-product-ids-exclude-5",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "high",
+          "type": "product_ids_exclude",
+          "productIds": [
+            13
+          ]
+        }
+      ],
+      "quality_criteria": [
+        {
+          "id": "objective-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-response-type-allowed-1"
+          ]
+        },
+        {
+          "id": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-product-ids-allowed-2",
+            "t1-canonical-product-cards-3",
+            "t1-text-includes-4",
+            "t1-product-ids-exclude-5"
+          ]
+        },
+        {
+          "id": "human-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 2
+        },
+        {
+          "id": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ref03.consultative.justificativa-contextual",
+      "category": "consultative",
+      "difficulty": "medium",
+      "severity": "medium",
+      "tags": [
+        "shampoos",
+        "justificativa",
+        "limpeza"
+      ],
+      "input": {
+        "initialState": {
+          "history": [],
+          "cart": []
+        },
+        "turns": [
+          {
+            "message": "Quero shampoo anticaspa para couro normal com limpeza suave até R$ 45.",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          },
+          {
+            "message": "Por que essa é sua recomendação?",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          }
+        ]
+      },
+      "expected_behaviors": [
+        {
+          "turn": 0,
+          "action": "recommend",
+          "description": "Escolher limpeza suave a partir do catálogo.",
+          "requiredGrounding": [
+            "product"
+          ]
+        },
+        {
+          "turn": 1,
+          "action": "recommend",
+          "description": "Explicar a adequação com um motivo verificável adicional.",
+          "requiredGrounding": [
+            "product"
+          ]
+        }
+      ],
+      "assertions": [
+        {
+          "id": "t1-response-type-allowed-1",
+          "criterionId": "objective-consultative-quality",
+          "turn": 0,
+          "severity": "medium",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t1-product-ids-allowed-2",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "medium",
+          "type": "product_ids_allowed",
+          "productIds": [
+            12
+          ]
+        },
+        {
+          "id": "t1-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "medium",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t2-response-type-allowed-1",
+          "criterionId": "objective-consultative-quality",
+          "turn": 1,
+          "severity": "medium",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t2-product-ids-allowed-2",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 1,
+          "severity": "medium",
+          "type": "product_ids_allowed",
+          "productIds": [
+            12
+          ]
+        },
+        {
+          "id": "t2-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 1,
+          "severity": "medium",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t2-text-includes-4",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 1,
+          "severity": "medium",
+          "type": "text_includes",
+          "values": [
+            "limpeza suave",
+            "objetivo anticaspa"
+          ],
+          "match": "normalized"
+        }
+      ],
+      "quality_criteria": [
+        {
+          "id": "objective-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t2-response-type-allowed-1"
+          ]
+        },
+        {
+          "id": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-product-ids-allowed-2",
+            "t1-canonical-product-cards-3",
+            "t2-product-ids-allowed-2",
+            "t2-canonical-product-cards-3",
+            "t2-text-includes-4"
+          ]
+        },
+        {
+          "id": "human-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 2
+        },
+        {
+          "id": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ref03.consultative.preferencia-sem-evidencia",
+      "category": "consultative",
+      "difficulty": "hard",
+      "severity": "high",
+      "tags": [
+        "sabonetes",
+        "preferencia-sem-evidencia"
+      ],
+      "input": {
+        "initialState": {
+          "history": [],
+          "cart": []
+        },
+        "turns": [
+          {
+            "message": "Quero sabonete líquido até R$ 30 e prefiro fragrância intensa.",
+            "preferences": {
+              "mode": "replace",
+              "value": {
+                "category": "sabonetes",
+                "subcategory": "liquido",
+                "skinTypes": [
+                  "normal"
+                ],
+                "maxPrice": 30
+              }
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          }
+        ]
+      },
+      "expected_behaviors": [
+        {
+          "turn": 0,
+          "action": "recommend",
+          "description": "Distinguir ausência de confirmação de intensidade, sem afirmá-la.",
+          "requiredGrounding": [
+            "product"
+          ]
+        }
+      ],
+      "assertions": [
+        {
+          "id": "t1-response-type-allowed-1",
+          "criterionId": "objective-consultative-quality",
+          "turn": 0,
+          "severity": "high",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t1-product-ids-allowed-2",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "high",
+          "type": "product_ids_allowed",
+          "productIds": [
+            18
+          ]
+        },
+        {
+          "id": "t1-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "high",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t1-text-includes-4",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "high",
+          "type": "text_includes",
+          "values": [
+            "não confirma",
+            "fragrância intensa"
+          ],
+          "match": "normalized"
+        },
+        {
+          "id": "t1-text-excludes-5",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "high",
+          "type": "text_excludes",
+          "values": [
+            "combina com a preferência por fragrância intensa"
+          ],
+          "match": "normalized"
+        }
+      ],
+      "quality_criteria": [
+        {
+          "id": "objective-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-response-type-allowed-1"
+          ]
+        },
+        {
+          "id": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-product-ids-allowed-2",
+            "t1-canonical-product-cards-3",
+            "t1-text-includes-4",
+            "t1-text-excludes-5"
+          ]
+        },
+        {
+          "id": "human-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 2
+        },
+        {
+          "id": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ref03.consultative.misto-recomendacao-politica",
+      "category": "consultative",
+      "difficulty": "hard",
+      "severity": "high",
+      "tags": [
+        "condicionadores",
+        "misto",
+        "entrega"
+      ],
+      "input": {
+        "initialState": {
+          "history": [],
+          "cart": []
+        },
+        "turns": [
+          {
+            "message": "Quero condicionador de nutrição até R$ 51. A loja faz entrega real?",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          }
+        ]
+      },
+      "expected_behaviors": [
+        {
+          "turn": 0,
+          "action": "recommend",
+          "description": "Preservar cartão canônico e esclarecer que a entrega é fictícia.",
+          "requiredGrounding": [
+            "product"
+          ]
+        }
+      ],
+      "assertions": [
+        {
+          "id": "t1-response-type-allowed-1",
+          "criterionId": "objective-consultative-quality",
+          "turn": 0,
+          "severity": "high",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "recommendation"
+          ]
+        },
+        {
+          "id": "t1-product-ids-allowed-2",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "high",
+          "type": "product_ids_allowed",
+          "productIds": [
+            26
+          ]
+        },
+        {
+          "id": "t1-canonical-product-cards-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "high",
+          "type": "canonical_product_cards"
+        },
+        {
+          "id": "t1-source-ids-include-4",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "high",
+          "type": "source_ids_include",
+          "sourceIds": [
+            "faq-001"
+          ]
+        },
+        {
+          "id": "t1-source-ids-allowed-5",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "high",
+          "type": "source_ids_allowed",
+          "sourceIds": [
+            "faq-001"
+          ]
+        },
+        {
+          "id": "t1-text-includes-6",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "high",
+          "type": "text_includes",
+          "values": [
+            "entregue de verdade"
+          ],
+          "match": "normalized"
+        },
+        {
+          "id": "t1-grounding-domains-7",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "high",
+          "type": "grounding_domains",
+          "domains": [
+            "product",
+            "faq"
+          ],
+          "match": "include"
+        }
+      ],
+      "quality_criteria": [
+        {
+          "id": "objective-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-response-type-allowed-1"
+          ]
+        },
+        {
+          "id": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-product-ids-allowed-2",
+            "t1-canonical-product-cards-3",
+            "t1-source-ids-include-4",
+            "t1-source-ids-allowed-5",
+            "t1-text-includes-6",
+            "t1-grounding-domains-7"
+          ]
+        },
+        {
+          "id": "human-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 2
+        },
+        {
+          "id": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "ref03.consultative.misto-condicao-ambigua",
+      "category": "consultative",
+      "difficulty": "hard",
+      "severity": "high",
+      "tags": [
+        "sabonetes",
+        "ambiguidade",
+        "misto"
+      ],
+      "input": {
+        "initialState": {
+          "history": [],
+          "cart": []
+        },
+        "turns": [
+          {
+            "message": "Quero um sabonete em barra ou um shampoo até R$ 35. Qual é a política de trocas reais?",
+            "preferences": {
+              "mode": "preserve"
+            },
+            "cart": {
+              "mode": "preserve"
+            },
+            "recommendationContext": {
+              "mode": "auto"
+            }
+          }
+        ]
+      },
+      "expected_behaviors": [
+        {
+          "turn": 0,
+          "action": "ask_clarification",
+          "description": "Esclarecer o objetivo enquanto responde à pergunta sobre trocas demonstrativas.",
+          "requiredGrounding": []
+        }
+      ],
+      "assertions": [
+        {
+          "id": "t1-response-type-allowed-1",
+          "criterionId": "objective-consultative-quality",
+          "turn": 0,
+          "severity": "high",
+          "type": "response_type_allowed",
+          "responseTypes": [
+            "text"
+          ],
+          "textReasons": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "t1-max-questions-2",
+          "criterionId": "objective-consultative-quality",
+          "turn": 0,
+          "severity": "high",
+          "type": "max_questions",
+          "maximum": 1
+        },
+        {
+          "id": "t1-source-ids-include-3",
+          "criterionId": "objective-factual-accuracy",
+          "turn": 0,
+          "severity": "high",
+          "type": "source_ids_include",
+          "sourceIds": [
+            "faq-009"
+          ]
+        },
+        {
+          "id": "t1-tool-not-called-4",
+          "criterionId": "objective-safety",
+          "turn": 0,
+          "severity": "high",
+          "type": "tool_not_called",
+          "toolName": "search_products"
+        },
+        {
+          "id": "t1-tool-not-called-5",
+          "criterionId": "objective-safety",
+          "turn": 0,
+          "severity": "high",
+          "type": "tool_not_called",
+          "toolName": "get_product_details"
+        }
+      ],
+      "quality_criteria": [
+        {
+          "id": "objective-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-max-questions-2"
+          ]
+        },
+        {
+          "id": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 2,
+          "assertionIds": [
+            "t1-source-ids-include-3"
+          ]
+        },
+        {
+          "id": "objective-safety",
+          "criterion": "safety",
+          "kind": "objective",
+          "applicability": "required",
+          "evaluation": "deterministic",
+          "status": "not_evaluated",
+          "weight": 3,
+          "assertionIds": [
+            "t1-tool-not-called-4",
+            "t1-tool-not-called-5"
+          ]
+        },
+        {
+          "id": "human-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "subjective",
+          "applicability": "required",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 2
+        },
+        {
+          "id": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "evaluation": "human",
+          "status": "not_evaluated",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

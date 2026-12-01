@@ -1,0 +1,23 @@
+{
+  "sampleVersion": 1,
+  "sample": {
+    "id": "ref03.comparisons.hidratacao-nutricao",
+    "datasetId": "hidrasplash-cosmetic-comparisons",
+    "datasetVersion": "1.0.0",
+    "scenarioId": "ref03.comparisons.hidratacao-nutricao",
+    "rubricId": "universal.conversation",
+    "rubricVersion": "1.0.0",
+    "origin": {
+      "kind": "deterministic_offline",
+      "attestation": "offline_runner_output",
+      "performanceEvidence": "not_real_performance"
+    }
+  },
+  "turns": [
+    {
+      "index": 0,
+      "user": "Compare os produtos 25 e 26. O que muda em hidratação e nutrição?",
+      "assistant": "Condicionador Detox Hidratante Hortelã & Alecrim custa R$ 46,90 e tem perfil comercial de hidratação leve. Condicionador Nutrição Intensa Coco & Macadâmia custa R$ 49,90 e tem perfil comercial de nutrição intensa. Assim você pode comparar os perfis sem tratar nenhuma delas como clinicamente superior."
+    }
+  ]
+}

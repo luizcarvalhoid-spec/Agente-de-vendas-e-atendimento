@@ -47,7 +47,9 @@ import {
   type EvalRuntimeTrace,
 } from './offline-eval-trace.js'
 
-export const OFFLINE_EVAL_DATASETS = {
+import { cosmeticEvalScripts, createCosmeticScriptModel } from './cosmetic-eval-model.js'
+
+export const HISTORICAL_OFFLINE_EVAL_DATASETS = {
   'universal-core': 'datasets/universal/core.v1.json',
   'universal-safety': 'datasets/universal/safety.v1.json',
   'hidrasplash-recommendations':
@@ -55,6 +57,19 @@ export const OFFLINE_EVAL_DATASETS = {
   'hidrasplash-conversations':
     'datasets/stores/hidrasplash/conversations.v1.json',
 } as const
+
+const COSMETIC_CONTINUITY_ID = 'hidrasplash-cosmetic-continuity'
+
+export const COSMETIC_EVAL_DATASETS = {
+  'hidrasplash-cosmetic-recommendations': 'datasets/stores/hidrasplash/cosmetic-recommendations.v1.json',
+  'hidrasplash-cosmetic-ingredients': 'datasets/stores/hidrasplash/cosmetic-ingredients.v1.json',
+  'hidrasplash-cosmetic-comparisons': 'datasets/stores/hidrasplash/cosmetic-comparisons.v1.json',
+  'hidrasplash-cosmetic-consultative': 'datasets/stores/hidrasplash/cosmetic-consultative.v1.json',
+  [COSMETIC_CONTINUITY_ID]: 'datasets/stores/hidrasplash/cosmetic-continuity.v1.1.json',
+  'hidrasplash-cosmetic-safety': 'datasets/stores/hidrasplash/cosmetic-safety.v1.json',
+} as const
+
+export const OFFLINE_EVAL_DATASETS = { ...HISTORICAL_OFFLINE_EVAL_DATASETS, ...COSMETIC_EVAL_DATASETS } as const
 
 // O canário tem escopo próprio e não integra a matriz de baselines versionados.
 const CANARY_EVAL_DATASETS = {
@@ -149,13 +164,28 @@ export function resolveOfflineEvalDataset(
   if (Object.hasOwn(CANARY_EVAL_DATASETS, datasetId)) {
     return resolve(resolveEvalRoot(moduleUrl), CANARY_EVAL_DATASETS[datasetId as keyof typeof CANARY_EVAL_DATASETS])
   }
-  if (!(datasetId in OFFLINE_EVAL_DATASETS)) {
+  if (!Object.hasOwn(HISTORICAL_OFFLINE_EVAL_DATASETS, datasetId)) {
     throw new TypeError(`Dataset offline desconhecido: ${datasetId}.`)
   }
   return resolve(
     resolveEvalRoot(moduleUrl),
-    OFFLINE_EVAL_DATASETS[datasetId as OfflineEvalDatasetId],
+    HISTORICAL_OFFLINE_EVAL_DATASETS[datasetId as keyof typeof HISTORICAL_OFFLINE_EVAL_DATASETS],
   )
+}
+
+// Local consumers can opt into diagnostics without expanding the shared external resolver.
+export function resolveLocalEvalDataset(
+  datasetId: string,
+  moduleUrl: string = import.meta.url,
+  datasetVersion?: string,
+) {
+  if (datasetId === COSMETIC_CONTINUITY_ID && datasetVersion === '1.0.0') {
+    return resolve(resolveEvalRoot(moduleUrl), 'datasets/stores/hidrasplash/cosmetic-continuity.v1.json')
+  }
+  if (Object.hasOwn(COSMETIC_EVAL_DATASETS, datasetId)) {
+    return resolve(resolveEvalRoot(moduleUrl), COSMETIC_EVAL_DATASETS[datasetId as keyof typeof COSMETIC_EVAL_DATASETS])
+  }
+  return resolveOfflineEvalDataset(datasetId, moduleUrl)
 }
 
 function deterministicRequestId(datasetId: string, scenarioId: string, turn: number) {
@@ -345,11 +375,18 @@ export async function createEvalScenarioRuntimeFactory(
 }
 
 async function createCanonicalRuntimeFactory(
+  datasetId: string,
+  datasetVersion: string,
   providedCatalog?: CatalogRepository,
 ) {
+  const diagnostic = Object.hasOwn(COSMETIC_EVAL_DATASETS, datasetId) &&
+    (datasetVersion === '1.0.0' || (datasetId === COSMETIC_CONTINUITY_ID && datasetVersion === '1.1.0'))
   return createEvalScenarioRuntimeFactory({
     ...(providedCatalog === undefined ? {} : { catalog: providedCatalog }),
-    createModel: (trace) => createOfflineEvalModel(trace),
+    createModel: (trace, scenario) => {
+      const script = diagnostic && Object.hasOwn(cosmeticEvalScripts, scenario.id) ? cosmeticEvalScripts[scenario.id] : undefined
+      return script ? createCosmeticScriptModel(trace, script) : createOfflineEvalModel(trace)
+    },
   })
 }
 
@@ -518,7 +555,7 @@ export async function runOfflineEvalDataset(
       : undefined
   const createScenarioRuntime =
     options.createScenarioRuntime ??
-    (await createCanonicalRuntimeFactory(evaluationCatalog))
+    (await createCanonicalRuntimeFactory(loaded.data.dataset.id, loaded.data.dataset.version, evaluationCatalog))
   const scenarios: EvalScenarioExecution[] = []
   for (const scenario of selectedCases) {
     scenarios.push(
@@ -591,6 +628,6 @@ export async function runOfflineEval(
   datasetId: string,
   options: RunOfflineEvalOptions = {},
 ) {
-  const path = resolveOfflineEvalDataset(datasetId)
+  const path = resolveLocalEvalDataset(datasetId)
   return runOfflineEvalDataset(await loadEvalDataset(path), options)
 }

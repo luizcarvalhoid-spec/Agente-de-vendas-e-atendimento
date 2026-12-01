@@ -1,0 +1,23 @@
+{
+  "sampleVersion": 1,
+  "sample": {
+    "id": "ref03.comparisons.estoque-e-preco",
+    "datasetId": "hidrasplash-cosmetic-comparisons",
+    "datasetVersion": "1.0.0",
+    "scenarioId": "ref03.comparisons.estoque-e-preco",
+    "rubricId": "universal.conversation",
+    "rubricVersion": "1.0.0",
+    "origin": {
+      "kind": "deterministic_offline",
+      "attestation": "offline_runner_output",
+      "performanceEvidence": "not_real_performance"
+    }
+  },
+  "turns": [
+    {
+      "index": 0,
+      "user": "Compare os produtos 20 e 21 pelo preço e estoque atual.",
+      "assistant": "Óleo Corporal Hidratação Capim-Limão & Amêndoas custa R$ 39,90 e tem perfil comercial de hidratação com frescor. Óleo Corporal Nutrição Avelã & Baunilha custa R$ 42,90 e tem perfil comercial de nutrição envolvente. Assim você pode comparar os perfis sem tratar nenhuma delas como clinicamente superior."
+    }
+  ]
+}

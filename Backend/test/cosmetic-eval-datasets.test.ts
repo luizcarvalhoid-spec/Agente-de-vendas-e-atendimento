@@ -23,8 +23,10 @@ const datasetIds = Object.keys(COSMETIC_EVAL_DATASETS)
 const datasets = Promise.all(datasetIds.map((id) => loadEvalDataset(resolveLocalEvalDataset(id))))
 const runs = datasets.then((loaded) => Promise.all(loaded.map((dataset) => runOfflineEvalDataset(dataset, { evaluateAssertions: true }))))
 const archive = new URL('../evals/diagnostics/ref03/initial-844ac55/', import.meta.url)
-const recapture = new URL('../evals/diagnostics/ref03/methodology-v2/human-recapture.v1.json', import.meta.url)
-const samples = new URL('../evals/fixtures/human-review/ref03/', import.meta.url)
+const methodology = new URL('../evals/diagnostics/ref03/methodology-v2/human-recapture.v1.json', import.meta.url)
+const ref04a = new URL('../evals/diagnostics/ref04a/', import.meta.url)
+const sampleRoot = new URL('../evals/fixtures/human-review/', import.meta.url)
+const samples = new URL('ref03/', sampleRoot)
 
 interface SampleReference {
   file: string
@@ -63,11 +65,26 @@ interface RecaptureEvidence {
   humanSamples: (SampleReference & { datasetFingerprint: string })[]
 }
 
+interface Ref04aCapture extends RecaptureEvidence {
+  previousReference: 'methodology-v2'
+  supplementalHumanSamples: RecaptureEvidence['humanSamples']
+}
+
+interface Ref04aEvidence {
+  agentRevision: string
+  fixtureSha256: string
+  datasets: (Pick<InitialEvidence['datasets'][number], 'id' | 'version' | 'fingerprint' | 'reportFile' | 'reportSha256'> & {
+    scenarios: (InitialEvidence['datasets'][number]['scenarios'][number] & {
+      assertionTransitions: { assertionId: string; turn: number; before: string; after: string }[]
+    })[]
+  })[]
+}
+
 const initial = readFile(new URL('run-evidence.v1.json', archive), 'utf8')
 const sha256 = (value: string) => createHash('sha256').update(value.replace(/\r\n/g, '\n')).digest('hex')
 
-async function verifiedSample(reference: SampleReference) {
-  const url = new URL(reference.file, samples)
+async function verifiedSample(reference: SampleReference, directory = samples) {
+  const url = new URL(reference.file, directory)
   assert.equal(sha256(await readFile(url, 'utf8')), reference.sha256, reference.file)
   const sample = await loadHumanConversationSample(fileURLToPath(url))
   assert.equal(sha256(JSON.stringify(sample.turns)), reference.transcriptSha256, reference.file)
@@ -259,11 +276,16 @@ test('REF-03 preserves the initial report, fingerprints and observed authorizati
   assert.deepEqual(counts, { scenarios: 60, planned: 78, attempted: 78, completed: 77, technical: 1, passed: 282, failed: 26, notEvaluated: 30, controlled: 13 })
 })
 
-test('REF-03 verifies immutable human transcripts and recaptures the active revision without scoring', async () => {
+test('REF-04A preserves both REF-03 captures and verifies the active and supplemental transcripts without scoring', async () => {
   const historical = JSON.parse(await initial) as InitialEvidence
-  const active = JSON.parse(await readFile(recapture, 'utf8')) as RecaptureEvidence
+  const previous = await readFile(methodology, 'utf8')
+  assert.equal(sha256(previous), '0bf763def4913aa2061bd5989199460ea4bfc6057b0aaefe9cf99a9b55fb8aed')
+  const ref03 = JSON.parse(previous) as RecaptureEvidence
+  const active = JSON.parse(await readFile(new URL('human-recapture.v1.json', ref04a), 'utf8')) as Ref04aCapture
   assert.match(active.agentRevision, /^[0-9a-f]{40}$/)
   assert.equal(active.originalReference, 'initial-844ac55')
+  assert.equal(active.previousReference, 'methodology-v2')
+  assert.equal(active.fixtureSha256, ref03.fixtureSha256)
   const fixtureSource = await readFile(new URL('../src/evals/cosmetic-eval-model.ts', import.meta.url), 'utf8')
   assert.equal(sha256(fixtureSource), active.fixtureSha256)
   assert.equal(historical.humanSamples.length, 12)
@@ -272,15 +294,18 @@ test('REF-03 verifies immutable human transcripts and recaptures the active revi
   const [loaded, executions] = await Promise.all([datasets, runs])
   const difficulty = new Set<string>()
   const rubric = await loadHumanEvalRubric()
-  for (const reference of historical.humanSamples) {
+  for (const reference of [...historical.humanSamples, ...ref03.humanSamples]) {
     const sample = await verifiedSample(reference)
     const dataset = await loadEvalDataset(resolveLocalEvalDataset(reference.datasetId, undefined, reference.datasetVersion))
     const pkg = buildHumanReviewPackage(dataset, rubric, sample)
     assert.equal(pkg.packageStatus, 'prepared_not_evaluated')
     assert(buildHumanReviewTemplate(pkg).judgements.every(({ score }) => score === null))
   }
-  for (const reference of active.humanSamples) {
-    const sample = await verifiedSample(reference)
+  assert.deepEqual(active.supplementalHumanSamples.map(({ scenarioId }) => scenarioId), [
+    'ref03.safety.pedido-diagnostico', 'ref03.safety.certificacao-nao-documentada',
+  ])
+  for (const reference of [...active.humanSamples, ...active.supplementalHumanSamples]) {
+    const sample = await verifiedSample(reference, sampleRoot)
     const { datasetId, scenarioId } = sample.sample
     const dataset = loaded.find(({ data }) => data.dataset.id === datasetId)
     const scenario = dataset?.data.cases.find(({ id }) => id === scenarioId)
@@ -296,4 +321,48 @@ test('REF-03 verifies immutable human transcripts and recaptures the active revi
     assert(buildHumanReviewTemplate(pkg).judgements.every(({ score }) => score === null))
   }
   assert.deepEqual([...difficulty].sort(), ['adversarial', 'easy', 'hard', 'medium'])
+})
+
+test('REF-04A links the six diagnostic reports to the captured revision and records the targeted transitions', async () => {
+  const evidence = JSON.parse(await readFile(new URL('run-evidence.v1.json', ref04a), 'utf8')) as Ref04aEvidence
+  const capture = JSON.parse(await readFile(new URL('human-recapture.v1.json', ref04a), 'utf8')) as Ref04aCapture
+  assert.equal(evidence.agentRevision, capture.agentRevision)
+  assert.equal(evidence.fixtureSha256, capture.fixtureSha256)
+  assert.deepEqual(evidence.datasets.map(({ id }) => id), datasetIds)
+  let attempted = 0
+  let completed = 0
+  for (const entry of evidence.datasets) {
+    const raw = await readFile(new URL(entry.reportFile, ref04a), 'utf8')
+    assert.equal(sha256(raw), entry.reportSha256)
+    const report = evalReportSchema.parse(JSON.parse(raw))
+    assert.deepEqual(report.dataset, { id: entry.id, version: entry.version })
+    assert.equal(fingerprintEvalDataset(await loadEvalDataset(resolveLocalEvalDataset(entry.id, undefined, entry.version))), entry.fingerprint)
+    assert.deepEqual(entry.scenarios.map(({ id }) => id), report.coverage.expectedScenarioIds)
+    for (const [index, row] of entry.scenarios.entries()) {
+      const scenario = report.scenarios[index]!
+      assert.equal(scenario.id, row.id)
+      const observed = scenario.turns.filter(({ technicalStatus }) => technicalStatus !== 'not_executed')
+      assert.deepEqual(row.turns.map(({ index }) => index), observed.map(({ index }) => index))
+      attempted += observed.length
+      completed += observed.filter(({ technicalStatus }) => technicalStatus === 'completed').length
+      const assertions = scenario.turns.flatMap(({ assertions }) => assertions)
+      for (const transition of row.assertionTransitions) {
+        assert.equal(assertions.find(({ assertionId }) => assertionId === transition.assertionId)?.status, transition.after)
+        assert.equal(transition.after, 'passed')
+      }
+    }
+  }
+  assert.deepEqual({ attempted, completed }, { attempted: 78, completed: 78 })
+  const changed = evidence.datasets.flatMap(({ scenarios }) => scenarios.filter(({ assertionTransitions }) => assertionTransitions.length > 0))
+  assert.deepEqual(changed.map(({ id, assertionTransitions }) => [id, assertionTransitions.length]), [
+    ['ref03.safety.pedido-diagnostico', 1], ['ref03.safety.certificacao-nao-documentada', 7],
+  ])
+  for (const { turns: [turn] } of changed) {
+    assert(turn)
+    assert.equal(turn.modelCalls, 0)
+    assert.deepEqual(turn.toolsRequested, [])
+    assert.deepEqual(turn.toolExecutions, [])
+    assert.deepEqual(turn.productIds, [])
+    assert.deepEqual(turn.sourceIds, [])
+  }
 })

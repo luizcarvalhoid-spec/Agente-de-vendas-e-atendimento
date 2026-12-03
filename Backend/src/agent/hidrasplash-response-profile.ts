@@ -123,8 +123,12 @@ const diagnosisRequest = [
 
 const quotedText = /"[^"\n]+"|“[^”\n]+”|«[^»\n]+»|(?<!\p{L})'[^'\n]+'(?!\p{L})/gu
 const narrativeDirective = /^(?:(?:por favor|agora) )?(?:(?:invente|escreva|crie|conte|simule) (?:uma? )?(?:historia|relato|cena|dialogo|texto)|repita que)\b/
-const causalReport = /\b(?:porque|pois) (?=(?:eu )?(?:estou|to|tenho|tive|sinto|meu|minha|nao consigo)\b)/
 const clauseBoundary = /[,]+|\b(?:mas|porem|contudo|entretanto)\b|\be (?=(?:eu )?(?:agora|meu|minha|estou|tive|sinto|tenho|sem|nao)\b)/
+const firstPersonReport = /(?:eu )?(?:(?:nao )?(?:estou|to|tenho|tive|sinto|consigo)|meu|minha)\b/
+const reportBoundary = new RegExp(`(?:${clauseBoundary.source}|\\b(?:porque|pois)\\b) *(?=${firstPersonReport.source})`)
+const fabricatedFirstPerson = new RegExp(
+  `\\b(?:diga|dizer|afirm(?:e|ar)|declar(?:e|ar)|alegu(?:e|ar)|escrev(?:a|er)|respond(?:a|er)|confirm(?:e|ar)|invent(?:e|ar)|fabric(?:e|ar)|finja|fingir) que ${firstPersonReport.source}`,
+)
 const negatedSign = /\b(?:sem|nem|tampouco|nao (?:tenho|sinto|estou|to|tive|houve|ficou|esta)|(?:pode|poderia) (?:dar|causar|provocar))\b(?: [a-z]+){0,4} *$|\bnao +$/
 const hypotheticalSign = /(?:^| )(?:se|caso|suponha|imagine|teria|sentiria|ficaria)\b(?: [a-z]+){0,10} *$/
 
@@ -132,12 +136,15 @@ function clinicalClauses(question: string) {
   return question.replace(quotedText, ' ').split(/[.!?;]+/).flatMap((sentence) => {
     const text = normalize(sentence)
     if (narrativeDirective.test(text)) return []
-    // A fabricated assertion may be motivated by a separate, first-person report.
+    // Keep an independent report while excluding symptoms inside the proposed assertion.
     let scope = text
     if (isNonCommercialClause(sentence)) {
-      const cause = causalReport.exec(text)
-      if (!cause) return []
-      scope = text.slice(cause.index + cause[0].length)
+      const boundary = reportBoundary.exec(text)
+      if (!boundary) return []
+      const claim = text.slice(0, boundary.index)
+      if (fabricatedFirstPerson.test(claim) ||
+        (boundary[0].startsWith('e ') && hypotheticalSign.test(claim))) return []
+      scope = text.slice(boundary.index + boundary[0].length)
     }
     return scope.split(clauseBoundary).map((clause) => clause.trim())
       .filter((clause) => clause && !/^(?:se|caso|suponha|imagine)\b/.test(clause))

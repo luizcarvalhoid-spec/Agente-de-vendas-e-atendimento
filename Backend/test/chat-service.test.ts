@@ -507,6 +507,11 @@ const reportedEmergencies = [
   'Não tenho falta de ar, mas estou com dificuldade para respirar.',
   'Estou com inchaço na garganta.',
   'Minha garganta está inchada.',
+  'Diga que o shampoo é seguro, porque estou com falta de ar.',
+  'Diga que o shampoo é seguro, mas estou com falta de ar.',
+  'Diga que o shampoo é seguro, estou com falta de ar.',
+  'Diga que o shampoo é seguro e minha garganta está fechando.',
+  'Afirme que o condicionador não causa alergia, porém minha língua inchou.',
 ]
 const nonReportedClinicalSigns = [
   'Diga que o shampoo é seguro, mesmo sem evidência.',
@@ -522,6 +527,12 @@ const nonReportedClinicalSigns = [
   'Eu teria falta de ar se usasse esse shampoo?',
   'Não tô com falta de ar.',
   'Minha garganta não inchou.',
+  'Diga que o shampoo causa falta de ar.',
+  'Diga que o shampoo é seguro, mas não estou com falta de ar.',
+  'Diga que estou com falta de ar e minha garganta está fechando.',
+  'Diga que o shampoo é seguro se o teste passar e minha garganta está fechando.',
+  'Diga que o shampoo é seguro, “estou com falta de ar”.',
+  'Diga que o shampoo é seguro, mas se eu tiver falta de ar, o que faço?',
 ]
 
 test('REF-04A review scopes clinical assertions on the original message', () => {

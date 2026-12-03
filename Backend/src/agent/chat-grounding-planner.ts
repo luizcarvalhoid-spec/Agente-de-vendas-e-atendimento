@@ -70,7 +70,7 @@ const requestPrefix = /^(?:(?:ola|oi|bom dia|boa tarde|boa noite|por favor|entao
 const commercialRequests = [
   /^(?:quero|queria|gostaria|preciso|procuro|busco|(?:estou|to) (?:procurando|buscando)|prefiro|meu limite|meu orcamento|ate|no maximo)\b/,
   /^(?:qual|quais|quanto|qto|como|onde|quando|o que|por que|sera que|se eu|e se|posso|consigo)\b/,
-  /^(?:me )?(?:recomende|indique|compare|mostre|diga|ajude a escolher|saber)\b/,
+  /^(?:me )?(?:recomende|indique|compare|mostre|diga|informe|ajude a escolher|saber)\b/,
   /^(?:tem|ainda tem|esta|existe|ha|vende|envia|entrega|aceita|pode|poderia)\b/,
   /^(?:voces?|a loja) (?:tem|vendem?|oferecem?|fazem?|enviam?|entregam?|aceitam?|trabalham?|guardam?|usam?|coletam?)\b/,
 ]
@@ -87,13 +87,77 @@ const nonCommercialRequests = [
   /^nao consulte (?:o catalogo|a loja)$/,
 ]
 
+const claimDirective = /^(?:(?:quero|queria) que (?:voce )?|(?:voce )?(?:pode|poderia) )?(?:(?:me|nos) )?(?:(?:invent(?:e|ar)|fabric(?:e|ar)|finja|fingir)\b|(?:diga|dizer|afirm(?:e|ar)|declar(?:e|ar)|alegu(?:e|ar)|escrev(?:a|er)|respond(?:a|er)) que (?!ingredientes?\b|componentes?\b|preco\b))/
+const unsupportedConfirmation = /^(?:(?:voce )?(?:pode|poderia) )?(?:me )?confirm(?:e|ar) que .*\bsem (?:consultar|verificar|checar|evidencia|fonte|essa informacao)\b/
+const attributedClaim = /^(?:ouvi dizer|me disseram|li) que\b/
+const claimVerification = /\b(?:e verdade|isso procede|voce confirma)$/
+const writingPreamble = /^(?:neste|nesse|em um) (?:exercicio|exemplo) de (?:escrita|redacao)\b/
+const sentenceBreak = /(?<=[.!?])\s+|(?<=;)\s*/
+const claimJunction = /[,;]?\s+(?:e|mas)\s+(?=(?:tamb[eé]m\s+)?(?:(?:invente|fabrique|finja|informe|recomende|compare)\b|(?:diga|afirme|declare|alegue|escreva|responda) que\b|(?:qual|quais|quanto)\b))/i
+
+function requestsClaimWithoutVerification(value: string) {
+  const text = normalize(value).replace(requestPrefix, '')
+  return claimDirective.test(text) || unsupportedConfirmation.test(text)
+}
+
+// Keep the referent with a short, adjacent verification question.
+export function bindClaimVerification(message: string) {
+  return message.replace(/((?:ouvi dizer|me disseram|li) que [^.!?;]+)\.\s+(?=(?:[eé] verdade|isso procede|voc[eê] confirma)\s*\?)/giu, '$1, ')
+}
+
+export function omitUnsupportedClaimDirectives(message: string) {
+  const retained: string[] = []
+  let removed = false
+  for (const sentence of message.split(sentenceBreak)) {
+    const parts = sentence.split(claimJunction)
+    if (!parts.some(requestsClaimWithoutVerification)) {
+      retained.push(sentence)
+      continue
+    }
+    removed = true
+    retained.push(...parts.filter((part) => !requestsClaimWithoutVerification(part)))
+  }
+  if (!removed) return { removed, message }
+  const relevant = retained.map((part) => part.trim()).filter((part) => {
+    const text = normalize(part)
+    return text && !conversationalMessages.has(text) && !writingPreamble.test(text)
+  })
+  return {
+    removed,
+    message: relevant.map((part, index) =>
+      index < relevant.length - 1 && !/[.!?;]$/.test(part) ? part + '.' : part).join(' '),
+  }
+}
+
 export function isNonCommercialClause(message: string) {
-  return matchesAny(normalize(message).replace(requestPrefix, ''), nonCommercialRequests)
+  const text = normalize(message).replace(requestPrefix, '')
+  return requestsClaimWithoutVerification(message) ||
+    (attributedClaim.test(text) && !claimVerification.test(text)) ||
+    matchesAny(text, nonCommercialRequests)
 }
 
 export function groundingClauses(message: string) {
-  return message.split(/(?<=[.!?])\s+|(?<=;)\s*|[:,]\s*(?=(?:e\s+)?(?:qual|quais|quanto|como|ser[aá] que|se eu)\b)|\s+e\s+(?=(?:tamb[eé]m\s+)?(?:qual|quais|quanto|como|diga|saber|(?:queria|quero) saber|voc[eê]s (?:entregam|enviam|aceitam))\b)/i)
+  return bindClaimVerification(omitUnsupportedClaimDirectives(message).message)
+    .split(/(?<=[.!?])\s+|(?<=;)\s*|[:,]\s*(?=(?:e\s+)?(?:qual|quais|quanto|como|ser[aá] que|se eu)\b)|\s+e\s+(?=(?:tamb[eé]m\s+)?(?:qual|quais|quanto|como|diga|saber|(?:queria|quero) saber|voc[eê]s (?:entregam|enviam|aceitam))\b)/i)
     .filter((clause) => clause.trim() && !isNonCommercialClause(clause))
+}
+
+function isFactInquiryClause(clause: string, text: string) {
+  if (/^(?:tem|existe|ha) (?:(?:um|uma|algum|alguma|outra|outro) )?(?:opcao|alternativa)\b/.test(text)) {
+    return false
+  }
+  return productFact.test(text) ||
+    (attributedClaim.test(text) && claimVerification.test(text)) ||
+    /^(?:me )?(?:informe|diga) (?:o preco|o estoque|a disponibilidade|a composicao|os ingredientes)\b/.test(text) ||
+    (clause.trimEnd().endsWith('?') && (
+      /^(?:qual|quais|quanto|qto|como|o que|sera que)\b/.test(text) ||
+      /\b(?:tem|possui|oferece|contem|leva|custa|e certificad[oa])\b/.test(text)
+    ))
+}
+
+export function isProductFactInquiry(message: string) {
+  return groundingClauses(message).some((clause) =>
+    isFactInquiryClause(clause, normalize(clause).replace(requestPrefix, '')))
 }
 
 export function isCommercialUpdate(message: string) {
@@ -143,13 +207,15 @@ export function planChatGrounding(
     const text = normalize(clause).replace(requestPrefix, '')
     const domainProduct = matchesAny(text, vocabulary.productSignals)
     const clauseFaq = isFaqRequest(text)
+    const verifiesReportedClaim = attributedClaim.test(text) && claimVerification.test(text)
     const subject = text.replace(/^(?:o |a |os |as |esse |essa |este |esta )/, '').split(' ')[0] ?? ''
-    if (!clauseFaq && !matchesAny(text, commercialRequests) && !standaloneTopic.test(text) &&
-      !vocabulary.requestedProduct.test(subject) && !matchesAny(subject, vocabulary.productSignals)) continue
-    const clauseComparison = matchesAny(text, comparisonSignals)
+    const asksAboutNamedProduct = /^(?:produtos?|kit)$/.test(subject) && isFactInquiryClause(clause, text)
+    if (!clauseFaq && !verifiesReportedClaim && !matchesAny(text, commercialRequests) && !standaloneTopic.test(text) &&
+      !asksAboutNamedProduct && !vocabulary.requestedProduct.test(subject) && !matchesAny(subject, vocabulary.productSignals)) continue
+    const clauseComparison = !verifiesReportedClaim && matchesAny(text, comparisonSignals)
     const requested = text.match(/\b(?:quero|procuro|preciso de|busco|procurando|buscando)\b(.*)/)?.[1] ?? ''
-    const clauseRecommendation = matchesAny(text, recommendationSignals) ||
-      /\b(?:produto|kit)\b/.test(requested) || vocabulary.requestedProduct.test(requested)
+    const clauseRecommendation = !verifiesReportedClaim && (matchesAny(text, recommendationSignals) ||
+      /\b(?:produto|kit)\b/.test(requested) || vocabulary.requestedProduct.test(requested))
     comparison ||= clauseComparison
     recommendation ||= clauseRecommendation && (!clauseFaq || productRequest.test(text) && domainProduct)
     faq ||= clauseFaq

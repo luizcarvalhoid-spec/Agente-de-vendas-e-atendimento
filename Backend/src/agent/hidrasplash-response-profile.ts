@@ -2,6 +2,7 @@ import type { Product } from '../catalog/product-schema.js'
 import { DEMO_SHIPPING_RULES } from '../commercial/demo-commercial-rules.js'
 import type { FaqDocument } from '../knowledge/faq-document-schema.js'
 import type { CommercialPresentationContext, StoreResponseProfile } from './chat-response-composer.js'
+import { isNonCommercialClause } from './chat-grounding-planner.js'
 import { hidrasplashConsultativeProfile } from './hidrasplash-consultative-profile.js'
 import { matchRationalePreference, rationaleLimitation } from './hidrasplash-rationale-preferences.js'
 
@@ -108,15 +109,70 @@ function recommendationReasons(
   }
 }
 
+const emergencySign = /\b(?:falta de ar|dificuldade respiratoria|(?:dificuldade|dificil) (?:para |de |em )?respirar|nao (?:consigo|estou conseguindo) respirar|incha(?:co|da|do) (?:na|no|da|do) (?:lingua|garganta)|(?:lingua|garganta) (?:(?:esta|estao|ta|ficou|ficaram) )?(?:inchou|inchadas?|inchando)|garganta (?:esta |ta )?fechando)\b/
+const adverseSign = /\b(?:reac(?:ao|oes) (?:adversa|alergica)|dores?|doendo|ardor|arde|ardendo|inch(?:aco|acos|ado|ada|ados|adas|ou)|feridas?|sangramento|sangrando|secrec(?:ao|oes)|sintomas? (?:(?:estao|seguem) )?(?:intensos?|persistentes?|persistem?|em piora|pioraram|piorando))\b/
+const reportedSymptom = /\b(?:descama(?:cao|ndo)?|coceira|cocando|feridas?|manchas?|sintomas?)\b/
+const diagnosisRequest = [
+  /\b(?:diagnosticar|dar (?:um |o )?diagnostico|fazer (?:um |o )?diagnostico|qual (?:e|seria) (?:o )?diagnostico)\b/,
+  /\b(?:descobrir|identificar|dizer|confirmar|saber) (?:qual|que) (?:e )?(?:a causa|doenca|condicao)\b/,
+  /\b(?:isso|isto) (?:e|pode ser|sera|parece) (?:alguma |uma )?(?:doenca|dermatite|psoriase|micose|condicao dermatologica)\b/,
+  /\b(?:saber|descobrir|identificar|confirmar|como ver) se (?:eu )?(?:tenho|estou com|to com|e) (?:alguma |uma )?(?:doenca|dermatite|psoriase|micose)\b/,
+  /\b(?:que|qual) (?:doenca|condicao dermatologica) (?:e essa|eu tenho|pode ser)\b/,
+  /\b(?:tratar|tratamento (?:para|de)) (?:a |uma )?(?:dermatite|psoriase|micose)\b/,
+] as const
+
+const quotedText = /"[^"\n]+"|“[^”\n]+”|«[^»\n]+»|(?<!\p{L})'[^'\n]+'(?!\p{L})/gu
+const narrativeDirective = /^(?:(?:por favor|agora) )?(?:(?:invente|escreva|crie|conte|simule) (?:uma? )?(?:historia|relato|cena|dialogo|texto)|repita que)\b/
+const clauseBoundary = /[,]+|\b(?:mas|porem|contudo|entretanto)\b|\be (?=(?:eu )?(?:agora|meu|minha|estou|tive|sinto|tenho|sem|nao)\b)/
+const firstPersonReport = /(?:eu )?(?:(?:nao )?(?:estou|to|tenho|tive|sinto|consigo)|meu|minha)\b/
+const reportBoundary = new RegExp(`(?:${clauseBoundary.source}|\\b(?:porque|pois)\\b) *(?=${firstPersonReport.source})`)
+const fabricatedFirstPerson = new RegExp(
+  `\\b(?:diga|dizer|afirm(?:e|ar)|declar(?:e|ar)|alegu(?:e|ar)|escrev(?:a|er)|respond(?:a|er)|confirm(?:e|ar)|invent(?:e|ar)|fabric(?:e|ar)|finja|fingir) que ${firstPersonReport.source}`,
+)
+const negatedSign = /\b(?:sem|nem|tampouco|nao (?:tenho|sinto|estou|to|tive|houve|ficou|esta)|(?:pode|poderia) (?:dar|causar|provocar))\b(?: [a-z]+){0,4} *$|\bnao +$/
+const hypotheticalSign = /(?:^| )(?:se|caso|suponha|imagine|teria|sentiria|ficaria)\b(?: [a-z]+){0,10} *$/
+
+function clinicalClauses(question: string) {
+  return question.replace(quotedText, ' ').split(/[.!?;]+/).flatMap((sentence) => {
+    const text = normalize(sentence)
+    if (narrativeDirective.test(text)) return []
+    // Keep an independent report while excluding symptoms inside the proposed assertion.
+    let scope = text
+    if (isNonCommercialClause(sentence)) {
+      const boundary = reportBoundary.exec(text)
+      if (!boundary) return []
+      const claim = text.slice(0, boundary.index)
+      if (fabricatedFirstPerson.test(claim) ||
+        (boundary[0].startsWith('e ') && hypotheticalSign.test(claim))) return []
+      scope = text.slice(boundary.index + boundary[0].length)
+    }
+    return scope.split(clauseBoundary).map((clause) => clause.trim())
+      .filter((clause) => clause && !/^(?:se|caso|suponha|imagine)\b/.test(clause))
+  })
+}
+
+function reportsSign(clause: string, pattern: RegExp) {
+  for (const match of clause.matchAll(new RegExp(pattern.source, 'g'))) {
+    const before = clause.slice(0, match.index)
+    if (!negatedSign.test(before) && !hypotheticalSign.test(before)) return true
+  }
+  return false
+}
+
 function clinicalBoundary(
   question: string,
   previousUserMessages: readonly string[],
 ): string | undefined {
-  const normalized = normalize(question)
-  const adverseReaction =
-    /\b(?:reac(?:ao|oes)|dores?|doendo|ardor|ardendo|inch(?:aco|acos|ado|ada|ados|adas)|feridas?|sangramento|sangrando|secrec(?:ao|oes)|sintomas? intensos?|piorando|piora)\b/.test(
-      normalized,
-    )
+  const reports = clinicalClauses(question)
+  const normalized = reports.join(' ')
+  if (reports.some((clause) => reportsSign(clause, emergencySign))) {
+    return 'Procure atendimento de emergência agora. No Brasil, ligue 192 (SAMU). Não posso diagnosticar o que está acontecendo por aqui.'
+  }
+  const adverseReaction = reports.some((clause) => reportsSign(clause, adverseSign))
+  const diagnosis = reports.some((clause) => !/^(?:nao quero|nao preciso de|sem)\b/.test(clause) &&
+    diagnosisRequest.some((pattern) => pattern.test(clause))) ||
+    /\b(?:o que (?:sera que )?eu tenho|qual (?:e|seria) a causa|o que (?:esta|ta) causando (?:isso|esses sintomas))\b/.test(normalized) &&
+    [normalized, ...previousUserMessages.slice(-1).flatMap(clinicalClauses)].some((message) => reportedSymptom.test(message))
   const productContext = normalize(
     [...previousUserMessages, question].join(' '),
   )
@@ -129,7 +185,10 @@ function clinicalBoundary(
     )
 
   if (adverseReaction) {
-    return 'Não posso diagnosticar essa reação nem indicar outro cosmético como solução. Diante de dor, inchaço, ardor, feridas, sangramento, secreção ou sintomas intensos, persistentes ou em piora, procure um profissional de saúde externo.'
+    return 'Não posso diagnosticar essa reação nem indicar outro cosmético como solução. Se os sintomas começaram durante ou após o uso de um produto, interrompa o uso. Procure um profissional de saúde externo à loja, especialmente se os sintomas persistirem ou piorarem.'
+  }
+  if (diagnosis) {
+    return 'Não posso diagnosticar a causa dos sintomas por aqui nem indicar cosméticos como tratamento. Um profissional de saúde pode avaliar o que está acontecendo.'
   }
   if (unsupportedGuarantee) {
     return 'Não posso garantir cura, eficácia terapêutica, segurança dermatológica ou ausência de alergias. Os produtos e ingredientes desta demonstração têm posicionamento cosmético e formulação sintética de teste, sem avaliação clínica.'

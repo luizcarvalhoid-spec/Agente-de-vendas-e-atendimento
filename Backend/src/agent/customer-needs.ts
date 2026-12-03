@@ -4,6 +4,8 @@ import {
   hasFaqIntent,
   isCommercialUpdate,
   isNonCommercialClause,
+  bindClaimVerification,
+  omitUnsupportedClaimDirectives,
   shortProductFact,
   type ChatGroundingPlan,
   type ProductIntentVocabulary,
@@ -277,6 +279,7 @@ function isInformational(message: string, plan: ChatGroundingPlan) {
   return (
     normalized.endsWith('?') ||
     /^(?:e )?(?:qual|quais|quanto|qto custa|como|o que|por que|(?:ainda )?tem estoque|esta disponivel)\b/.test(normalized) ||
+    /^(?:me )?(?:informe|diga) (?:o preco|o estoque|a disponibilidade|a composicao|os ingredientes)\b/.test(normalized) ||
     (plan.presentationIntent === 'text' && hasFaqTopic(message) &&
       !/^(?:prefiro|ate|no maximo|na verdade|meu limite|orcamento)\b/.test(normalized))
   )
@@ -317,7 +320,7 @@ function contextStatement(message: string, vocabulary: ProductIntentVocabulary) 
   const statements: string[] = []
   const comparisonTopics: string[] = []
   const information: string[] = []
-  const parts = messageParts(message).filter((part) => !isNonCommercialClause(part))
+  const parts = messageParts(bindClaimVerification(message)).filter((part) => !isNonCommercialClause(part))
   const objections = readObjections(parts.map(normalize))
   for (const part of parts) {
     const normalized = normalize(part)
@@ -391,9 +394,10 @@ function resolveActiveHistory<Preferences extends BudgetPreference, Needs extend
   for (let index = 0; index < request.history.length; index += 1) {
     const entry = request.history[index]
     if (entry?.role !== 'user') continue
-    const turn = contextStatement(entry.content, domain.vocabulary)
+    const entryContent = omitUnsupportedClaimDirectives(entry.content).message
+    const turn = contextStatement(entryContent, domain.vocabulary)
     const ended = turn.objections.primary === 'stop'
-    if (ended || changesTopic(entry.content)) {
+    if (ended || changesTopic(entryContent)) {
       history = []
       goal = {}
       budget = { origin: 'absent' }
@@ -629,10 +633,12 @@ function resolveRejectedProducts(
 }
 
 export function interpretCustomerNeeds<Preferences extends BudgetPreference, Needs extends DomainNeeds>(
-  request: CustomerNeedsRequest<Preferences>,
+  received: CustomerNeedsRequest<Preferences>,
   domain: CustomerNeedsDomain<Preferences, Needs>,
   resolveReference?: (assistantMessage: string) => number | undefined,
 ): CustomerNeeds<Needs> {
+  const currentMessage = omitUnsupportedClaimDirectives(received.message)
+  const request = currentMessage.removed ? { ...received, message: currentMessage.message } : received
   const messagePlan = planChatGrounding(request.message, domain.vocabulary)
   const rawPlan = messagePlan.groundingRequirement === 'faq' ||
     (request.cart.length === 0 && request.preferences === undefined)

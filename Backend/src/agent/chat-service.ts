@@ -575,7 +575,9 @@ function acknowledgeObjection(needs: HidrasplashNeeds, request: ChatRequest, lan
         !needs.context.unresolvedRejection && (needs.exclusions.declared.length || needs.exclusions.inferred.length)
           ? 'O produto rejeitado fica de fora da busca.' : undefined],
       [/\b(?:teto|orcamento|limite|valor maximo)\b/,
-        budget !== undefined ? 'O teto informado é ' + formatCommercialCents(Math.round(budget * 100)) + '.'
+        budget !== undefined
+          ? (needs.context.budgetApproximate ? 'O teto considerado é ' : 'O teto informado é ') +
+            formatCommercialCents(Math.round(budget * 100)) + '.'
           : needs.budget.origin === 'ambiguous' ? 'O teto ainda está em aberto.' : undefined],
       [/\b(?:ingredientes?|restricao|requisito|obrigatori[oa])\b/,
         exclusions?.length ? 'Vou manter a condição de evitar ' + exclusions.join(', ') + '.'

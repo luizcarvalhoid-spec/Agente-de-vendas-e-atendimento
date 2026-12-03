@@ -1,3 +1,4 @@
+import { chatPreferencesSchema } from '../contracts/chat.js'
 import {
   hasFaqTopic,
   planChatGrounding,
@@ -149,6 +150,7 @@ export interface CustomerNeeds<Needs extends DomainNeeds> {
     readonly history: CustomerNeedsRequest['history']
     readonly budgetAnswerConfirmed: boolean
     readonly budgetEvidenceMissing: boolean
+    readonly budgetApproximate: boolean
   }
   readonly domain: Needs
 }
@@ -163,39 +165,98 @@ export function normalize(value: string) {
 }
 
 const budgetRevocation = /^(?:agora )?(?:sem limite de orcamento|nao tenho mais limite de orcamento|nao precisa mais respeitar (?:o )?limite de orcamento)[.!]?$/
+const budgetLabel = /(?:(?:meu )?(?:limite|orcamento|teto)(?: do carrinho| para (?:o carrinho|a compra toda))?(?: agora)?(?: e(?: de)?| fica(?: em)?| baixou para| subiu para| de)?|(?:aumentei|reduzi|baixei) (?:meu|o) (?:limite|orcamento|teto) para|(?:so )?(?:posso|consigo) (?:gastar|pagar)(?: (?:ate|no maximo))?|so tenho|nao posso passar de|preco maximo(?: de)?|ate|no maximo)/
+const budgetNumber = /[-+−]?\s*\d+(?:[.,]\d+)*(?: \d{3}(?!\d))*/
+const budgetDeclaration = new RegExp(
+  `\\b(?:(?<correction>na verdade)[, ]+(?:(?<correctedLabel>${budgetLabel.source}) +)?|(?<label>${budgetLabel.source}) +)` +
+    `(?:(?<approximation>uns|umas|cerca de|por volta de) +)?(?<currency>r\\$ *)?(?<amount>${budgetNumber.source})?`,
+  'g',
+)
+const budgetStatementStart = new RegExp(`^(?:(?:agora|na verdade),? +)*(?:${budgetLabel.source})\\b`)
+const alternativeBudget = new RegExp(`^ +(?:ou|e) +(?:(?:ate|no maximo) +)?(?:r\\$ *)?(${budgetNumber.source})`)
+const nonBudgetAmount = /^ *(?:reais +)?(?:(?:de|no|em) (?:frete|envio|desconto|cupom|reembolso|parcelas?)\b|(?:x|vezes|dias|unidades?|frascos?|por cento)\b|%)/
+const purchaseScope = /^ *(?:(?:para|no|pelo|do) (?:o |meu )?carrinho|(?:na|pela|para a) compra (?:toda|inteira|total)|no total|(?:com|incluindo) (?:o )?frete)\b/
+const quotedBudget = /"[^"\n]+"|“[^”\n]+”|«[^»\n]+»|(?<!\p{L})'[^'\n]+'(?!\p{L})/gu
+
+function budgetAmount(value?: string) {
+  const text = value?.trim()
+  if (!text || !/^\d{1,6}(?:[.,]\d{1,2})?$/.test(text)) return undefined
+  return chatPreferencesSchema.shape.maxPrice.safeParse(Number(text.replace(',', '.'))).data
+}
+
+function lowestBudget(...ceilings: (number | undefined)[]) {
+  const defined = ceilings.filter((value): value is number => value !== undefined)
+  return defined.length ? Math.min(...defined) : undefined
+}
 
 function extractBudget(value: string) {
-  const normalized = normalize(value)
+  const normalized = normalize(value.replace(quotedBudget, ' '))
   const revoked = budgetRevocation.test(normalized)
-  const limitExpression = /\b(?:ate|no maximo|orcamento(?: de)?|limite(?: agora)?(?: e| de)?)\s+(?:(uns|umas|cerca de)\s+)?(?:r\$\s*)?(-?\d+(?:[.,]\d+)*)/g
   const values = new Set<number>()
+  let invalid = false
   let approximate = false
-  for (const [, approximation, amount] of normalized.matchAll(limitExpression)) {
-    approximate ||= approximation !== undefined
-    if (!amount || !/^\d{1,6}(?:[.,]\d{1,2})?$/.test(amount)) {
-      return { value: undefined, ambiguous: true, revoked: false, approximate }
+  for (const match of normalized.matchAll(budgetDeclaration)) {
+    const { label, correctedLabel, correction, currency, amount, approximation } = match.groups!
+    if ((!currency && !amount) || (!label && !correctedLabel && values.size === 0 && !invalid)) continue
+    const before = normalized.slice(0, match.index).split(/(?<=[.!?;]) +|, *| +(?:mas|porem) +/).at(-1) ?? ''
+    const after = normalized.slice(match.index + match[0].length)
+    if (/\b(?:se eu|e se|caso|suponha|supondo|hipoteticamente|orcamento hipotetico)\b/.test(before) ||
+      nonBudgetAmount.test(after) ||
+      (/^(?:ate|no maximo)$/.test(label ?? '') && /\b(?:custa(?:ria)?|frete|subtotal|desconto|parcelamento)\b/.test(before))) continue
+    if (correction || /^(?:aumentei|reduzi|baixei)\b|\b(?:baixou|subiu) para$/.test(label ?? '')) {
+      values.clear()
+      invalid = false
+      approximate = false
     }
-    values.add(Number(amount.replace(',', '.')))
+    if (purchaseScope.test(after) || /\b(?:carrinho|compra toda)\b/.test(label ?? correctedLabel ?? '') ||
+      /\b(?:carrinho|total da compra)\s*$/.test(before) || /^(?:[.,][.,]|\s*\/\s*\d)/.test(after)) {
+      invalid = true
+      continue
+    }
+    approximate ||= approximation !== undefined
+    const alternatives = [amount]
+    let remainder = after
+    for (let other = alternativeBudget.exec(remainder); other; other = alternativeBudget.exec(remainder)) {
+      const suffix = remainder.slice(other[0].length)
+      if (nonBudgetAmount.test(suffix) || purchaseScope.test(suffix)) break
+      alternatives.push(other[1])
+      remainder = suffix
+    }
+    for (const token of alternatives) {
+      const ceiling = budgetAmount(token)
+      if (ceiling === undefined) invalid = true
+      else values.add(ceiling)
+    }
   }
   const [amount] = values
+  const ambiguous = invalid || values.size > 1
   return {
-    value: values.size === 1 ? amount : undefined,
-    ambiguous: values.size > 1,
+    value: ambiguous ? undefined : amount,
+    ambiguous,
+    conservativeValue: ambiguous ? lowestBudget(...values) : undefined,
     revoked,
     approximate,
   }
 }
 
+function hasBudgetUpdate(reading: ReturnType<typeof extractBudget>) {
+  return reading.revoked || reading.ambiguous || reading.value !== undefined
+}
+
+function budgetCeiling(budget: Need<number>) {
+  return budget.origin === 'ambiguous' ? budget.conservativeValue : needValue(budget)
+}
+
 function updateHistoricalBudget(budget: Need<number>, next: ReturnType<typeof extractBudget>): Need<number> {
   if (next.revoked) return { origin: 'absent' }
   if (next.approximate && next.value !== undefined) {
-    const limit = Math.min(next.value, (budget.origin === 'ambiguous' ? budget.conservativeValue : needValue(budget)) ?? Infinity)
+    const limit = Math.min(next.value, budgetCeiling(budget) ?? Infinity)
     return budget.origin === 'ambiguous' ? { origin: 'ambiguous', conservativeValue: limit } : { origin: 'inferred', value: limit }
   }
   if (next.value !== undefined) return { origin: 'inferred', value: next.value }
   if (next.ambiguous) return {
     origin: 'ambiguous',
-    conservativeValue: budget.origin === 'ambiguous' ? budget.conservativeValue : needValue(budget),
+    conservativeValue: lowestBudget(budgetCeiling(budget), next.conservativeValue),
   }
   return budget
 }
@@ -207,7 +268,7 @@ export const budgetQuestion = [
 
 export function shortBudgetAnswer(message: string) {
   const amount = normalize(message).match(/^(?:r\$\s*)?(\d{1,6}(?:[.,]\d{1,2})?)(?:\s+reais)?[.!]?$/)?.[1]
-  return amount === undefined ? undefined : Number(amount.replace(',', '.'))
+  return budgetAmount(amount)
 }
 
 function hasBudgetQuestion(
@@ -280,7 +341,7 @@ function isInformational(message: string, plan: ChatGroundingPlan) {
     normalized.endsWith('?') ||
     /^(?:e )?(?:qual|quais|quanto|qto custa|como|o que|por que|(?:ainda )?tem estoque|esta disponivel)\b/.test(normalized) ||
     /^(?:me )?(?:informe|diga) (?:o preco|o estoque|a disponibilidade|a composicao|os ingredientes)\b/.test(normalized) ||
-    (plan.presentationIntent === 'text' && hasFaqTopic(message) &&
+    (plan.presentationIntent === 'text' && hasFaqTopic(message) && !hasBudgetUpdate(extractBudget(message)) &&
       !/^(?:prefiro|ate|no maximo|na verdade|meu limite|orcamento)\b/.test(normalized))
   )
 }
@@ -304,7 +365,7 @@ function splitComparisonStatement(part: string) {
 }
 
 function messageParts(message: string) {
-  const parts = message.split(/(?<=[.!?])\s+|(?<=;)\s*|,\s*(?=(?:e\s+)?(?:qual|quais|quanto|como|ser[aá] que|se eu)\b)|\s+e\s+(?=(?:queria|quero) saber\b)/i)
+  const parts = message.split(/(?<=[.!?])\s+|(?<=;)\s*|,\s*(?=(?:e\s+)?(?:qual|quais|quanto|como|ser[aá] que|se eu)\b)|\s+e\s+(?=(?:(?:queria|quero) saber|se eu)\b)/i)
   return parts.flatMap((part) => isObjectionClause(normalize(part))
     ? part.split(/,\s*(?:(?:e|mas)\s+)?(?=(?:na verdade|at[eé]|no m[aá]ximo|(?:meu\s+)?limite|(?:meu\s+)?or[cç]amento|sem|n[aã]o pode|tem que|precisa)\b)/i)
     : part.split(/,\s*(?=(?:me )?mostre\b)/i))
@@ -327,6 +388,7 @@ function contextStatement(message: string, vocabulary: ProductIntentVocabulary) 
     if (asksForDiscount(normalized)) continue
     const plan = planChatGrounding(part, vocabulary)
     const startsWithSelection = /^(?:quero|procuro|preciso de|busco|prefiro|meu limite|na verdade)\b/.test(normalized) ||
+      hasBudgetUpdate(extractBudget(part)) ||
       asksForProductSelection(normalized)
     if (isObjectionClause(normalized) && !startsWithSelection &&
       !rejectsReference(part) && explicitRejectedProductIds(part).size === 0) continue
@@ -389,6 +451,8 @@ function resolveActiveHistory<Preferences extends BudgetPreference, Needs extend
   let history: CustomerNeedsRequest<Preferences>['history'][number][] = []
   let reset = false
   let budget: Need<number> = { origin: 'absent' }
+  let revokedBudget = false
+  let approximateBudget = false
   let unconfirmedBudget = false
   let hold: SearchHold | undefined
   for (let index = 0; index < request.history.length; index += 1) {
@@ -401,6 +465,8 @@ function resolveActiveHistory<Preferences extends BudgetPreference, Needs extend
       history = []
       goal = {}
       budget = { origin: 'absent' }
+      revokedBudget = false
+      approximateBudget = false
       unconfirmedBudget = false
       reset = true
       if (ended) {
@@ -431,6 +497,8 @@ function resolveActiveHistory<Preferences extends BudgetPreference, Needs extend
       history = []
       goal = {}
       budget = { origin: 'absent' }
+      revokedBudget = false
+      approximateBudget = false
       unconfirmedBudget = false
       reset = true
     }
@@ -440,6 +508,10 @@ function resolveActiveHistory<Preferences extends BudgetPreference, Needs extend
     }
     const declaration = extractBudget(content)
     budget = updateHistoricalBudget(budget, declaration)
+    if (hasBudgetUpdate(declaration)) {
+      revokedBudget = declaration.revoked
+      approximateBudget = declaration.approximate
+    }
     // A question paired with a real ceiling can signal missing structured evidence.
     // The question supplies neither a historical value nor enough evidence to bind a short answer.
     if (declaration.value !== undefined || declaration.revoked) {
@@ -457,6 +529,8 @@ function resolveActiveHistory<Preferences extends BudgetPreference, Needs extend
   return {
     history: changedGoal ? [] : history,
     budget: changedGoal ? { origin: 'absent' } as const : budget,
+    revokedBudget: !changedGoal && revokedBudget,
+    approximateBudget: !changedGoal && approximateBudget,
     unconfirmedBudget: !changedGoal && unconfirmedBudget,
     changedGoal,
     wasHeld: hold !== undefined,
@@ -469,8 +543,7 @@ function isCommercialContinuation(message: string, isPreferenceFollowUp: (messag
   const budget = extractBudget(message)
   const normalized = normalize(message)
   return (
-    budget.revoked ||
-    (isCommercialUpdate(message) && (budget.value !== undefined || budget.ambiguous)) ||
+    budget.revoked || (hasBudgetUpdate(budget) && (isCommercialUpdate(message) || budgetStatementStart.test(normalized))) ||
     clarificationReply(message) !== undefined ||
     ((isCommercialUpdate(message) || /^\p{L}[\p{L}\p{N}]*(?:\s+\p{L}[\p{L}\p{N}]*)?[.!?]?$/u.test(message.trim())) && isPreferenceFollowUp(message)) ||
     asksForAlternative(normalized) ||
@@ -646,7 +719,7 @@ export function interpretCustomerNeeds<Preferences extends BudgetPreference, Nee
     : planChatGrounding(request.message, domain.vocabulary, true)
   const current = contextStatement(request.message, domain.vocabulary)
   const { statement: declaredStatement, comparisonText, information, objections, selects } = current
-  const { history, budget: historicalBudget, unconfirmedBudget, changedGoal, reset, hold, wasHeld } =
+  const { history, budget: historicalBudget, revokedBudget, approximateBudget, unconfirmedBudget, changedGoal, reset, hold, wasHeld } =
     resolveActiveHistory(request, domain, current)
   const interrupted = objections.primary === 'stop'
   const paused = hold === 'pause' && !interrupted
@@ -684,21 +757,23 @@ export function interpretCustomerNeeds<Preferences extends BudgetPreference, Nee
       )
   const currentBudget = extractBudget(statement)
   const structuredBudget = request.preferences?.maxPrice
-  const historicalCeiling = historicalBudget.origin === 'ambiguous' ? historicalBudget.conservativeValue : needValue(historicalBudget)
+  const historicalCeiling = budgetCeiling(historicalBudget)
   const statedLimit = currentBudget.approximate && currentBudget.value !== undefined
     ? Math.min(currentBudget.value, historicalCeiling ?? Infinity)
     : currentBudget.value
   const budgetEvidenceMissing = unconfirmedBudget && (currentBudget.value === undefined || currentBudget.approximate) && !currentBudget.revoked &&
     (structuredBudget === undefined || structuredBudget !== needValue(historicalBudget))
   const conflicts = structuredBudget !== undefined &&
-    (currentBudget.revoked || (currentBudget.value !== undefined && structuredBudget !== currentBudget.value))
+    (currentBudget.revoked ||
+      (currentBudget.value !== undefined
+        ? structuredBudget !== currentBudget.value
+        : revokedBudget || (historicalCeiling !== undefined && structuredBudget !== historicalCeiling)))
   const budget: Need<number> = currentBudget.ambiguous || conflicts ||
-      (currentBudget.approximate && historicalBudget.origin === 'ambiguous')
+      (!currentBudget.revoked && historicalBudget.origin === 'ambiguous' && (currentBudget.value === undefined || currentBudget.approximate))
     ? {
         origin: 'ambiguous',
-        conservativeValue: conflicts
-          ? Math.min(structuredBudget, statedLimit ?? structuredBudget)
-          : statedLimit ?? structuredBudget ?? historicalCeiling,
+        conservativeValue: lowestBudget(structuredBudget, statedLimit, currentBudget.conservativeValue,
+          currentBudget.revoked ? undefined : historicalCeiling),
       }
     : currentBudget.approximate && statedLimit !== undefined
       ? { origin: 'inferred', value: Math.min(statedLimit, structuredBudget ?? Infinity) }
@@ -729,6 +804,7 @@ export function interpretCustomerNeeds<Preferences extends BudgetPreference, Nee
       interrupted, paused, rejectionHeld, changedGoal, unresolvedRejection, recommendationIds, history,
       budgetAnswerConfirmed: statement !== declaredStatement,
       budgetEvidenceMissing,
+      budgetApproximate: budget.origin === 'inferred' && (currentBudget.value === undefined ? approximateBudget : currentBudget.approximate),
     },
     domain: domain.interpret(
       {

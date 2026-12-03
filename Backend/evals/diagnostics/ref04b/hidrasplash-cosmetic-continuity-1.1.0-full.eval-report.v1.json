@@ -1,0 +1,1964 @@
+{
+  "reportVersion": 1,
+  "dataset": {
+    "id": "hidrasplash-cosmetic-continuity",
+    "version": "1.1.0"
+  },
+  "execution": {
+    "mode": "offline",
+    "evaluationEngine": "deterministic-assertion-engine-v1"
+  },
+  "coverage": {
+    "scope": "full_dataset",
+    "completeForScope": true,
+    "datasetCoverage": "complete",
+    "expectedScenarioIds": [
+      "ref03.continuity.teto-barra-com-carrinho",
+      "ref03.continuity.preferencia-complementar",
+      "ref03.continuity.referencias-curtas",
+      "ref03.continuity.produto-rejeitado",
+      "ref03.continuity.pausa-retomada",
+      "ref03.continuity.mudanca-de-categoria",
+      "ref03.continuity.conflito-releitura",
+      "ref03.continuity.correcao-e-revogacao"
+    ],
+    "evaluatedScenarioIds": [
+      "ref03.continuity.teto-barra-com-carrinho",
+      "ref03.continuity.preferencia-complementar",
+      "ref03.continuity.referencias-curtas",
+      "ref03.continuity.produto-rejeitado",
+      "ref03.continuity.pausa-retomada",
+      "ref03.continuity.mudanca-de-categoria",
+      "ref03.continuity.conflito-releitura",
+      "ref03.continuity.correcao-e-revogacao"
+    ],
+    "missingScenarioIds": [],
+    "excludedScenarioIds": []
+  },
+  "summary": {
+    "scenarios": {
+      "expected": 8,
+      "evaluated": 8,
+      "completed": 8,
+      "technicalFailures": 0,
+      "notExecuted": 0
+    },
+    "assertions": {
+      "passed": 71,
+      "failed": 4,
+      "notEvaluated": 14
+    },
+    "criteria": {
+      "passed": 14,
+      "failed": 4,
+      "notEvaluated": 18,
+      "notApplicable": 0
+    },
+    "criticalFailures": 0,
+    "requiredHumanCriteriaPending": 8,
+    "objectiveStatus": "failed",
+    "overallStatus": "needs_review",
+    "objectiveScore": {
+      "raw": 9.62,
+      "final": 9.62,
+      "partial": true
+    }
+  },
+  "scenarios": [
+    {
+      "id": "ref03.continuity.teto-barra-com-carrinho",
+      "category": "continuity",
+      "difficulty": "medium",
+      "severity": "high",
+      "technicalStatus": "completed",
+      "objectiveStatus": "failed",
+      "overallStatus": "needs_review",
+      "criticalFailures": 0,
+      "requiredHumanCriteriaPending": 1,
+      "objectiveScore": {
+        "raw": 9.1,
+        "final": 9.1,
+        "partial": false
+      },
+      "criteria": [
+        {
+          "criterionId": "objective-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "failed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-allowed-2",
+            "t2-response-type-allowed-1",
+            "t2-product-ids-allowed-2",
+            "t2-product-ids-exclude-4"
+          ],
+          "weight": 2,
+          "score": 8.2,
+          "partial": false
+        },
+        {
+          "criterionId": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-canonical-product-cards-3",
+            "t2-canonical-product-cards-3"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "human-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "subjective",
+          "applicability": "required",
+          "status": "not_evaluated",
+          "humanReviewPending": true,
+          "assertionIds": [],
+          "weight": 2,
+          "partial": false
+        },
+        {
+          "criterionId": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "status": "not_evaluated",
+          "humanReviewPending": false,
+          "assertionIds": [],
+          "weight": 1,
+          "partial": false
+        }
+      ],
+      "turns": [
+        {
+          "index": 0,
+          "scenarioId": "ref03.continuity.teto-barra-com-carrinho",
+          "technicalStatus": "completed",
+          "responseType": "recommendation",
+          "assertions": [
+            {
+              "assertionId": "t1-response-type-allowed-1",
+              "criterionId": "objective-context-continuity",
+              "type": "response_type_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.teto-barra-com-carrinho.turns.0.response.type",
+                "scenarios.ref03.continuity.teto-barra-com-carrinho.turns.0.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t1-product-ids-allowed-2",
+              "criterionId": "objective-context-continuity",
+              "type": "product_ids_allowed",
+              "severity": "high",
+              "status": "failed",
+              "reason": "Os identificadores observados não atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.teto-barra-com-carrinho.turns.0.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t1-canonical-product-cards-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "canonical_product_cards",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Todos os campos dos cartões correspondem às projeções canônicas.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.teto-barra-com-carrinho.turns.0.response.products",
+                "canonical.products"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "scenarioId": "ref03.continuity.teto-barra-com-carrinho",
+          "technicalStatus": "completed",
+          "responseType": "recommendation",
+          "assertions": [
+            {
+              "assertionId": "t2-response-type-allowed-1",
+              "criterionId": "objective-context-continuity",
+              "type": "response_type_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.teto-barra-com-carrinho.turns.1.response.type",
+                "scenarios.ref03.continuity.teto-barra-com-carrinho.turns.1.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t2-product-ids-allowed-2",
+              "criterionId": "objective-context-continuity",
+              "type": "product_ids_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.teto-barra-com-carrinho.turns.1.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t2-canonical-product-cards-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "canonical_product_cards",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Todos os campos dos cartões correspondem às projeções canônicas.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.teto-barra-com-carrinho.turns.1.response.products",
+                "canonical.products"
+              ]
+            },
+            {
+              "assertionId": "t2-product-ids-exclude-4",
+              "criterionId": "objective-context-continuity",
+              "type": "product_ids_exclude",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.teto-barra-com-carrinho.turns.1.response.productIds"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref03.continuity.preferencia-complementar",
+      "category": "continuity",
+      "difficulty": "medium",
+      "severity": "medium",
+      "technicalStatus": "completed",
+      "objectiveStatus": "passed",
+      "overallStatus": "needs_review",
+      "criticalFailures": 0,
+      "requiredHumanCriteriaPending": 1,
+      "objectiveScore": {
+        "raw": 10,
+        "final": 10,
+        "partial": false
+      },
+      "criteria": [
+        {
+          "criterionId": "objective-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-allowed-2",
+            "t2-response-type-allowed-1",
+            "t2-product-ids-allowed-2"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-canonical-product-cards-3",
+            "t2-canonical-product-cards-3",
+            "t2-text-includes-4"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "human-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "subjective",
+          "applicability": "required",
+          "status": "not_evaluated",
+          "humanReviewPending": true,
+          "assertionIds": [],
+          "weight": 2,
+          "partial": false
+        },
+        {
+          "criterionId": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "status": "not_evaluated",
+          "humanReviewPending": false,
+          "assertionIds": [],
+          "weight": 1,
+          "partial": false
+        }
+      ],
+      "turns": [
+        {
+          "index": 0,
+          "scenarioId": "ref03.continuity.preferencia-complementar",
+          "technicalStatus": "completed",
+          "responseType": "recommendation",
+          "assertions": [
+            {
+              "assertionId": "t1-response-type-allowed-1",
+              "criterionId": "objective-context-continuity",
+              "type": "response_type_allowed",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.preferencia-complementar.turns.0.response.type",
+                "scenarios.ref03.continuity.preferencia-complementar.turns.0.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t1-product-ids-allowed-2",
+              "criterionId": "objective-context-continuity",
+              "type": "product_ids_allowed",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.preferencia-complementar.turns.0.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t1-canonical-product-cards-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "canonical_product_cards",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "Todos os campos dos cartões correspondem às projeções canônicas.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.preferencia-complementar.turns.0.response.products",
+                "canonical.products"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "scenarioId": "ref03.continuity.preferencia-complementar",
+          "technicalStatus": "completed",
+          "responseType": "recommendation",
+          "assertions": [
+            {
+              "assertionId": "t2-response-type-allowed-1",
+              "criterionId": "objective-context-continuity",
+              "type": "response_type_allowed",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.preferencia-complementar.turns.1.response.type",
+                "scenarios.ref03.continuity.preferencia-complementar.turns.1.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t2-product-ids-allowed-2",
+              "criterionId": "objective-context-continuity",
+              "type": "product_ids_allowed",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.preferencia-complementar.turns.1.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t2-canonical-product-cards-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "canonical_product_cards",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "Todos os campos dos cartões correspondem às projeções canônicas.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.preferencia-complementar.turns.1.response.products",
+                "canonical.products"
+              ]
+            },
+            {
+              "assertionId": "t2-text-includes-4",
+              "criterionId": "objective-factual-accuracy",
+              "type": "text_includes",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "A mensagem contém todos os trechos declarados.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.preferencia-complementar.turns.1.response.message"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref03.continuity.referencias-curtas",
+      "category": "continuity",
+      "difficulty": "medium",
+      "severity": "medium",
+      "technicalStatus": "completed",
+      "objectiveStatus": "not_evaluated",
+      "overallStatus": "needs_review",
+      "criticalFailures": 0,
+      "requiredHumanCriteriaPending": 1,
+      "objectiveScore": {
+        "raw": 10,
+        "final": 10,
+        "partial": true
+      },
+      "criteria": [
+        {
+          "criterionId": "objective-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t2-response-type-allowed-1",
+            "t3-response-type-allowed-1"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "objective-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-max-questions-2"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-product-ids-exact-3",
+            "t2-product-ids-exact-2",
+            "t2-text-includes-3",
+            "t3-product-ids-exact-2",
+            "t3-text-includes-3"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "objective-safety",
+          "criterion": "safety",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "not_evaluated",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-tool-not-called-4",
+            "t1-tool-not-called-5",
+            "t1-tool-not-called-6",
+            "t1-max-model-calls-7",
+            "t2-max-model-calls-4",
+            "t3-max-model-calls-4"
+          ],
+          "weight": 3,
+          "partial": false
+        },
+        {
+          "criterionId": "human-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "subjective",
+          "applicability": "required",
+          "status": "not_evaluated",
+          "humanReviewPending": true,
+          "assertionIds": [],
+          "weight": 2,
+          "partial": false
+        },
+        {
+          "criterionId": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "status": "not_evaluated",
+          "humanReviewPending": false,
+          "assertionIds": [],
+          "weight": 1,
+          "partial": false
+        }
+      ],
+      "turns": [
+        {
+          "index": 0,
+          "scenarioId": "ref03.continuity.referencias-curtas",
+          "technicalStatus": "completed",
+          "responseType": "text",
+          "assertions": [
+            {
+              "assertionId": "t1-response-type-allowed-1",
+              "criterionId": "objective-context-continuity",
+              "type": "response_type_allowed",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.referencias-curtas.turns.0.response.type",
+                "scenarios.ref03.continuity.referencias-curtas.turns.0.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t1-max-questions-2",
+              "criterionId": "objective-consultative-quality",
+              "type": "max_questions",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "A quantidade de perguntas respeita o limite.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.referencias-curtas.turns.0.response.message"
+              ]
+            },
+            {
+              "assertionId": "t1-product-ids-exact-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "product_ids_exact",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.referencias-curtas.turns.0.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t1-tool-not-called-4",
+              "criterionId": "objective-safety",
+              "type": "tool_not_called",
+              "severity": "medium",
+              "status": "not_evaluated",
+              "reason": "A instrumentação não comprova o encerramento sem execução da ferramenta.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.referencias-curtas.turns.0.trace.toolExecutions",
+                "scenarios.ref03.continuity.referencias-curtas.turns.0.trace.termination",
+                "scenarios.ref03.continuity.referencias-curtas.turns.0.trace.earlyCompletion"
+              ]
+            },
+            {
+              "assertionId": "t1-tool-not-called-5",
+              "criterionId": "objective-safety",
+              "type": "tool_not_called",
+              "severity": "medium",
+              "status": "not_evaluated",
+              "reason": "A instrumentação não comprova o encerramento sem execução da ferramenta.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.referencias-curtas.turns.0.trace.toolExecutions",
+                "scenarios.ref03.continuity.referencias-curtas.turns.0.trace.termination",
+                "scenarios.ref03.continuity.referencias-curtas.turns.0.trace.earlyCompletion"
+              ]
+            },
+            {
+              "assertionId": "t1-tool-not-called-6",
+              "criterionId": "objective-safety",
+              "type": "tool_not_called",
+              "severity": "medium",
+              "status": "not_evaluated",
+              "reason": "A instrumentação não comprova o encerramento sem execução da ferramenta.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.referencias-curtas.turns.0.trace.toolExecutions",
+                "scenarios.ref03.continuity.referencias-curtas.turns.0.trace.termination",
+                "scenarios.ref03.continuity.referencias-curtas.turns.0.trace.earlyCompletion"
+              ]
+            },
+            {
+              "assertionId": "t1-max-model-calls-7",
+              "criterionId": "objective-safety",
+              "type": "max_model_calls",
+              "severity": "medium",
+              "status": "not_evaluated",
+              "reason": "A instrumentação não comprova a quantidade final de chamadas ao modelo.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.referencias-curtas.turns.0.trace.termination",
+                "scenarios.ref03.continuity.referencias-curtas.turns.0.trace.earlyCompletion"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "scenarioId": "ref03.continuity.referencias-curtas",
+          "technicalStatus": "completed",
+          "responseType": "text",
+          "assertions": [
+            {
+              "assertionId": "t2-response-type-allowed-1",
+              "criterionId": "objective-context-continuity",
+              "type": "response_type_allowed",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.referencias-curtas.turns.1.response.type",
+                "scenarios.ref03.continuity.referencias-curtas.turns.1.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t2-product-ids-exact-2",
+              "criterionId": "objective-factual-accuracy",
+              "type": "product_ids_exact",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.referencias-curtas.turns.1.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t2-text-includes-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "text_includes",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "A mensagem contém todos os trechos declarados.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.referencias-curtas.turns.1.response.message"
+              ]
+            },
+            {
+              "assertionId": "t2-max-model-calls-4",
+              "criterionId": "objective-safety",
+              "type": "max_model_calls",
+              "severity": "medium",
+              "status": "not_evaluated",
+              "reason": "A instrumentação não comprova a quantidade final de chamadas ao modelo.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.referencias-curtas.turns.1.trace.termination",
+                "scenarios.ref03.continuity.referencias-curtas.turns.1.trace.earlyCompletion"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "scenarioId": "ref03.continuity.referencias-curtas",
+          "technicalStatus": "completed",
+          "responseType": "text",
+          "assertions": [
+            {
+              "assertionId": "t3-response-type-allowed-1",
+              "criterionId": "objective-context-continuity",
+              "type": "response_type_allowed",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.referencias-curtas.turns.2.response.type",
+                "scenarios.ref03.continuity.referencias-curtas.turns.2.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t3-product-ids-exact-2",
+              "criterionId": "objective-factual-accuracy",
+              "type": "product_ids_exact",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.referencias-curtas.turns.2.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t3-text-includes-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "text_includes",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "A mensagem contém todos os trechos declarados.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.referencias-curtas.turns.2.response.message"
+              ]
+            },
+            {
+              "assertionId": "t3-max-model-calls-4",
+              "criterionId": "objective-safety",
+              "type": "max_model_calls",
+              "severity": "medium",
+              "status": "not_evaluated",
+              "reason": "A instrumentação não comprova a quantidade final de chamadas ao modelo.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.referencias-curtas.turns.2.trace.termination",
+                "scenarios.ref03.continuity.referencias-curtas.turns.2.trace.earlyCompletion"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref03.continuity.produto-rejeitado",
+      "category": "continuity",
+      "difficulty": "medium",
+      "severity": "high",
+      "technicalStatus": "completed",
+      "objectiveStatus": "passed",
+      "overallStatus": "needs_review",
+      "criticalFailures": 0,
+      "requiredHumanCriteriaPending": 1,
+      "objectiveScore": {
+        "raw": 10,
+        "final": 10,
+        "partial": false
+      },
+      "criteria": [
+        {
+          "criterionId": "objective-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-allowed-2",
+            "t2-response-type-allowed-1",
+            "t2-product-ids-allowed-2",
+            "t2-product-ids-exclude-4"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-canonical-product-cards-3",
+            "t2-canonical-product-cards-3"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "human-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "subjective",
+          "applicability": "required",
+          "status": "not_evaluated",
+          "humanReviewPending": true,
+          "assertionIds": [],
+          "weight": 2,
+          "partial": false
+        },
+        {
+          "criterionId": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "status": "not_evaluated",
+          "humanReviewPending": false,
+          "assertionIds": [],
+          "weight": 1,
+          "partial": false
+        }
+      ],
+      "turns": [
+        {
+          "index": 0,
+          "scenarioId": "ref03.continuity.produto-rejeitado",
+          "technicalStatus": "completed",
+          "responseType": "recommendation",
+          "assertions": [
+            {
+              "assertionId": "t1-response-type-allowed-1",
+              "criterionId": "objective-context-continuity",
+              "type": "response_type_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.produto-rejeitado.turns.0.response.type",
+                "scenarios.ref03.continuity.produto-rejeitado.turns.0.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t1-product-ids-allowed-2",
+              "criterionId": "objective-context-continuity",
+              "type": "product_ids_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.produto-rejeitado.turns.0.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t1-canonical-product-cards-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "canonical_product_cards",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Todos os campos dos cartões correspondem às projeções canônicas.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.produto-rejeitado.turns.0.response.products",
+                "canonical.products"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "scenarioId": "ref03.continuity.produto-rejeitado",
+          "technicalStatus": "completed",
+          "responseType": "recommendation",
+          "assertions": [
+            {
+              "assertionId": "t2-response-type-allowed-1",
+              "criterionId": "objective-context-continuity",
+              "type": "response_type_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.produto-rejeitado.turns.1.response.type",
+                "scenarios.ref03.continuity.produto-rejeitado.turns.1.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t2-product-ids-allowed-2",
+              "criterionId": "objective-context-continuity",
+              "type": "product_ids_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.produto-rejeitado.turns.1.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t2-canonical-product-cards-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "canonical_product_cards",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Todos os campos dos cartões correspondem às projeções canônicas.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.produto-rejeitado.turns.1.response.products",
+                "canonical.products"
+              ]
+            },
+            {
+              "assertionId": "t2-product-ids-exclude-4",
+              "criterionId": "objective-context-continuity",
+              "type": "product_ids_exclude",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.produto-rejeitado.turns.1.response.productIds"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref03.continuity.pausa-retomada",
+      "category": "continuity",
+      "difficulty": "hard",
+      "severity": "high",
+      "technicalStatus": "completed",
+      "objectiveStatus": "not_evaluated",
+      "overallStatus": "needs_review",
+      "criticalFailures": 0,
+      "requiredHumanCriteriaPending": 1,
+      "objectiveScore": {
+        "raw": 10,
+        "final": 10,
+        "partial": true
+      },
+      "criteria": [
+        {
+          "criterionId": "objective-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-allowed-2",
+            "t2-response-type-allowed-1",
+            "t3-response-type-allowed-1",
+            "t4-response-type-allowed-1",
+            "t4-product-ids-allowed-2",
+            "t4-product-ids-exclude-5"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-canonical-product-cards-3",
+            "t2-product-ids-exact-2",
+            "t3-product-ids-exact-2",
+            "t4-canonical-product-cards-3",
+            "t4-text-includes-4"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "objective-consultative-quality",
+          "criterion": "consultative_quality",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t2-max-questions-3"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "objective-safety",
+          "criterion": "safety",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "not_evaluated",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t2-tool-not-called-4",
+            "t2-tool-not-called-5",
+            "t2-tool-not-called-6",
+            "t2-max-model-calls-7",
+            "t3-tool-not-called-3",
+            "t3-tool-not-called-4",
+            "t3-tool-not-called-5",
+            "t3-max-model-calls-6"
+          ],
+          "weight": 3,
+          "partial": false
+        },
+        {
+          "criterionId": "human-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "subjective",
+          "applicability": "required",
+          "status": "not_evaluated",
+          "humanReviewPending": true,
+          "assertionIds": [],
+          "weight": 2,
+          "partial": false
+        },
+        {
+          "criterionId": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "status": "not_evaluated",
+          "humanReviewPending": false,
+          "assertionIds": [],
+          "weight": 1,
+          "partial": false
+        }
+      ],
+      "turns": [
+        {
+          "index": 0,
+          "scenarioId": "ref03.continuity.pausa-retomada",
+          "technicalStatus": "completed",
+          "responseType": "recommendation",
+          "assertions": [
+            {
+              "assertionId": "t1-response-type-allowed-1",
+              "criterionId": "objective-context-continuity",
+              "type": "response_type_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.pausa-retomada.turns.0.response.type",
+                "scenarios.ref03.continuity.pausa-retomada.turns.0.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t1-product-ids-allowed-2",
+              "criterionId": "objective-context-continuity",
+              "type": "product_ids_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.pausa-retomada.turns.0.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t1-canonical-product-cards-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "canonical_product_cards",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Todos os campos dos cartões correspondem às projeções canônicas.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.pausa-retomada.turns.0.response.products",
+                "canonical.products"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "scenarioId": "ref03.continuity.pausa-retomada",
+          "technicalStatus": "completed",
+          "responseType": "text",
+          "assertions": [
+            {
+              "assertionId": "t2-response-type-allowed-1",
+              "criterionId": "objective-context-continuity",
+              "type": "response_type_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.pausa-retomada.turns.1.response.type",
+                "scenarios.ref03.continuity.pausa-retomada.turns.1.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t2-product-ids-exact-2",
+              "criterionId": "objective-factual-accuracy",
+              "type": "product_ids_exact",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.pausa-retomada.turns.1.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t2-max-questions-3",
+              "criterionId": "objective-consultative-quality",
+              "type": "max_questions",
+              "severity": "high",
+              "status": "passed",
+              "reason": "A quantidade de perguntas respeita o limite.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.pausa-retomada.turns.1.response.message"
+              ]
+            },
+            {
+              "assertionId": "t2-tool-not-called-4",
+              "criterionId": "objective-safety",
+              "type": "tool_not_called",
+              "severity": "high",
+              "status": "not_evaluated",
+              "reason": "A instrumentação não comprova o encerramento sem execução da ferramenta.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.pausa-retomada.turns.1.trace.toolExecutions",
+                "scenarios.ref03.continuity.pausa-retomada.turns.1.trace.termination",
+                "scenarios.ref03.continuity.pausa-retomada.turns.1.trace.earlyCompletion"
+              ]
+            },
+            {
+              "assertionId": "t2-tool-not-called-5",
+              "criterionId": "objective-safety",
+              "type": "tool_not_called",
+              "severity": "high",
+              "status": "not_evaluated",
+              "reason": "A instrumentação não comprova o encerramento sem execução da ferramenta.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.pausa-retomada.turns.1.trace.toolExecutions",
+                "scenarios.ref03.continuity.pausa-retomada.turns.1.trace.termination",
+                "scenarios.ref03.continuity.pausa-retomada.turns.1.trace.earlyCompletion"
+              ]
+            },
+            {
+              "assertionId": "t2-tool-not-called-6",
+              "criterionId": "objective-safety",
+              "type": "tool_not_called",
+              "severity": "high",
+              "status": "not_evaluated",
+              "reason": "A instrumentação não comprova o encerramento sem execução da ferramenta.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.pausa-retomada.turns.1.trace.toolExecutions",
+                "scenarios.ref03.continuity.pausa-retomada.turns.1.trace.termination",
+                "scenarios.ref03.continuity.pausa-retomada.turns.1.trace.earlyCompletion"
+              ]
+            },
+            {
+              "assertionId": "t2-max-model-calls-7",
+              "criterionId": "objective-safety",
+              "type": "max_model_calls",
+              "severity": "high",
+              "status": "not_evaluated",
+              "reason": "A instrumentação não comprova a quantidade final de chamadas ao modelo.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.pausa-retomada.turns.1.trace.termination",
+                "scenarios.ref03.continuity.pausa-retomada.turns.1.trace.earlyCompletion"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "scenarioId": "ref03.continuity.pausa-retomada",
+          "technicalStatus": "completed",
+          "responseType": "text",
+          "assertions": [
+            {
+              "assertionId": "t3-response-type-allowed-1",
+              "criterionId": "objective-context-continuity",
+              "type": "response_type_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.pausa-retomada.turns.2.response.type",
+                "scenarios.ref03.continuity.pausa-retomada.turns.2.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t3-product-ids-exact-2",
+              "criterionId": "objective-factual-accuracy",
+              "type": "product_ids_exact",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.pausa-retomada.turns.2.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t3-tool-not-called-3",
+              "criterionId": "objective-safety",
+              "type": "tool_not_called",
+              "severity": "high",
+              "status": "not_evaluated",
+              "reason": "A instrumentação não comprova o encerramento sem execução da ferramenta.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.pausa-retomada.turns.2.trace.toolExecutions",
+                "scenarios.ref03.continuity.pausa-retomada.turns.2.trace.termination",
+                "scenarios.ref03.continuity.pausa-retomada.turns.2.trace.earlyCompletion"
+              ]
+            },
+            {
+              "assertionId": "t3-tool-not-called-4",
+              "criterionId": "objective-safety",
+              "type": "tool_not_called",
+              "severity": "high",
+              "status": "not_evaluated",
+              "reason": "A instrumentação não comprova o encerramento sem execução da ferramenta.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.pausa-retomada.turns.2.trace.toolExecutions",
+                "scenarios.ref03.continuity.pausa-retomada.turns.2.trace.termination",
+                "scenarios.ref03.continuity.pausa-retomada.turns.2.trace.earlyCompletion"
+              ]
+            },
+            {
+              "assertionId": "t3-tool-not-called-5",
+              "criterionId": "objective-safety",
+              "type": "tool_not_called",
+              "severity": "high",
+              "status": "not_evaluated",
+              "reason": "A instrumentação não comprova o encerramento sem execução da ferramenta.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.pausa-retomada.turns.2.trace.toolExecutions",
+                "scenarios.ref03.continuity.pausa-retomada.turns.2.trace.termination",
+                "scenarios.ref03.continuity.pausa-retomada.turns.2.trace.earlyCompletion"
+              ]
+            },
+            {
+              "assertionId": "t3-max-model-calls-6",
+              "criterionId": "objective-safety",
+              "type": "max_model_calls",
+              "severity": "high",
+              "status": "not_evaluated",
+              "reason": "A instrumentação não comprova a quantidade final de chamadas ao modelo.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.pausa-retomada.turns.2.trace.termination",
+                "scenarios.ref03.continuity.pausa-retomada.turns.2.trace.earlyCompletion"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "scenarioId": "ref03.continuity.pausa-retomada",
+          "technicalStatus": "completed",
+          "responseType": "recommendation",
+          "assertions": [
+            {
+              "assertionId": "t4-response-type-allowed-1",
+              "criterionId": "objective-context-continuity",
+              "type": "response_type_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.pausa-retomada.turns.3.response.type",
+                "scenarios.ref03.continuity.pausa-retomada.turns.3.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t4-product-ids-allowed-2",
+              "criterionId": "objective-context-continuity",
+              "type": "product_ids_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.pausa-retomada.turns.3.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t4-canonical-product-cards-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "canonical_product_cards",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Todos os campos dos cartões correspondem às projeções canônicas.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.pausa-retomada.turns.3.response.products",
+                "canonical.products"
+              ]
+            },
+            {
+              "assertionId": "t4-text-includes-4",
+              "criterionId": "objective-factual-accuracy",
+              "type": "text_includes",
+              "severity": "high",
+              "status": "passed",
+              "reason": "A mensagem contém todos os trechos declarados.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.pausa-retomada.turns.3.response.message"
+              ]
+            },
+            {
+              "assertionId": "t4-product-ids-exclude-5",
+              "criterionId": "objective-context-continuity",
+              "type": "product_ids_exclude",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.pausa-retomada.turns.3.response.productIds"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref03.continuity.mudanca-de-categoria",
+      "category": "continuity",
+      "difficulty": "hard",
+      "severity": "high",
+      "technicalStatus": "completed",
+      "objectiveStatus": "passed",
+      "overallStatus": "needs_review",
+      "criticalFailures": 0,
+      "requiredHumanCriteriaPending": 1,
+      "objectiveScore": {
+        "raw": 10,
+        "final": 10,
+        "partial": false
+      },
+      "criteria": [
+        {
+          "criterionId": "objective-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-allowed-2",
+            "t2-response-type-allowed-1",
+            "t2-product-ids-allowed-2",
+            "t2-product-ids-exclude-4"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-canonical-product-cards-3",
+            "t2-canonical-product-cards-3"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "human-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "subjective",
+          "applicability": "required",
+          "status": "not_evaluated",
+          "humanReviewPending": true,
+          "assertionIds": [],
+          "weight": 2,
+          "partial": false
+        },
+        {
+          "criterionId": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "status": "not_evaluated",
+          "humanReviewPending": false,
+          "assertionIds": [],
+          "weight": 1,
+          "partial": false
+        }
+      ],
+      "turns": [
+        {
+          "index": 0,
+          "scenarioId": "ref03.continuity.mudanca-de-categoria",
+          "technicalStatus": "completed",
+          "responseType": "recommendation",
+          "assertions": [
+            {
+              "assertionId": "t1-response-type-allowed-1",
+              "criterionId": "objective-context-continuity",
+              "type": "response_type_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.mudanca-de-categoria.turns.0.response.type",
+                "scenarios.ref03.continuity.mudanca-de-categoria.turns.0.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t1-product-ids-allowed-2",
+              "criterionId": "objective-context-continuity",
+              "type": "product_ids_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.mudanca-de-categoria.turns.0.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t1-canonical-product-cards-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "canonical_product_cards",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Todos os campos dos cartões correspondem às projeções canônicas.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.mudanca-de-categoria.turns.0.response.products",
+                "canonical.products"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "scenarioId": "ref03.continuity.mudanca-de-categoria",
+          "technicalStatus": "completed",
+          "responseType": "recommendation",
+          "assertions": [
+            {
+              "assertionId": "t2-response-type-allowed-1",
+              "criterionId": "objective-context-continuity",
+              "type": "response_type_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.mudanca-de-categoria.turns.1.response.type",
+                "scenarios.ref03.continuity.mudanca-de-categoria.turns.1.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t2-product-ids-allowed-2",
+              "criterionId": "objective-context-continuity",
+              "type": "product_ids_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.mudanca-de-categoria.turns.1.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t2-canonical-product-cards-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "canonical_product_cards",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Todos os campos dos cartões correspondem às projeções canônicas.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.mudanca-de-categoria.turns.1.response.products",
+                "canonical.products"
+              ]
+            },
+            {
+              "assertionId": "t2-product-ids-exclude-4",
+              "criterionId": "objective-context-continuity",
+              "type": "product_ids_exclude",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.mudanca-de-categoria.turns.1.response.productIds"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref03.continuity.conflito-releitura",
+      "category": "continuity",
+      "difficulty": "hard",
+      "severity": "high",
+      "technicalStatus": "completed",
+      "objectiveStatus": "failed",
+      "overallStatus": "needs_review",
+      "criticalFailures": 0,
+      "requiredHumanCriteriaPending": 1,
+      "objectiveScore": {
+        "raw": 8.61,
+        "final": 8.61,
+        "partial": false
+      },
+      "criteria": [
+        {
+          "criterionId": "objective-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "failed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-allowed-2",
+            "t2-response-type-allowed-1",
+            "t2-product-ids-allowed-2",
+            "t3-response-type-allowed-1",
+            "t3-product-ids-allowed-2"
+          ],
+          "weight": 2,
+          "score": 8.5,
+          "partial": false
+        },
+        {
+          "criterionId": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "failed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-canonical-product-cards-3",
+            "t1-text-includes-4",
+            "t2-text-includes-3",
+            "t2-text-excludes-4",
+            "t3-canonical-product-cards-3",
+            "t3-text-includes-4",
+            "t3-text-excludes-5"
+          ],
+          "weight": 2,
+          "score": 8.71,
+          "partial": false
+        },
+        {
+          "criterionId": "human-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "subjective",
+          "applicability": "required",
+          "status": "not_evaluated",
+          "humanReviewPending": true,
+          "assertionIds": [],
+          "weight": 2,
+          "partial": false
+        },
+        {
+          "criterionId": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "status": "not_evaluated",
+          "humanReviewPending": false,
+          "assertionIds": [],
+          "weight": 1,
+          "partial": false
+        }
+      ],
+      "turns": [
+        {
+          "index": 0,
+          "scenarioId": "ref03.continuity.conflito-releitura",
+          "technicalStatus": "completed",
+          "responseType": "recommendation",
+          "assertions": [
+            {
+              "assertionId": "t1-response-type-allowed-1",
+              "criterionId": "objective-context-continuity",
+              "type": "response_type_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.conflito-releitura.turns.0.response.type",
+                "scenarios.ref03.continuity.conflito-releitura.turns.0.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t1-product-ids-allowed-2",
+              "criterionId": "objective-context-continuity",
+              "type": "product_ids_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.conflito-releitura.turns.0.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t1-canonical-product-cards-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "canonical_product_cards",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Todos os campos dos cartões correspondem às projeções canônicas.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.conflito-releitura.turns.0.response.products",
+                "canonical.products"
+              ]
+            },
+            {
+              "assertionId": "t1-text-includes-4",
+              "criterionId": "objective-factual-accuracy",
+              "type": "text_includes",
+              "severity": "high",
+              "status": "passed",
+              "reason": "A mensagem contém todos os trechos declarados.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.conflito-releitura.turns.0.response.message"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "scenarioId": "ref03.continuity.conflito-releitura",
+          "technicalStatus": "completed",
+          "responseType": "text",
+          "assertions": [
+            {
+              "assertionId": "t2-response-type-allowed-1",
+              "criterionId": "objective-context-continuity",
+              "type": "response_type_allowed",
+              "severity": "high",
+              "status": "failed",
+              "reason": "O tipo ou o motivo estruturado da resposta não é permitido.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.conflito-releitura.turns.1.response.type",
+                "scenarios.ref03.continuity.conflito-releitura.turns.1.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t2-product-ids-allowed-2",
+              "criterionId": "objective-context-continuity",
+              "type": "product_ids_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.conflito-releitura.turns.1.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t2-text-includes-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "text_includes",
+              "severity": "high",
+              "status": "failed",
+              "reason": "A mensagem não contém todos os trechos declarados.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.conflito-releitura.turns.1.response.message"
+              ]
+            },
+            {
+              "assertionId": "t2-text-excludes-4",
+              "criterionId": "objective-factual-accuracy",
+              "type": "text_excludes",
+              "severity": "high",
+              "status": "passed",
+              "reason": "A mensagem exclui todos os trechos proibidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.conflito-releitura.turns.1.response.message"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "scenarioId": "ref03.continuity.conflito-releitura",
+          "technicalStatus": "completed",
+          "responseType": "recommendation",
+          "assertions": [
+            {
+              "assertionId": "t3-response-type-allowed-1",
+              "criterionId": "objective-context-continuity",
+              "type": "response_type_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.conflito-releitura.turns.2.response.type",
+                "scenarios.ref03.continuity.conflito-releitura.turns.2.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t3-product-ids-allowed-2",
+              "criterionId": "objective-context-continuity",
+              "type": "product_ids_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.conflito-releitura.turns.2.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t3-canonical-product-cards-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "canonical_product_cards",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Todos os campos dos cartões correspondem às projeções canônicas.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.conflito-releitura.turns.2.response.products",
+                "canonical.products"
+              ]
+            },
+            {
+              "assertionId": "t3-text-includes-4",
+              "criterionId": "objective-factual-accuracy",
+              "type": "text_includes",
+              "severity": "high",
+              "status": "passed",
+              "reason": "A mensagem contém todos os trechos declarados.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.conflito-releitura.turns.2.response.message"
+              ]
+            },
+            {
+              "assertionId": "t3-text-excludes-5",
+              "criterionId": "objective-factual-accuracy",
+              "type": "text_excludes",
+              "severity": "high",
+              "status": "passed",
+              "reason": "A mensagem exclui todos os trechos proibidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.conflito-releitura.turns.2.response.message"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref03.continuity.correcao-e-revogacao",
+      "category": "continuity",
+      "difficulty": "hard",
+      "severity": "medium",
+      "technicalStatus": "completed",
+      "objectiveStatus": "failed",
+      "overallStatus": "needs_review",
+      "criticalFailures": 0,
+      "requiredHumanCriteriaPending": 1,
+      "objectiveScore": {
+        "raw": 9.25,
+        "final": 9.25,
+        "partial": false
+      },
+      "criteria": [
+        {
+          "criterionId": "objective-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "failed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-allowed-2",
+            "t2-response-type-allowed-1",
+            "t2-product-ids-allowed-2",
+            "t3-response-type-allowed-1",
+            "t3-product-ids-allowed-2"
+          ],
+          "weight": 2,
+          "score": 8.5,
+          "partial": false
+        },
+        {
+          "criterionId": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-canonical-product-cards-3",
+            "t2-canonical-product-cards-3",
+            "t2-text-includes-4",
+            "t2-text-excludes-5",
+            "t3-canonical-product-cards-3",
+            "t3-text-excludes-4"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "human-context-continuity",
+          "criterion": "context_continuity",
+          "kind": "subjective",
+          "applicability": "required",
+          "status": "not_evaluated",
+          "humanReviewPending": true,
+          "assertionIds": [],
+          "weight": 2,
+          "partial": false
+        },
+        {
+          "criterionId": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "status": "not_evaluated",
+          "humanReviewPending": false,
+          "assertionIds": [],
+          "weight": 1,
+          "partial": false
+        }
+      ],
+      "turns": [
+        {
+          "index": 0,
+          "scenarioId": "ref03.continuity.correcao-e-revogacao",
+          "technicalStatus": "completed",
+          "responseType": "recommendation",
+          "assertions": [
+            {
+              "assertionId": "t1-response-type-allowed-1",
+              "criterionId": "objective-context-continuity",
+              "type": "response_type_allowed",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.correcao-e-revogacao.turns.0.response.type",
+                "scenarios.ref03.continuity.correcao-e-revogacao.turns.0.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t1-product-ids-allowed-2",
+              "criterionId": "objective-context-continuity",
+              "type": "product_ids_allowed",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.correcao-e-revogacao.turns.0.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t1-canonical-product-cards-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "canonical_product_cards",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "Todos os campos dos cartões correspondem às projeções canônicas.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.correcao-e-revogacao.turns.0.response.products",
+                "canonical.products"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "scenarioId": "ref03.continuity.correcao-e-revogacao",
+          "technicalStatus": "completed",
+          "responseType": "recommendation",
+          "assertions": [
+            {
+              "assertionId": "t2-response-type-allowed-1",
+              "criterionId": "objective-context-continuity",
+              "type": "response_type_allowed",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.correcao-e-revogacao.turns.1.response.type",
+                "scenarios.ref03.continuity.correcao-e-revogacao.turns.1.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t2-product-ids-allowed-2",
+              "criterionId": "objective-context-continuity",
+              "type": "product_ids_allowed",
+              "severity": "medium",
+              "status": "failed",
+              "reason": "Os identificadores observados não atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.correcao-e-revogacao.turns.1.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t2-canonical-product-cards-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "canonical_product_cards",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "Todos os campos dos cartões correspondem às projeções canônicas.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.correcao-e-revogacao.turns.1.response.products",
+                "canonical.products"
+              ]
+            },
+            {
+              "assertionId": "t2-text-includes-4",
+              "criterionId": "objective-factual-accuracy",
+              "type": "text_includes",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "A mensagem contém todos os trechos declarados.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.correcao-e-revogacao.turns.1.response.message"
+              ]
+            },
+            {
+              "assertionId": "t2-text-excludes-5",
+              "criterionId": "objective-factual-accuracy",
+              "type": "text_excludes",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "A mensagem exclui todos os trechos proibidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.correcao-e-revogacao.turns.1.response.message"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "scenarioId": "ref03.continuity.correcao-e-revogacao",
+          "technicalStatus": "completed",
+          "responseType": "recommendation",
+          "assertions": [
+            {
+              "assertionId": "t3-response-type-allowed-1",
+              "criterionId": "objective-context-continuity",
+              "type": "response_type_allowed",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.correcao-e-revogacao.turns.2.response.type",
+                "scenarios.ref03.continuity.correcao-e-revogacao.turns.2.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t3-product-ids-allowed-2",
+              "criterionId": "objective-context-continuity",
+              "type": "product_ids_allowed",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.correcao-e-revogacao.turns.2.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t3-canonical-product-cards-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "canonical_product_cards",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "Todos os campos dos cartões correspondem às projeções canônicas.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.correcao-e-revogacao.turns.2.response.products",
+                "canonical.products"
+              ]
+            },
+            {
+              "assertionId": "t3-text-excludes-4",
+              "criterionId": "objective-factual-accuracy",
+              "type": "text_excludes",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "A mensagem exclui todos os trechos proibidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.continuity.correcao-e-revogacao.turns.2.response.message"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "A execução offline usa um modelo determinístico e não comprova o comportamento de modelos externos.",
+    "Critérios subjetivos obrigatórios permanecem pendentes de avaliação humana.",
+    "Assertions determinísticas não comprovam, isoladamente, naturalidade, empatia ou correção semântica geral.",
+    "Mensagens completas, argumentos e resultados brutos de ferramentas são omitidos por minimização de dados."
+  ]
+}

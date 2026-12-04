@@ -165,7 +165,7 @@ export function normalize(value: string) {
 }
 
 const budgetRevocation = /^(?:agora )?(?:sem limite de orcamento|nao tenho mais limite de orcamento|nao precisa mais respeitar (?:o )?limite de orcamento)[.!]?$/
-const budgetLabel = /(?:(?:meu )?(?:limite|orcamento|teto)(?: do carrinho| para (?:o carrinho|a compra toda))?(?: agora)?(?: e(?: de)?| fica(?: em)?| baixou para| subiu para| de)?|(?:aumentei|reduzi|baixei) (?:meu|o) (?:limite|orcamento|teto) para|(?:so )?(?:posso|consigo) (?:gastar|pagar)(?: (?:ate|no maximo))?|so tenho|nao posso passar de|preco maximo(?: de)?|ate|no maximo)/
+const budgetLabel = /(?:(?:meu )?(?:limite|orcamento|teto)(?: do carrinho| para (?:o carrinho|a compra toda))?(?: agora)?(?: e(?: de)?| fica(?: em)?| baixou para| subiu para| de)?|(?:aumentei|reduzi|baixei) (?:meu|o) (?:limite|orcamento|teto) para|(?:so )?(?:posso|consigo) (?:gastar|pagar)(?: (?:ate|no maximo))?|so tenho|(?:nao posso|sem) passar de|preco maximo(?: de)?|ate|no maximo)/
 const budgetNumber = /[-+−]?\s*\d+(?:[.,]\d+)*(?: \d{3}(?!\d))*/
 const budgetDeclaration = new RegExp(
   `\\b(?:(?<correction>na verdade)[, ]+(?:(?<correctedLabel>${budgetLabel.source}) +)?|(?<label>${budgetLabel.source}) +)` +
@@ -308,7 +308,7 @@ export function clarificationReply(message: string) {
   if (/^(?:nao quero|prefiro nao) responder[.!]?$/.test(text)) return 'refused'
   if (/^nao sei(?: dizer| responder)?[.!]?$/.test(text)) return 'unknown'
   if (/^(?:tanto faz(?: (?:mesmo|msm))?|nao tenho (?:uma )?preferencia)[.!]?$/.test(text)) return 'indifferent'
-  if (/^(?:(?:voce )?pode escolher(?: (?:para|pra) mim)?|voce decide|fica a seu criterio)[.!]?$/.test(text)) return 'delegated'
+  if (/^(?:(?:voce )?pode escolher(?: (?:para|pra|por) mim)?|voce decide|fica a seu criterio|nao faca mais perguntas,? so escolha)[.!]?$/.test(text)) return 'delegated'
   return undefined
 }
 

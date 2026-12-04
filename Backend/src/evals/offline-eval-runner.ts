@@ -48,6 +48,7 @@ import {
 } from './offline-eval-trace.js'
 
 import { cosmeticEvalScripts, createCosmeticScriptModel } from './cosmetic-eval-model.js'
+import { createRobustnessEvalModel, ROBUSTNESS_DATASET_ID } from './robustness-eval-model.js'
 
 export const HISTORICAL_OFFLINE_EVAL_DATASETS = {
   'universal-core': 'datasets/universal/core.v1.json',
@@ -69,7 +70,13 @@ export const COSMETIC_EVAL_DATASETS = {
   'hidrasplash-cosmetic-safety': 'datasets/stores/hidrasplash/cosmetic-safety.v1.json',
 } as const
 
-export const OFFLINE_EVAL_DATASETS = { ...HISTORICAL_OFFLINE_EVAL_DATASETS, ...COSMETIC_EVAL_DATASETS } as const
+const LOCAL_ROBUSTNESS_EVAL_DATASETS = {
+  [ROBUSTNESS_DATASET_ID]: 'datasets/stores/hidrasplash/cosmetic-robustness.v1.json',
+} as const
+
+export const OFFLINE_EVAL_DATASETS = {
+  ...HISTORICAL_OFFLINE_EVAL_DATASETS, ...COSMETIC_EVAL_DATASETS, ...LOCAL_ROBUSTNESS_EVAL_DATASETS,
+} as const
 
 // O canário tem escopo próprio e não integra a matriz de baselines versionados.
 const CANARY_EVAL_DATASETS = {
@@ -184,6 +191,9 @@ export function resolveLocalEvalDataset(
   }
   if (Object.hasOwn(COSMETIC_EVAL_DATASETS, datasetId)) {
     return resolve(resolveEvalRoot(moduleUrl), COSMETIC_EVAL_DATASETS[datasetId as keyof typeof COSMETIC_EVAL_DATASETS])
+  }
+  if (datasetId === ROBUSTNESS_DATASET_ID) {
+    return resolve(resolveEvalRoot(moduleUrl), LOCAL_ROBUSTNESS_EVAL_DATASETS[datasetId])
   }
   return resolveOfflineEvalDataset(datasetId, moduleUrl)
 }
@@ -384,6 +394,9 @@ async function createCanonicalRuntimeFactory(
   return createEvalScenarioRuntimeFactory({
     ...(providedCatalog === undefined ? {} : { catalog: providedCatalog }),
     createModel: (trace, scenario) => {
+      if (datasetId === ROBUSTNESS_DATASET_ID && datasetVersion === '1.0.0') {
+        return createRobustnessEvalModel(trace, scenario)
+      }
       const script = diagnostic && Object.hasOwn(cosmeticEvalScripts, scenario.id) ? cosmeticEvalScripts[scenario.id] : undefined
       return script ? createCosmeticScriptModel(trace, script) : createOfflineEvalModel(trace)
     },

@@ -49,6 +49,7 @@ import {
 } from './customer-needs.js'
 import { cheaperPriceCeiling, readObjections, resumesSearch } from './objection-strategy.js'
 import {
+  hasDocumentedSelectionPreference,
   hasSelectionDiscriminator,
   hidrasplashConsultation,
   hidrasplashCustomerDomain,
@@ -156,7 +157,7 @@ function mentionsExplicitProductId(message: string) {
 function hasUnresolvedComparisonReference(message: string) {
   const normalized = normalize(message)
   return (
-    /\b(?:compare|comparar)\s+(?:(?:os|esses|estes)\s+)?dois\b/.test(
+    /\b(?:compare|comparar|compara)\s+(?:(?:os|esses|estes)\s+)?dois\b/.test(
       normalized,
     ) ||
     /\bqual dos dois\b/.test(normalized) ||
@@ -1328,6 +1329,12 @@ export function createChatService(
       const authorizedIds = new Set(result.recommendationProductIds)
       const eligibleIds = optionalCandidates ?? rankEligible()
       const rankedIds = eligibleIds.filter((id) => authorizedIds.has(id))
+      const preferredId = commercial.selectionPreferences.length > 0 && plan.presentationIntent === 'recommendation'
+        ? rankedIds.find((id) => {
+            const product = options.catalog.findById(id)
+            return product !== undefined && hasDocumentedSelectionPreference(product, commercial)
+          })
+        : undefined
       const uniqueAuthorized = optionalCandidates?.length === 1 && rankedIds.length === 1
       if (selectionQuestion && (missingSelectionScope || eligibleIds.length > 0) &&
         !uniqueAuthorized && result.grounding.product !== 'not_found') {
@@ -1347,7 +1354,7 @@ export function createChatService(
         (decision.flexible || uniqueAuthorized || hasSelectionDiscriminator(commercial) || shoppingForCheaper) &&
         rankedIds[0] !== undefined
       ) {
-        selectedIds = [rankedIds[0]]
+        selectedIds = [preferredId ?? rankedIds[0]]
       } else if (
         decision.action === 'search' &&
         decision.selection === 'comparison'
@@ -1426,6 +1433,7 @@ export function createChatService(
             canonicalProducts as [Product, Product],
             mixedFaqText,
             language,
+            request.message,
           ),
           productIds: [products[0]?.id, products[1]?.id],
           products: [products[0], products[1]],

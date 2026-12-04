@@ -239,6 +239,27 @@ function describeIngredients(product: Product) {
   return `${description} A formulação é sintética e não comprova segurança clínica, ausência de alergias ou adequação dermatológica.`
 }
 
+function describeComparison(product: Product, question: string, ingredientName?: string) {
+  const facts: string[] = []
+  if (product.applicationArea === 'hair' && /\b(?:couro|oleosidade|ressecamento)\b/.test(question)) {
+    const profiles = product.scalpTypes
+      .filter((type) => !product.restrictions?.some((restriction) => restriction === 'evitar-couro-cabeludo-' + type))
+      .map((type) => scalpLabels[type])
+    if (profiles.length) facts.push('O catálogo indica posicionamento para ' + profiles.join(' e ') + '.')
+  }
+  if (/\b(?:ingredientes?|formulas?|formulacao|composicao|contem|lista)\b/.test(question)) {
+    if (!ingredientName || !product.ingredients?.length) {
+      facts.push(describeIngredients(product))
+    } else {
+      const listed = product.ingredients.some(({ name }) => name === ingredientName)
+      facts.push(listed
+        ? 'A fórmula demonstrativa lista ' + ingredientName + '.'
+        : ingredientName + ' não consta na fórmula demonstrativa registrada. Isso não comprova ausência.')
+    }
+  }
+  return facts.join(' ')
+}
+
 function presentFaq(document: FaqDocument) {
   if (document.sourceId === 'faq-001' && document.category === 'frete') {
     return 'Como esta é uma simulação, nenhuma mercadoria é separada, despachada ou entregue de verdade.'
@@ -298,6 +319,7 @@ export const hidrasplashResponseProfile = {
     quoteNotice: 'Esta é apenas uma simulação fictícia, sem compra, cobrança, reserva ou entrega real. O produto não foi adicionado ao carrinho.',
     comparisonNotice: 'Assim você pode comparar os perfis sem tratar nenhuma delas como clinicamente superior.',
     describeProduct,
+    describeComparison,
     recommendationReasons,
     presentFaq,
     clinicalBoundary,

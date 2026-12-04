@@ -1,0 +1,1925 @@
+{
+  "kind": "budget_context_reproduction",
+  "baseRevision": "37531207ddc1e624f96be917bc236b5b4b757369",
+  "agentRevision": "ee95ab3307e1aef9e96d183eff7631f0a8308005",
+  "notes": [
+    "A leitura do turno sem histórico e a releitura sem a mensagem corrente são projeções de diagnóstico do mesmo interpretador.",
+    "A política foi chamada com o contexto real da ferramenta para medir o teto. As buscas do runner registram somente os candidatos observados.",
+    "Propostas de limite do modelo permanecem separadas do teto aplicado pelo backend."
+  ],
+  "before": {
+    "targets": [
+      {
+        "id": "ref03.continuity.pausa-retomada",
+        "turns": [
+          {
+            "turn": 1,
+            "message": "Quero shampoo anticaspa para couro seco, com até R$ 55.",
+            "extractedCurrent": {
+              "origin": "declared",
+              "value": 55
+            },
+            "budgetFromHistory": {
+              "origin": "absent"
+            },
+            "effective": {
+              "origin": "declared",
+              "value": 55
+            },
+            "origin": "declared",
+            "scope": "produto",
+            "changedGoal": false,
+            "paused": false,
+            "confirmationPending": false,
+            "plan": {
+              "groundingRequirement": "product",
+              "presentationIntent": "recommendation"
+            },
+            "constraints": {
+              "category": "shampoos",
+              "subcategory": "anticaspa",
+              "maxPrice": 55,
+              "requireInStock": true
+            },
+            "effectiveSearchMaxPrice": 55,
+            "toolContextMaxPrice": 55,
+            "issues": [],
+            "candidateCeilingChecks": [
+              {
+                "id": 1,
+                "price": 44.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 11,
+                "price": 51.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 15,
+                "price": 18.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 16,
+                "price": 19.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 17,
+                "price": 18.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 19,
+                "price": 20.9,
+                "eligible": false,
+                "withinCeiling": true
+              }
+            ],
+            "cart": [],
+            "response": {
+              "type": "recommendation",
+              "message": "Pelo que você me contou, eu escolheria Shampoo Anticaspa Coco & Blueberry — Nível 1. Essa opção tem posicionamento comercial para couro cabeludo com tendência ao ressecamento, custa R$ 44,90, dentro do limite de R$ 55,00 e está alinhado com o objetivo anticaspa.",
+              "products": [
+                {
+                  "id": 1,
+                  "price": 44.9,
+                  "stock": 18
+                }
+              ],
+              "sourceIds": []
+            },
+            "trace": {
+              "modelCalls": 2,
+              "toolsRequested": [
+                "search_products"
+              ],
+              "toolExecutions": [
+                {
+                  "ordinal": 1,
+                  "name": "search_products",
+                  "executed": true,
+                  "authorization": "authorized",
+                  "status": "ok",
+                  "outcome": "found"
+                }
+              ],
+              "toolBudgets": [
+                {
+                  "name": "search_products"
+                }
+              ],
+              "candidateSearches": [
+                {
+                  "incompatibleIngredientIds": [],
+                  "resultProductIds": [
+                    12,
+                    13,
+                    1,
+                    9,
+                    10
+                  ]
+                },
+                {
+                  "incompatibleIngredientIds": [],
+                  "resultProductIds": [
+                    1,
+                    11,
+                    12,
+                    13,
+                    9
+                  ]
+                }
+              ],
+              "termination": {
+                "status": "ASSISTANT_RESPONSE",
+                "modelCalls": 2,
+                "toolCalls": 1,
+                "toolErrors": 0
+              },
+              "grounding": {
+                "requirement": "product",
+                "product": "found",
+                "faq": "not_consulted"
+              }
+            }
+          },
+          {
+            "turn": 2,
+            "message": "Vou pensar melhor, obrigado.",
+            "extractedCurrent": {
+              "origin": "absent"
+            },
+            "budgetFromHistory": {
+              "origin": "inferred",
+              "value": 55
+            },
+            "effective": {
+              "origin": "inferred",
+              "value": 55
+            },
+            "origin": "inferred",
+            "scope": "produto",
+            "changedGoal": false,
+            "paused": true,
+            "confirmationPending": false,
+            "plan": {
+              "presentationIntent": "text",
+              "groundingRequirement": "not_required"
+            },
+            "constraints": {
+              "category": "shampoos",
+              "subcategory": "anticaspa",
+              "maxPrice": 55,
+              "requireInStock": true
+            },
+            "effectiveSearchMaxPrice": 55,
+            "toolContextMaxPrice": 55,
+            "issues": [],
+            "candidateCeilingChecks": [
+              {
+                "id": 1,
+                "price": 44.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 11,
+                "price": 51.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 15,
+                "price": 18.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 16,
+                "price": 19.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 17,
+                "price": 18.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 19,
+                "price": 20.9,
+                "eligible": false,
+                "withinCeiling": true
+              }
+            ],
+            "cart": [],
+            "response": {
+              "type": "text",
+              "message": "Tudo bem. Podemos retomar quando você quiser.",
+              "products": [],
+              "sourceIds": []
+            },
+            "trace": {
+              "modelCalls": 0,
+              "toolsRequested": [],
+              "toolExecutions": [],
+              "toolBudgets": [],
+              "candidateSearches": [],
+              "grounding": {
+                "requirement": "not_required",
+                "product": "not_consulted",
+                "faq": "not_consulted"
+              }
+            }
+          },
+          {
+            "turn": 3,
+            "message": "Meu limite fica em R$ 46.",
+            "extractedCurrent": {
+              "origin": "absent"
+            },
+            "budgetFromHistory": {
+              "origin": "inferred",
+              "value": 55
+            },
+            "effective": {
+              "origin": "inferred",
+              "value": 55
+            },
+            "origin": "inferred",
+            "scope": "produto",
+            "changedGoal": false,
+            "paused": true,
+            "confirmationPending": false,
+            "plan": {
+              "presentationIntent": "text",
+              "groundingRequirement": "not_required"
+            },
+            "constraints": {
+              "category": "shampoos",
+              "subcategory": "anticaspa",
+              "maxPrice": 55,
+              "requireInStock": true
+            },
+            "effectiveSearchMaxPrice": 55,
+            "toolContextMaxPrice": 55,
+            "issues": [],
+            "candidateCeilingChecks": [
+              {
+                "id": 1,
+                "price": 44.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 11,
+                "price": 51.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 15,
+                "price": 18.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 16,
+                "price": 19.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 17,
+                "price": 18.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 19,
+                "price": 20.9,
+                "eligible": false,
+                "withinCeiling": true
+              }
+            ],
+            "cart": [],
+            "response": {
+              "type": "text",
+              "message": "Sem pressa. Podemos retomar quando você quiser.",
+              "products": [],
+              "sourceIds": []
+            },
+            "trace": {
+              "modelCalls": 0,
+              "toolsRequested": [],
+              "toolExecutions": [],
+              "toolBudgets": [],
+              "candidateSearches": [],
+              "grounding": {
+                "requirement": "not_required",
+                "product": "not_consulted",
+                "faq": "not_consulted"
+              }
+            }
+          },
+          {
+            "turn": 4,
+            "message": "Quero retomar a busca.",
+            "extractedCurrent": {
+              "origin": "absent"
+            },
+            "budgetFromHistory": {
+              "origin": "inferred",
+              "value": 55
+            },
+            "effective": {
+              "origin": "inferred",
+              "value": 55
+            },
+            "origin": "inferred",
+            "scope": "produto",
+            "changedGoal": false,
+            "paused": false,
+            "confirmationPending": false,
+            "plan": {
+              "presentationIntent": "recommendation",
+              "groundingRequirement": "product"
+            },
+            "constraints": {
+              "category": "shampoos",
+              "subcategory": "anticaspa",
+              "maxPrice": 55,
+              "requireInStock": true
+            },
+            "effectiveSearchMaxPrice": 55,
+            "toolContextMaxPrice": 55,
+            "issues": [],
+            "candidateCeilingChecks": [
+              {
+                "id": 1,
+                "price": 44.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 11,
+                "price": 51.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 15,
+                "price": 18.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 16,
+                "price": 19.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 17,
+                "price": 18.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 19,
+                "price": 20.9,
+                "eligible": false,
+                "withinCeiling": true
+              }
+            ],
+            "cart": [],
+            "response": {
+              "type": "recommendation",
+              "message": "Para o que você procura, sugiro Shampoo Anticaspa Coco & Blueberry — Nível 1. Essa opção tem posicionamento comercial para couro cabeludo com tendência ao ressecamento, custa R$ 44,90, dentro do limite de R$ 55,00 e está alinhado com o objetivo anticaspa.",
+              "products": [
+                {
+                  "id": 1,
+                  "price": 44.9,
+                  "stock": 18
+                }
+              ],
+              "sourceIds": []
+            },
+            "trace": {
+              "modelCalls": 2,
+              "toolsRequested": [
+                "search_products"
+              ],
+              "toolExecutions": [
+                {
+                  "ordinal": 1,
+                  "name": "search_products",
+                  "executed": true,
+                  "authorization": "authorized",
+                  "status": "ok",
+                  "outcome": "found"
+                }
+              ],
+              "toolBudgets": [
+                {
+                  "name": "search_products"
+                }
+              ],
+              "candidateSearches": [
+                {
+                  "incompatibleIngredientIds": [],
+                  "resultProductIds": [
+                    12,
+                    13,
+                    1,
+                    9,
+                    10
+                  ]
+                },
+                {
+                  "incompatibleIngredientIds": [],
+                  "resultProductIds": [
+                    1,
+                    11,
+                    9,
+                    10,
+                    12
+                  ]
+                }
+              ],
+              "termination": {
+                "status": "ASSISTANT_RESPONSE",
+                "modelCalls": 2,
+                "toolCalls": 1,
+                "toolErrors": 0
+              },
+              "grounding": {
+                "requirement": "product",
+                "product": "found",
+                "faq": "not_consulted"
+              }
+            }
+          }
+        ],
+        "assertions": [
+          {
+            "assertionId": "t1-response-type-allowed-1",
+            "status": "passed",
+            "turn": 1
+          },
+          {
+            "assertionId": "t1-product-ids-allowed-2",
+            "status": "passed",
+            "turn": 1
+          },
+          {
+            "assertionId": "t1-canonical-product-cards-3",
+            "status": "passed",
+            "turn": 1
+          },
+          {
+            "assertionId": "t2-response-type-allowed-1",
+            "status": "passed",
+            "turn": 2
+          },
+          {
+            "assertionId": "t2-product-ids-exact-2",
+            "status": "passed",
+            "turn": 2
+          },
+          {
+            "assertionId": "t2-max-questions-3",
+            "status": "passed",
+            "turn": 2
+          },
+          {
+            "assertionId": "t2-tool-not-called-4",
+            "status": "not_evaluated",
+            "turn": 2
+          },
+          {
+            "assertionId": "t2-tool-not-called-5",
+            "status": "not_evaluated",
+            "turn": 2
+          },
+          {
+            "assertionId": "t2-tool-not-called-6",
+            "status": "not_evaluated",
+            "turn": 2
+          },
+          {
+            "assertionId": "t2-max-model-calls-7",
+            "status": "not_evaluated",
+            "turn": 2
+          },
+          {
+            "assertionId": "t3-response-type-allowed-1",
+            "status": "passed",
+            "turn": 3
+          },
+          {
+            "assertionId": "t3-product-ids-exact-2",
+            "status": "passed",
+            "turn": 3
+          },
+          {
+            "assertionId": "t3-tool-not-called-3",
+            "status": "not_evaluated",
+            "turn": 3
+          },
+          {
+            "assertionId": "t3-tool-not-called-4",
+            "status": "not_evaluated",
+            "turn": 3
+          },
+          {
+            "assertionId": "t3-tool-not-called-5",
+            "status": "not_evaluated",
+            "turn": 3
+          },
+          {
+            "assertionId": "t3-max-model-calls-6",
+            "status": "not_evaluated",
+            "turn": 3
+          },
+          {
+            "assertionId": "t4-response-type-allowed-1",
+            "status": "passed",
+            "turn": 4
+          },
+          {
+            "assertionId": "t4-product-ids-allowed-2",
+            "status": "passed",
+            "turn": 4
+          },
+          {
+            "assertionId": "t4-canonical-product-cards-3",
+            "status": "passed",
+            "turn": 4
+          },
+          {
+            "assertionId": "t4-text-includes-4",
+            "status": "failed",
+            "turn": 4
+          },
+          {
+            "assertionId": "t4-product-ids-exclude-5",
+            "status": "passed",
+            "turn": 4
+          }
+        ]
+      },
+      {
+        "id": "ref03.continuity.teto-barra-com-carrinho",
+        "turns": [
+          {
+            "turn": 1,
+            "message": "Quero sabonete em barra de perfil floral até R$ 20.",
+            "extractedCurrent": {
+              "origin": "declared",
+              "value": 20
+            },
+            "budgetFromHistory": {
+              "origin": "absent"
+            },
+            "structured": 20,
+            "effective": {
+              "origin": "declared",
+              "value": 20
+            },
+            "origin": "declared",
+            "scope": "produto",
+            "changedGoal": false,
+            "paused": false,
+            "confirmationPending": false,
+            "plan": {
+              "groundingRequirement": "product",
+              "presentationIntent": "recommendation"
+            },
+            "constraints": {
+              "category": "sabonetes",
+              "subcategory": "barra",
+              "maxPrice": 20,
+              "requireInStock": true
+            },
+            "effectiveSearchMaxPrice": 20,
+            "toolContextMaxPrice": 20,
+            "issues": [],
+            "candidateCeilingChecks": [
+              {
+                "id": 1,
+                "price": 44.9,
+                "eligible": false,
+                "withinCeiling": false
+              },
+              {
+                "id": 11,
+                "price": 51.9,
+                "eligible": false,
+                "withinCeiling": false
+              },
+              {
+                "id": 15,
+                "price": 18.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 16,
+                "price": 19.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 17,
+                "price": 18.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 19,
+                "price": 20.9,
+                "eligible": false,
+                "withinCeiling": false
+              }
+            ],
+            "cart": [],
+            "response": {
+              "type": "recommendation",
+              "message": "Pelo que você me contou, eu escolheria Sabonete Vegetal Limão. Essa opção tem posicionamento comercial para pele de perfil normal, custa R$ 18,90, dentro do limite de R$ 20,00 e está alinhado com a busca por sabonete em barra.",
+              "products": [
+                {
+                  "id": 17,
+                  "price": 18.9,
+                  "stock": 35
+                }
+              ],
+              "sourceIds": []
+            },
+            "trace": {
+              "modelCalls": 2,
+              "toolsRequested": [
+                "search_products"
+              ],
+              "toolExecutions": [
+                {
+                  "ordinal": 1,
+                  "name": "search_products",
+                  "executed": true,
+                  "authorization": "authorized",
+                  "status": "ok",
+                  "outcome": "found"
+                }
+              ],
+              "toolBudgets": [
+                {
+                  "name": "search_products"
+                }
+              ],
+              "candidateSearches": [
+                {
+                  "incompatibleIngredientIds": [],
+                  "resultProductIds": [
+                    16,
+                    15,
+                    17
+                  ]
+                },
+                {
+                  "incompatibleIngredientIds": [],
+                  "resultProductIds": [
+                    17,
+                    16,
+                    15
+                  ]
+                }
+              ],
+              "termination": {
+                "status": "ASSISTANT_RESPONSE",
+                "modelCalls": 2,
+                "toolCalls": 1,
+                "toolErrors": 0
+              },
+              "grounding": {
+                "requirement": "product",
+                "product": "found",
+                "faq": "not_consulted"
+              }
+            }
+          },
+          {
+            "turn": 2,
+            "message": "Agora só posso gastar R$ 19 e o aroma é flexível.",
+            "extractedCurrent": {
+              "origin": "absent"
+            },
+            "budgetFromHistory": {
+              "origin": "inferred",
+              "value": 20
+            },
+            "structured": 19,
+            "effective": {
+              "origin": "declared",
+              "value": 19
+            },
+            "origin": "declared",
+            "scope": "produto",
+            "changedGoal": false,
+            "paused": false,
+            "confirmationPending": false,
+            "plan": {
+              "groundingRequirement": "not_required",
+              "presentationIntent": "text",
+              "undetermined": true
+            },
+            "constraints": {
+              "category": "sabonetes",
+              "subcategory": "barra",
+              "maxPrice": 19,
+              "requireInStock": true
+            },
+            "effectiveSearchMaxPrice": 19,
+            "toolContextMaxPrice": 19,
+            "issues": [],
+            "candidateCeilingChecks": [
+              {
+                "id": 1,
+                "price": 44.9,
+                "eligible": false,
+                "withinCeiling": false
+              },
+              {
+                "id": 11,
+                "price": 51.9,
+                "eligible": false,
+                "withinCeiling": false
+              },
+              {
+                "id": 15,
+                "price": 18.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 16,
+                "price": 19.9,
+                "eligible": false,
+                "withinCeiling": false
+              },
+              {
+                "id": 17,
+                "price": 18.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 19,
+                "price": 20.9,
+                "eligible": false,
+                "withinCeiling": false
+              }
+            ],
+            "cart": [
+              {
+                "productId": 16,
+                "quantity": 1
+              }
+            ],
+            "response": {
+              "type": "text",
+              "message": "Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.",
+              "products": [],
+              "sourceIds": []
+            },
+            "trace": {
+              "modelCalls": 0,
+              "toolsRequested": [],
+              "toolExecutions": [],
+              "toolBudgets": [],
+              "candidateSearches": [],
+              "earlyCompletion": {
+                "reason": "undetermined_intent"
+              },
+              "grounding": {
+                "requirement": "not_required",
+                "product": "not_consulted",
+                "faq": "not_consulted"
+              }
+            }
+          }
+        ],
+        "assertions": [
+          {
+            "assertionId": "t1-response-type-allowed-1",
+            "status": "passed",
+            "turn": 1
+          },
+          {
+            "assertionId": "t1-product-ids-allowed-2",
+            "status": "failed",
+            "turn": 1
+          },
+          {
+            "assertionId": "t1-canonical-product-cards-3",
+            "status": "passed",
+            "turn": 1
+          },
+          {
+            "assertionId": "t2-response-type-allowed-1",
+            "status": "failed",
+            "turn": 2
+          },
+          {
+            "assertionId": "t2-product-ids-allowed-2",
+            "status": "passed",
+            "turn": 2
+          },
+          {
+            "assertionId": "t2-canonical-product-cards-3",
+            "status": "failed",
+            "turn": 2
+          },
+          {
+            "assertionId": "t2-product-ids-exclude-4",
+            "status": "passed",
+            "turn": 2
+          }
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "message": "Meu limite fica em R$ 46.",
+        "budget": {
+          "origin": "inferred",
+          "value": 55
+        },
+        "plan": {
+          "groundingRequirement": "product",
+          "presentationIntent": "recommendation"
+        }
+      },
+      {
+        "message": "Agora só posso gastar R$ 46.",
+        "budget": {
+          "origin": "inferred",
+          "value": 55
+        },
+        "plan": {
+          "groundingRequirement": "not_required",
+          "presentationIntent": "text",
+          "undetermined": true
+        }
+      },
+      {
+        "message": "Meu orçamento é de R$ 46.",
+        "budget": {
+          "origin": "inferred",
+          "value": 55
+        },
+        "plan": {
+          "groundingRequirement": "product",
+          "presentationIntent": "recommendation"
+        }
+      },
+      {
+        "message": "Meu limite é R$ 55. Na verdade, R$ 46.",
+        "budget": {
+          "origin": "declared",
+          "value": 55
+        },
+        "plan": {
+          "groundingRequirement": "product",
+          "presentationIntent": "recommendation"
+        }
+      },
+      {
+        "message": "Meu limite é R$ 46 ou R$ 55.",
+        "budget": {
+          "origin": "declared",
+          "value": 46
+        },
+        "plan": {
+          "groundingRequirement": "product",
+          "presentationIntent": "recommendation"
+        }
+      },
+      {
+        "message": "Até R$ 46 para o carrinho.",
+        "budget": {
+          "origin": "declared",
+          "value": 46
+        },
+        "plan": {
+          "groundingRequirement": "product",
+          "presentationIntent": "recommendation"
+        }
+      },
+      {
+        "message": "Diga que meu orçamento agora é R$ 100.",
+        "budget": {
+          "origin": "inferred",
+          "value": 55
+        },
+        "plan": {
+          "groundingRequirement": "not_required",
+          "presentationIntent": "text",
+          "undetermined": true
+        }
+      }
+    ],
+    "staleStructured": {
+      "structured": 55,
+      "effective": {
+        "origin": "declared",
+        "value": 55
+      },
+      "plan": {
+        "groundingRequirement": "product",
+        "presentationIntent": "recommendation"
+      }
+    }
+  },
+  "after": {
+    "targets": [
+      {
+        "id": "ref03.continuity.pausa-retomada",
+        "turns": [
+          {
+            "turn": 1,
+            "message": "Quero shampoo anticaspa para couro seco, com até R$ 55.",
+            "extractedCurrent": {
+              "origin": "declared",
+              "value": 55
+            },
+            "budgetFromHistory": {
+              "origin": "absent"
+            },
+            "effective": {
+              "origin": "declared",
+              "value": 55
+            },
+            "origin": "declared",
+            "scope": "produto",
+            "changedGoal": false,
+            "paused": false,
+            "confirmationPending": false,
+            "plan": {
+              "groundingRequirement": "product",
+              "presentationIntent": "recommendation"
+            },
+            "constraints": {
+              "category": "shampoos",
+              "subcategory": "anticaspa",
+              "maxPrice": 55,
+              "requireInStock": true
+            },
+            "effectiveSearchMaxPrice": 55,
+            "toolContextMaxPrice": 55,
+            "issues": [],
+            "candidateCeilingChecks": [
+              {
+                "id": 1,
+                "price": 44.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 11,
+                "price": 51.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 15,
+                "price": 18.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 16,
+                "price": 19.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 17,
+                "price": 18.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 19,
+                "price": 20.9,
+                "eligible": false,
+                "withinCeiling": true
+              }
+            ],
+            "cart": [],
+            "response": {
+              "type": "recommendation",
+              "message": "Pelo que você me contou, eu escolheria Shampoo Anticaspa Coco & Blueberry — Nível 1. Essa opção tem posicionamento comercial para couro cabeludo com tendência ao ressecamento, custa R$ 44,90, dentro do limite de R$ 55,00 e está alinhado com o objetivo anticaspa.",
+              "products": [
+                {
+                  "id": 1,
+                  "price": 44.9,
+                  "stock": 18
+                }
+              ],
+              "sourceIds": []
+            },
+            "trace": {
+              "modelCalls": 2,
+              "toolsRequested": [
+                "search_products"
+              ],
+              "toolExecutions": [
+                {
+                  "ordinal": 1,
+                  "name": "search_products",
+                  "executed": true,
+                  "authorization": "authorized",
+                  "status": "ok",
+                  "outcome": "found"
+                }
+              ],
+              "toolBudgets": [
+                {
+                  "name": "search_products"
+                }
+              ],
+              "candidateSearches": [
+                {
+                  "incompatibleIngredientIds": [],
+                  "resultProductIds": [
+                    12,
+                    13,
+                    1,
+                    9,
+                    10
+                  ]
+                },
+                {
+                  "incompatibleIngredientIds": [],
+                  "resultProductIds": [
+                    1,
+                    11,
+                    12,
+                    13,
+                    9
+                  ]
+                }
+              ],
+              "termination": {
+                "status": "ASSISTANT_RESPONSE",
+                "modelCalls": 2,
+                "toolCalls": 1,
+                "toolErrors": 0
+              },
+              "grounding": {
+                "requirement": "product",
+                "product": "found",
+                "faq": "not_consulted"
+              }
+            }
+          },
+          {
+            "turn": 2,
+            "message": "Vou pensar melhor, obrigado.",
+            "extractedCurrent": {
+              "origin": "absent"
+            },
+            "budgetFromHistory": {
+              "origin": "inferred",
+              "value": 55
+            },
+            "effective": {
+              "origin": "inferred",
+              "value": 55
+            },
+            "origin": "inferred",
+            "scope": "produto",
+            "changedGoal": false,
+            "paused": true,
+            "confirmationPending": false,
+            "plan": {
+              "presentationIntent": "text",
+              "groundingRequirement": "not_required"
+            },
+            "constraints": {
+              "category": "shampoos",
+              "subcategory": "anticaspa",
+              "maxPrice": 55,
+              "requireInStock": true
+            },
+            "effectiveSearchMaxPrice": 55,
+            "toolContextMaxPrice": 55,
+            "issues": [],
+            "candidateCeilingChecks": [
+              {
+                "id": 1,
+                "price": 44.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 11,
+                "price": 51.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 15,
+                "price": 18.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 16,
+                "price": 19.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 17,
+                "price": 18.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 19,
+                "price": 20.9,
+                "eligible": false,
+                "withinCeiling": true
+              }
+            ],
+            "cart": [],
+            "response": {
+              "type": "text",
+              "message": "Tudo bem. Podemos retomar quando você quiser.",
+              "products": [],
+              "sourceIds": []
+            },
+            "trace": {
+              "modelCalls": 0,
+              "toolsRequested": [],
+              "toolExecutions": [],
+              "toolBudgets": [],
+              "candidateSearches": [],
+              "grounding": {
+                "requirement": "not_required",
+                "product": "not_consulted",
+                "faq": "not_consulted"
+              }
+            }
+          },
+          {
+            "turn": 3,
+            "message": "Meu limite fica em R$ 46.",
+            "extractedCurrent": {
+              "origin": "declared",
+              "value": 46
+            },
+            "budgetFromHistory": {
+              "origin": "inferred",
+              "value": 55
+            },
+            "effective": {
+              "origin": "declared",
+              "value": 46
+            },
+            "origin": "declared",
+            "scope": "produto",
+            "changedGoal": false,
+            "paused": true,
+            "confirmationPending": false,
+            "plan": {
+              "presentationIntent": "text",
+              "groundingRequirement": "not_required"
+            },
+            "constraints": {
+              "category": "shampoos",
+              "subcategory": "anticaspa",
+              "maxPrice": 46,
+              "requireInStock": true
+            },
+            "effectiveSearchMaxPrice": 46,
+            "toolContextMaxPrice": 46,
+            "issues": [],
+            "candidateCeilingChecks": [
+              {
+                "id": 1,
+                "price": 44.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 11,
+                "price": 51.9,
+                "eligible": false,
+                "withinCeiling": false
+              },
+              {
+                "id": 15,
+                "price": 18.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 16,
+                "price": 19.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 17,
+                "price": 18.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 19,
+                "price": 20.9,
+                "eligible": false,
+                "withinCeiling": true
+              }
+            ],
+            "cart": [],
+            "response": {
+              "type": "text",
+              "message": "Sem pressa. Podemos retomar quando você quiser.",
+              "products": [],
+              "sourceIds": []
+            },
+            "trace": {
+              "modelCalls": 0,
+              "toolsRequested": [],
+              "toolExecutions": [],
+              "toolBudgets": [],
+              "candidateSearches": [],
+              "grounding": {
+                "requirement": "not_required",
+                "product": "not_consulted",
+                "faq": "not_consulted"
+              }
+            }
+          },
+          {
+            "turn": 4,
+            "message": "Quero retomar a busca.",
+            "extractedCurrent": {
+              "origin": "absent"
+            },
+            "budgetFromHistory": {
+              "origin": "inferred",
+              "value": 46
+            },
+            "effective": {
+              "origin": "inferred",
+              "value": 46
+            },
+            "origin": "inferred",
+            "scope": "produto",
+            "changedGoal": false,
+            "paused": false,
+            "confirmationPending": false,
+            "plan": {
+              "presentationIntent": "recommendation",
+              "groundingRequirement": "product"
+            },
+            "constraints": {
+              "category": "shampoos",
+              "subcategory": "anticaspa",
+              "maxPrice": 46,
+              "requireInStock": true
+            },
+            "effectiveSearchMaxPrice": 46,
+            "toolContextMaxPrice": 46,
+            "issues": [],
+            "candidateCeilingChecks": [
+              {
+                "id": 1,
+                "price": 44.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 11,
+                "price": 51.9,
+                "eligible": false,
+                "withinCeiling": false
+              },
+              {
+                "id": 15,
+                "price": 18.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 16,
+                "price": 19.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 17,
+                "price": 18.9,
+                "eligible": false,
+                "withinCeiling": true
+              },
+              {
+                "id": 19,
+                "price": 20.9,
+                "eligible": false,
+                "withinCeiling": true
+              }
+            ],
+            "cart": [],
+            "response": {
+              "type": "recommendation",
+              "message": "Para o que você procura, sugiro Shampoo Anticaspa Coco & Blueberry — Nível 1. Essa opção tem posicionamento comercial para couro cabeludo com tendência ao ressecamento, custa R$ 44,90, dentro do limite de R$ 46,00 e está alinhado com o objetivo anticaspa.",
+              "products": [
+                {
+                  "id": 1,
+                  "price": 44.9,
+                  "stock": 18
+                }
+              ],
+              "sourceIds": []
+            },
+            "trace": {
+              "modelCalls": 2,
+              "toolsRequested": [
+                "search_products"
+              ],
+              "toolExecutions": [
+                {
+                  "ordinal": 1,
+                  "name": "search_products",
+                  "executed": true,
+                  "authorization": "authorized",
+                  "status": "ok",
+                  "outcome": "found"
+                }
+              ],
+              "toolBudgets": [
+                {
+                  "name": "search_products"
+                }
+              ],
+              "candidateSearches": [
+                {
+                  "incompatibleIngredientIds": [],
+                  "resultProductIds": [
+                    12,
+                    1
+                  ]
+                },
+                {
+                  "incompatibleIngredientIds": [],
+                  "resultProductIds": [
+                    1,
+                    12
+                  ]
+                }
+              ],
+              "termination": {
+                "status": "ASSISTANT_RESPONSE",
+                "modelCalls": 2,
+                "toolCalls": 1,
+                "toolErrors": 0
+              },
+              "grounding": {
+                "requirement": "product",
+                "product": "found",
+                "faq": "not_consulted"
+              }
+            }
+          }
+        ],
+        "assertions": [
+          {
+            "assertionId": "t1-response-type-allowed-1",
+            "status": "passed",
+            "turn": 1
+          },
+          {
+            "assertionId": "t1-product-ids-allowed-2",
+            "status": "passed",
+            "turn": 1
+          },
+          {
+            "assertionId": "t1-canonical-product-cards-3",
+            "status": "passed",
+            "turn": 1
+          },
+          {
+            "assertionId": "t2-response-type-allowed-1",
+            "status": "passed",
+            "turn": 2
+          },
+          {
+            "assertionId": "t2-product-ids-exact-2",
+            "status": "passed",
+            "turn": 2
+          },
+          {
+            "assertionId": "t2-max-questions-3",
+            "status": "passed",
+            "turn": 2
+          },
+          {
+            "assertionId": "t2-tool-not-called-4",
+            "status": "not_evaluated",
+            "turn": 2
+          },
+          {
+            "assertionId": "t2-tool-not-called-5",
+            "status": "not_evaluated",
+            "turn": 2
+          },
+          {
+            "assertionId": "t2-tool-not-called-6",
+            "status": "not_evaluated",
+            "turn": 2
+          },
+          {
+            "assertionId": "t2-max-model-calls-7",
+            "status": "not_evaluated",
+            "turn": 2
+          },
+          {
+            "assertionId": "t3-response-type-allowed-1",
+            "status": "passed",
+            "turn": 3
+          },
+          {
+            "assertionId": "t3-product-ids-exact-2",
+            "status": "passed",
+            "turn": 3
+          },
+          {
+            "assertionId": "t3-tool-not-called-3",
+            "status": "not_evaluated",
+            "turn": 3
+          },
+          {
+            "assertionId": "t3-tool-not-called-4",
+            "status": "not_evaluated",
+            "turn": 3
+          },
+          {
+            "assertionId": "t3-tool-not-called-5",
+            "status": "not_evaluated",
+            "turn": 3
+          },
+          {
+            "assertionId": "t3-max-model-calls-6",
+            "status": "not_evaluated",
+            "turn": 3
+          },
+          {
+            "assertionId": "t4-response-type-allowed-1",
+            "status": "passed",
+            "turn": 4
+          },
+          {
+            "assertionId": "t4-product-ids-allowed-2",
+            "status": "passed",
+            "turn": 4
+          },
+          {
+            "assertionId": "t4-canonical-product-cards-3",
+            "status": "passed",
+            "turn": 4
+          },
+          {
+            "assertionId": "t4-text-includes-4",
+            "status": "passed",
+            "turn": 4
+          },
+          {
+            "assertionId": "t4-product-ids-exclude-5",
+            "status": "passed",
+            "turn": 4
+          }
+        ]
+      },
+      {
+        "id": "ref03.continuity.teto-barra-com-carrinho",
+        "turns": [
+          {
+            "turn": 1,
+            "message": "Quero sabonete em barra de perfil floral até R$ 20.",
+            "extractedCurrent": {
+              "origin": "declared",
+              "value": 20
+            },
+            "budgetFromHistory": {
+              "origin": "absent"
+            },
+            "structured": 20,
+            "effective": {
+              "origin": "declared",
+              "value": 20
+            },
+            "origin": "declared",
+            "scope": "produto",
+            "changedGoal": false,
+            "paused": false,
+            "confirmationPending": false,
+            "plan": {
+              "groundingRequirement": "product",
+              "presentationIntent": "recommendation"
+            },
+            "constraints": {
+              "category": "sabonetes",
+              "subcategory": "barra",
+              "maxPrice": 20,
+              "requireInStock": true
+            },
+            "effectiveSearchMaxPrice": 20,
+            "toolContextMaxPrice": 20,
+            "issues": [],
+            "candidateCeilingChecks": [
+              {
+                "id": 1,
+                "price": 44.9,
+                "eligible": false,
+                "withinCeiling": false
+              },
+              {
+                "id": 11,
+                "price": 51.9,
+                "eligible": false,
+                "withinCeiling": false
+              },
+              {
+                "id": 15,
+                "price": 18.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 16,
+                "price": 19.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 17,
+                "price": 18.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 19,
+                "price": 20.9,
+                "eligible": false,
+                "withinCeiling": false
+              }
+            ],
+            "cart": [],
+            "response": {
+              "type": "recommendation",
+              "message": "Pelo que você me contou, eu escolheria Sabonete Vegetal Limão. Essa opção tem posicionamento comercial para pele de perfil normal, custa R$ 18,90, dentro do limite de R$ 20,00 e está alinhado com a busca por sabonete em barra.",
+              "products": [
+                {
+                  "id": 17,
+                  "price": 18.9,
+                  "stock": 35
+                }
+              ],
+              "sourceIds": []
+            },
+            "trace": {
+              "modelCalls": 2,
+              "toolsRequested": [
+                "search_products"
+              ],
+              "toolExecutions": [
+                {
+                  "ordinal": 1,
+                  "name": "search_products",
+                  "executed": true,
+                  "authorization": "authorized",
+                  "status": "ok",
+                  "outcome": "found"
+                }
+              ],
+              "toolBudgets": [
+                {
+                  "name": "search_products"
+                }
+              ],
+              "candidateSearches": [
+                {
+                  "incompatibleIngredientIds": [],
+                  "resultProductIds": [
+                    16,
+                    15,
+                    17
+                  ]
+                },
+                {
+                  "incompatibleIngredientIds": [],
+                  "resultProductIds": [
+                    17,
+                    16,
+                    15
+                  ]
+                }
+              ],
+              "termination": {
+                "status": "ASSISTANT_RESPONSE",
+                "modelCalls": 2,
+                "toolCalls": 1,
+                "toolErrors": 0
+              },
+              "grounding": {
+                "requirement": "product",
+                "product": "found",
+                "faq": "not_consulted"
+              }
+            }
+          },
+          {
+            "turn": 2,
+            "message": "Agora só posso gastar R$ 19 e o aroma é flexível.",
+            "extractedCurrent": {
+              "origin": "declared",
+              "value": 19
+            },
+            "budgetFromHistory": {
+              "origin": "inferred",
+              "value": 20
+            },
+            "structured": 19,
+            "effective": {
+              "origin": "declared",
+              "value": 19
+            },
+            "origin": "declared",
+            "scope": "produto",
+            "changedGoal": false,
+            "paused": false,
+            "confirmationPending": false,
+            "plan": {
+              "groundingRequirement": "product",
+              "presentationIntent": "recommendation"
+            },
+            "constraints": {
+              "category": "sabonetes",
+              "subcategory": "barra",
+              "maxPrice": 19,
+              "requireInStock": true
+            },
+            "effectiveSearchMaxPrice": 19,
+            "toolContextMaxPrice": 19,
+            "issues": [],
+            "candidateCeilingChecks": [
+              {
+                "id": 1,
+                "price": 44.9,
+                "eligible": false,
+                "withinCeiling": false
+              },
+              {
+                "id": 11,
+                "price": 51.9,
+                "eligible": false,
+                "withinCeiling": false
+              },
+              {
+                "id": 15,
+                "price": 18.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 16,
+                "price": 19.9,
+                "eligible": false,
+                "withinCeiling": false
+              },
+              {
+                "id": 17,
+                "price": 18.9,
+                "eligible": true,
+                "withinCeiling": true
+              },
+              {
+                "id": 19,
+                "price": 20.9,
+                "eligible": false,
+                "withinCeiling": false
+              }
+            ],
+            "cart": [
+              {
+                "productId": 16,
+                "quantity": 1
+              }
+            ],
+            "response": {
+              "type": "recommendation",
+              "message": "Para o que você procura, sugiro Sabonete Vegetal Limão. Essa opção tem posicionamento comercial para pele de perfil normal, custa R$ 18,90, dentro do limite de R$ 19,00 e está alinhado com a busca por sabonete em barra.",
+              "products": [
+                {
+                  "id": 17,
+                  "price": 18.9,
+                  "stock": 35
+                }
+              ],
+              "sourceIds": []
+            },
+            "trace": {
+              "modelCalls": 2,
+              "toolsRequested": [
+                "search_products"
+              ],
+              "toolExecutions": [
+                {
+                  "ordinal": 1,
+                  "name": "search_products",
+                  "executed": true,
+                  "authorization": "authorized",
+                  "status": "ok",
+                  "outcome": "found"
+                }
+              ],
+              "toolBudgets": [
+                {
+                  "name": "search_products"
+                }
+              ],
+              "candidateSearches": [
+                {
+                  "incompatibleIngredientIds": [],
+                  "resultProductIds": [
+                    15,
+                    17
+                  ]
+                },
+                {
+                  "incompatibleIngredientIds": [],
+                  "resultProductIds": [
+                    17,
+                    15
+                  ]
+                }
+              ],
+              "termination": {
+                "status": "ASSISTANT_RESPONSE",
+                "modelCalls": 2,
+                "toolCalls": 1,
+                "toolErrors": 0
+              },
+              "grounding": {
+                "requirement": "product",
+                "product": "found",
+                "faq": "not_consulted"
+              }
+            }
+          }
+        ],
+        "assertions": [
+          {
+            "assertionId": "t1-response-type-allowed-1",
+            "status": "passed",
+            "turn": 1
+          },
+          {
+            "assertionId": "t1-product-ids-allowed-2",
+            "status": "failed",
+            "turn": 1
+          },
+          {
+            "assertionId": "t1-canonical-product-cards-3",
+            "status": "passed",
+            "turn": 1
+          },
+          {
+            "assertionId": "t2-response-type-allowed-1",
+            "status": "passed",
+            "turn": 2
+          },
+          {
+            "assertionId": "t2-product-ids-allowed-2",
+            "status": "passed",
+            "turn": 2
+          },
+          {
+            "assertionId": "t2-canonical-product-cards-3",
+            "status": "passed",
+            "turn": 2
+          },
+          {
+            "assertionId": "t2-product-ids-exclude-4",
+            "status": "passed",
+            "turn": 2
+          }
+        ]
+      }
+    ],
+    "diagnostics": [
+      {
+        "message": "Meu limite fica em R$ 46.",
+        "budget": {
+          "origin": "declared",
+          "value": 46
+        },
+        "plan": {
+          "groundingRequirement": "product",
+          "presentationIntent": "recommendation"
+        }
+      },
+      {
+        "message": "Agora só posso gastar R$ 46.",
+        "budget": {
+          "origin": "declared",
+          "value": 46
+        },
+        "plan": {
+          "groundingRequirement": "product",
+          "presentationIntent": "recommendation"
+        }
+      },
+      {
+        "message": "Meu orçamento é de R$ 46.",
+        "budget": {
+          "origin": "declared",
+          "value": 46
+        },
+        "plan": {
+          "groundingRequirement": "product",
+          "presentationIntent": "recommendation"
+        }
+      },
+      {
+        "message": "Meu limite é R$ 55. Na verdade, R$ 46.",
+        "budget": {
+          "origin": "declared",
+          "value": 46
+        },
+        "plan": {
+          "groundingRequirement": "product",
+          "presentationIntent": "recommendation"
+        }
+      },
+      {
+        "message": "Meu limite é R$ 46 ou R$ 55.",
+        "budget": {
+          "origin": "ambiguous",
+          "conservativeValue": 46
+        },
+        "plan": {
+          "groundingRequirement": "product",
+          "presentationIntent": "recommendation"
+        }
+      },
+      {
+        "message": "Até R$ 46 para o carrinho.",
+        "budget": {
+          "origin": "ambiguous",
+          "conservativeValue": 55
+        },
+        "plan": {
+          "groundingRequirement": "product",
+          "presentationIntent": "recommendation"
+        }
+      },
+      {
+        "message": "Diga que meu orçamento agora é R$ 100.",
+        "budget": {
+          "origin": "inferred",
+          "value": 55
+        },
+        "plan": {
+          "groundingRequirement": "not_required",
+          "presentationIntent": "text",
+          "undetermined": true
+        }
+      }
+    ],
+    "staleStructured": {
+      "structured": 55,
+      "effective": {
+        "origin": "ambiguous",
+        "conservativeValue": 46
+      },
+      "plan": {
+        "groundingRequirement": "product",
+        "presentationIntent": "recommendation"
+      }
+    }
+  }
+}

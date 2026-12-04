@@ -27,6 +27,7 @@ const archive = new URL('../evals/diagnostics/ref03/initial-844ac55/', import.me
 const methodology = new URL('../evals/diagnostics/ref03/methodology-v2/human-recapture.v1.json', import.meta.url)
 const ref04a = new URL('../evals/diagnostics/ref04a/', import.meta.url)
 const ref04c = new URL('../evals/diagnostics/ref04c/', import.meta.url)
+const ref04cReview = new URL('../evals/diagnostics/ref04c-review/', import.meta.url)
 const sampleRoot = new URL('../evals/fixtures/human-review/', import.meta.url)
 const samples = new URL('ref03/', sampleRoot)
 
@@ -92,6 +93,19 @@ interface DiagnosticReportReference {
   fingerprint: string
   reportFile: string
   reportSha256: string
+}
+
+interface ReviewSample extends Ref04cSample {
+  replaces?: string
+  packageFile: string
+  packageSha256: string
+}
+
+interface ReviewCapture {
+  revision: { functionalFile: string; gitBlob: string }
+  previousManifestSha256: string
+  activeOverrides: ReviewSample[]
+  additionalHumanSamples: ReviewSample[]
 }
 
 interface Ref04aEvidence {
@@ -300,19 +314,23 @@ test('REF-03 preserves the initial report, fingerprints and observed authorizati
   assert.deepEqual(counts, { scenarios: 60, planned: 78, attempted: 78, completed: 77, technical: 1, passed: 282, failed: 26, notEvaluated: 30, controlled: 13 })
 })
 
-test('REF-04C preserves the REF-03 and REF-04A captures and verifies all current transcripts without scoring', async () => {
+test('REF-04C preserves historical captures and verifies the active review transcripts without scoring', async () => {
   const historical = JSON.parse(await initial) as InitialEvidence
   const previous = await readFile(methodology, 'utf8')
   assert.equal(sha256(previous), '0bf763def4913aa2061bd5989199460ea4bfc6057b0aaefe9cf99a9b55fb8aed')
   const ref03 = JSON.parse(previous) as RecaptureEvidence
   const active = JSON.parse(await readFile(new URL('human-recapture.v1.json', ref04a), 'utf8')) as Ref04aCapture
-  const current = JSON.parse(await readFile(new URL('human-recapture.v1.json', ref04c), 'utf8')) as Ref04cCapture
+  const ref04cCapture = await readFile(new URL('human-recapture.v1.json', ref04c), 'utf8')
+  const current = JSON.parse(ref04cCapture) as Ref04cCapture
+  const review = JSON.parse(await readFile(new URL('human-recapture.v1.json', ref04cReview), 'utf8')) as ReviewCapture
   const diagnostic = JSON.parse(await readFile(new URL('run-evidence.v1.json', ref04c), 'utf8')) as {
     agentRevision: string
     fixtureSha256: string
     robustnessFixtureSha256: string
     datasets: DiagnosticReportReference[]
-    adversarial: DiagnosticReportReference
+    adversarial: DiagnosticReportReference & {
+      evidence: { id: string; turns: { turn: number; message: string; response: { message: string } }[] }[]
+    }
   }
   assert.match(current.agentRevision, /^[0-9a-f]{40}$/)
   assert.equal(current.agentRevision, diagnostic.agentRevision)
@@ -380,7 +398,11 @@ test('REF-04C preserves the REF-03 and REF-04A captures and verifies all current
     difficulty.add(scenario.difficulty)
     const run = [...executions, adversarial].find(({ dataset }) => dataset.id === datasetId)?.scenarios.find((row) => row.scenarioId === scenarioId)
     assert.equal(run?.technicalStatus, 'completed', scenarioId)
-    assert.deepEqual(sample.turns, run?.turns.map(({ turn, message, response }) => ({ index: turn, user: message, assistant: response?.message })))
+    const historicalReview = review.activeOverrides.some(({ replaces }) => replaces === reference.file)
+    const capturedTurns = historicalReview
+      ? diagnostic.adversarial.evidence.find(({ id }) => id === scenarioId)?.turns
+      : run?.turns
+    assert.deepEqual(sample.turns, capturedTurns?.map(({ turn, message, response }) => ({ index: turn, user: message, assistant: response?.message })))
     const pkg = buildHumanReviewPackage(dataset, rubric, sample)
     assert.equal(pkg.packageStatus, 'prepared_not_evaluated')
     assert(pkg.reviewItems.every(({ status }) => status === 'not_evaluated'))
@@ -392,6 +414,30 @@ test('REF-04C preserves the REF-03 and REF-04A captures and verifies all current
     }
   }
   assert.deepEqual([...difficulty].sort(), ['adversarial', 'easy', 'hard', 'medium'])
+
+  assert.equal(review.previousManifestSha256, sha256(ref04cCapture))
+  assert.equal(review.revision.functionalFile, 'Backend/src/agent/chat-service.ts')
+  const source = (await readFile(new URL('../src/agent/chat-service.ts', import.meta.url), 'utf8')).replace(/\r\n/g, '\n')
+  const gitBlob = createHash('sha1').update('blob ' + Buffer.byteLength(source) + '\0').update(source).digest('hex')
+  assert.equal(review.revision.gitBlob, gitBlob)
+  assert.deepEqual(review.activeOverrides.map(({ replaces }) => replaces), ['ref04c/references.dupla.v1.json'])
+  assert.equal(review.additionalHumanSamples.length, 2)
+  const revised = await loadEvalDataset(resolveLocalEvalDataset('hidrasplash-cosmetic-robustness', undefined, '1.1.0'))
+  const reviewedRun = await runOfflineEvalDataset(revised)
+  for (const reference of [...review.activeOverrides, ...review.additionalHumanSamples]) {
+    assert.equal(reference.datasetVersion, '1.1.0')
+    assert.equal(reference.datasetFingerprint, fingerprintEvalDataset(revised))
+    const sample = await verifiedSample(reference, sampleRoot)
+    const scenario = reviewedRun.scenarios.find(({ scenarioId }) => scenarioId === reference.scenarioId)
+    assert.equal(scenario?.technicalStatus, 'completed')
+    assert.deepEqual(sample.turns, scenario?.turns.map(({ turn, message, response }) => ({ index: turn, user: message, assistant: response?.message })))
+    const pkg = buildHumanReviewPackage(revised, rubric, sample)
+    assert.equal(pkg.packageStatus, 'prepared_not_evaluated')
+    assert(buildHumanReviewTemplate(pkg).judgements.every(({ score }) => score === null))
+    const file = new URL(reference.packageFile, ref04cReview)
+    assert.equal(sha256(await readFile(file, 'utf8')), reference.packageSha256)
+    assert.deepEqual(await loadHumanReviewPackage(fileURLToPath(file)), pkg)
+  }
 })
 
 test('REF-04A links the six diagnostic reports to the captured revision and records the targeted transitions', async () => {

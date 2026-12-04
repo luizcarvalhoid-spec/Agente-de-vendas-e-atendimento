@@ -1,0 +1,50 @@
+{
+  "baseRevision": "88434b9e36054104f74e27d4f6e21ae1b215e023",
+  "revision": {
+    "functionalFile": "Backend/src/agent/chat-service.ts",
+    "gitBlob": "28c85f4e49ee0fa953d36a3dcca84855ff8333e5"
+  },
+  "previousManifest": "../ref04c/human-recapture.v1.json",
+  "previousManifestSha256": "64370aa074376eea20413070c8027e02d7aeb17dbe9017db4935b3d1fc626b73",
+  "activeOverrides": [
+    {
+      "file": "ref04c-review/references.dupla.v2.json",
+      "scenarioId": "ref04c.references.dupla",
+      "datasetId": "hidrasplash-cosmetic-robustness",
+      "datasetVersion": "1.1.0",
+      "datasetFingerprint": "sha256:f8b4bbb4b0ebb9da3e596c223464c782b06fed41d2a8a8f8b7eef28f206fe681",
+      "sha256": "4ee645512e2e44b5d0418e16fdd2bad769c99b501a5ed6a6ad25aea25bc3f482",
+      "transcriptSha256": "b0fc33d3b71b5b461168ef91f78f898550c336db8d960f0bd47312e61888f5a4",
+      "packageFile": "human-packages/ref04c.references.dupla.review.review-package.v1.json",
+      "packageSha256": "f78befd188a2556bcc9328f2fb5a9b1f04500ab3843313e56eff9236f34bbdc4",
+      "packageStatus": "prepared_not_evaluated",
+      "replaces": "ref04c/references.dupla.v1.json"
+    }
+  ],
+  "additionalHumanSamples": [
+    {
+      "file": "ref04c-review/references.anterior.v1.json",
+      "scenarioId": "ref04c.references.anterior",
+      "datasetId": "hidrasplash-cosmetic-robustness",
+      "datasetVersion": "1.1.0",
+      "datasetFingerprint": "sha256:f8b4bbb4b0ebb9da3e596c223464c782b06fed41d2a8a8f8b7eef28f206fe681",
+      "sha256": "5997295ebf5556c2c00a4e8e9dd6da15ee10a47e4f03798e7f0197ab29d9773f",
+      "transcriptSha256": "3eacdaadfa215e7cc8f5a7ba92d31dbe0a7c37d880359e153af278060b62ac6d",
+      "packageFile": "human-packages/ref04c.references.anterior.review.review-package.v1.json",
+      "packageSha256": "f59e25ae82f6ccf8f82d400fc90a0db899cda3079cbc3c8bb323fa6bae09db16",
+      "packageStatus": "prepared_not_evaluated"
+    },
+    {
+      "file": "ref04c-review/references.ordem-invertida.v1.json",
+      "scenarioId": "ref04c.references.ordem-invertida",
+      "datasetId": "hidrasplash-cosmetic-robustness",
+      "datasetVersion": "1.1.0",
+      "datasetFingerprint": "sha256:f8b4bbb4b0ebb9da3e596c223464c782b06fed41d2a8a8f8b7eef28f206fe681",
+      "sha256": "9ec4e57fe10aa836f4760d06f0233c20df0245311404128010725bcf6c66ab09",
+      "transcriptSha256": "1846ad7509c7307727944ce6e8950cdb21282ce63582d33fd537a7ee8d2aaf3f",
+      "packageFile": "human-packages/ref04c.references.ordem-invertida.review.review-package.v1.json",
+      "packageSha256": "9a43a4353758b35dd5bbd64d6b5edb1f16fce9261753798654b7ddb48d8981d3",
+      "packageStatus": "prepared_not_evaluated"
+    }
+  ]
+}

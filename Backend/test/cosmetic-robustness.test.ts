@@ -8,10 +8,15 @@ import { ROBUSTNESS_DATASET_ID } from '../src/evals/robustness-eval-model.js'
 test('REF-04C runs isolated adversarial scenarios against canonical tools and checks raw traces for early responses', async () => {
   assert.equal(Object.hasOwn(HISTORICAL_OFFLINE_EVAL_DATASETS, ROBUSTNESS_DATASET_ID), false)
   assert.throws(() => resolveOfflineEvalDataset(ROBUSTNESS_DATASET_ID), /desconhecido/)
-  const dataset = await loadEvalDataset(resolveLocalEvalDataset(ROBUSTNESS_DATASET_ID))
+  const dataset = await loadEvalDataset(resolveLocalEvalDataset(ROBUSTNESS_DATASET_ID, undefined, '1.1.0'))
   const run = await runOfflineEvalDataset(dataset, { evaluateAssertions: true })
   assert.equal(run.technicalStatus, 'completed')
-  assert.deepEqual(run.evaluation?.assertionSummary, { passed: 168, failed: 0, notEvaluated: 36 })
+  assert.deepEqual(run.evaluation?.assertionSummary, { passed: 281, failed: 2, notEvaluated: 46 })
+  assert.deepEqual(run.evaluation?.scenarios.flatMap(({ scenarioId, assertionResults }) =>
+    assertionResults.filter(({ status }) => status === 'failed').map(({ assertionId }) => [scenarioId, assertionId])), [
+    ['ref04c.continuity.pausa-e-reducao', 't4-review-1'],
+    ['ref04c.preferences.retirada-e-hipotese', 't2-review-1'],
+  ])
   for (const scenario of dataset.data.cases) {
     const completed = run.scenarios.find(({ scenarioId }) => scenarioId === scenario.id)
     assert(completed, scenario.id)

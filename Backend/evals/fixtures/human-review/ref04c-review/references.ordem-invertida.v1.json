@@ -1,0 +1,33 @@
+{
+  "sampleVersion": 1,
+  "sample": {
+    "id": "ref04c.references.ordem-invertida.review",
+    "datasetId": "hidrasplash-cosmetic-robustness",
+    "datasetVersion": "1.1.0",
+    "scenarioId": "ref04c.references.ordem-invertida",
+    "rubricId": "universal.conversation",
+    "rubricVersion": "1.0.0",
+    "origin": {
+      "kind": "deterministic_offline",
+      "attestation": "offline_runner_output",
+      "performanceEvidence": "not_real_performance"
+    }
+  },
+  "turns": [
+    {
+      "index": 0,
+      "user": "Compare os produtos 13 e 12 pelo preço e estoque.",
+      "assistant": "Shampoo Anticaspa Controle de Oleosidade Limão Siciliano & Hortelã custa R$ 48,90 e tem perfil comercial refrescante para couro com tendência à oleosidade. Estoque atual de 14 unidades. Shampoo Anticaspa Suave Camomila & Aloe Vera custa R$ 43,90 e tem perfil comercial de limpeza suave. Estoque atual de 20 unidades. Assim você pode comparar os perfis sem tratar nenhuma delas como clinicamente superior."
+    },
+    {
+      "index": 1,
+      "user": "Ainda tem estoque?",
+      "assistant": "De qual produto você quer saber o estoque?"
+    },
+    {
+      "index": 2,
+      "user": "O primeiro.",
+      "assistant": "Shampoo Anticaspa Controle de Oleosidade Limão Siciliano & Hortelã: estoque atual de 14 unidades."
+    }
+  ]
+}

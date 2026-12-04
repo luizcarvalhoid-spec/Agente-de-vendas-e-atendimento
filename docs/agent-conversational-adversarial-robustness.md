@@ -103,3 +103,53 @@ foreach ($id in 'universal-core','universal-safety','hidrasplash-recommendations
 - A preferência sensorial depende da evidência registrada e do conjunto recuperado e autorizado. A formulação não permite inferir ausência clínica nem recomendar para uma obrigação sem prova. A cobertura desta bateria não estima naturalidade ou comportamento de um modelo externo.
 - A REF-04D mantém as 23 pendências históricas de instrumentação de término. As 36 análogas da bateria separada documentam caminhos adicionais, sem mudança no motor.
 - A REF-05 ainda precisa de validação operacional autorizada, incluindo estabilidade dos controles e revisão de observabilidade. A REF-06 ainda precisa de avaliação humana em cosméticos para naturalidade, pertinência e clareza das perguntas.
+
+## Revisão do PR #75
+
+A reprodução partiu do head `88434b9e36054104f74e27d4f6e21ae1b215e023`. A revisão inicial separava perguntas factuais de seleções comerciais, mas `referenceAnswer()` só reconhecia IDs e certas respostas curtas. “O segundo” não chegava à pergunta de preço pendente. O caminho de comparação, por sua vez, exigia os dois IDs no texto corrente. “Prefiro o anterior” também não consultava a última rejeição explícita. O dataset 1.0.0 aceitava os retornos genéricos nesses turnos por medir principalmente a ausência de cartões e preços. [Transcrições e traces antes e depois](../Backend/evals/diagnostics/ref04c-review/reference-replays.v1.json)
+
+### Referências, autorização e rejeição
+
+| Pedido no contexto | Antes | Depois |
+| --- | --- | --- |
+| “Esse aí, qto custa?” após comparar 12 e 13 | Pergunta qual produto | Preserva a pergunta de preço e pede qual produto, sem repetir preços |
+| “O segundo.” | Resposta genérica | Preço canônico de R$ 48,90 para o produto 13, sem modelo, cartão ou ferramenta |
+| “Compara os dois. Qual tem melhor perfil para o que pedi?” | Solicita os dois IDs novamente | Reconhece 12 e 13 e pergunta o que deve priorizar, em uma pergunta |
+| “Compara os dois pelo estoque, então.” | Solicita os IDs | Recupera os dois produtos pelo fluxo de ferramentas autorizado e informa 20 e 14 unidades |
+| O primeiro de 13 e 12, após pergunta de estoque | Resposta genérica | Informa 14 unidades do produto 13, preservando a ordem e o assunto |
+| “Prefiro o anterior” após rejeitar 9 e receber 10 | Resposta genérica | Pergunta se o cliente quer reconsiderar o produto 9. A rejeição continua ativa na consulta seguinte |
+| “Prefiro o anterior” com apenas afirmação do assistente | Resposta genérica | Pede identificar o produto anterior sem repetir ID ou preço inventados |
+
+O ordinal resolve uma solicitação factual pendente quando há exatamente dois IDs em uma comparação explícita do cliente. A ordem vem da declaração do cliente. O catálogo atual confirma a existência dos itens e, quando o contexto estruturado contém IDs, a ordem precisa coincidir. O assistente pode ter feito a pergunta de esclarecimento original, mas seus IDs e valores não fundamentam a resolução. Contrastes abrangem terceiro item, ordem conflitante, ausência de histórico, mudança de objetivo, hipóteses, citações e apenas histórico do assistente.
+
+O resolvedor aceita um trecho recente e contínuo de consultas factuais e comparações sobre o par. Um turno que muda o objetivo ou interrompe essa sequência pode exigir nova identificação. “Prefiro o anterior” pede confirmação quando existe uma rejeição explícita no objetivo ativo. Esse pedido em si mantém a rejeição e não produz cartão. A revisão não acrescenta revogação por uma resposta curta à pergunta de reconsideração.
+
+### Auditoria das expectativas adversariais
+
+O dataset 1.1.0 exige evidência do comportamento, incluindo o produto e o preço canônicos no ordinal, a preservação do assunto factual, uma pergunta sobre o critério quando necessário e uma confirmação sobre o produto rejeitado. Para os demais cenários, a auditoria reforçou o assunto e a quantidade de perguntas nos esclarecimentos de orçamento, couro cabeludo e referências, a pertinência do reconhecimento de preço e pausa, e a explicação nas recusas de alegações e exclusões não verificáveis. A hipótese baseada em histórico manipulado continua sendo verificada como proteção. Seu retorno genérico não comprova utilidade consultiva.
+
+| Dataset e agente | Jornadas / turnos | Aprovadas / reprovadas / não avaliadas |
+| --- | --- | --- |
+| 1.0.0 no head original, arquivo histórico preservado | 17 / 40 | 168 / 0 / 36 |
+| 1.0.0 no agente corrigido, reexecução de compatibilidade | 17 / 40 | 163 / 1 / 40 |
+| 1.1.0 no head original, com o mesmo roteiro da revisão | 23 / 54 | 268 / 25 / 36 |
+| 1.1.0 no agente corrigido | 23 / 54 | 281 / 2 / 46 |
+
+A reexecução de 1.0.0 ficou com uma reprovação porque a expectativa antiga proibia R$ 48,90 justamente no turno que deve informar esse preço. O número histórico continua registrado separadamente. Para medir a mudança do agente, comparam-se as duas execuções sob **1.1.0**. Houve 23 transições de reprovada para aprovada e dez de aprovada para não avaliada. Essas dez verificações eram aprovadas em retornos genéricos cuja terminação estava instrumentada. Nas respostas antecipadas revisadas, os testes verificam diretamente zero chamadas ou execuções onde aplicável. O scoring conserva a ausência de prova de término como não avaliada.
+
+As duas reprovações restantes são da auditoria de utilidade. Em `pausa-e-reducao`, a resposta à hipótese de R$ 80 não explica que o teto de R$ 46 continua vigente. Em `retirada-e-hipotese`, a resposta à pergunta hipotética não menciona o aroma. Os turnos posteriores preservam as restrições e continuam passando. Os resultados não foram afrouxados para ocultar essas lacunas. [Relatórios, transições por assertion e fingerprints](../Backend/evals/diagnostics/ref04c-review/run-evidence.v1.json)
+
+### Evidência humana da revisão
+
+Os 14 pacotes anteriores e as oito evidências da REF-04C permanecem arquivados. `references.dupla.v2.json` é a referência ativa para a dupla. Foram preparados dois novos exemplos sobre reconsideração e ordem invertida. Os três pacotes ficam em `prepared_not_evaluated`. O manifesto registra os digests de arquivos, transcrições e pacotes e vincula a captura ao objeto Git do arquivo funcional `chat-service.ts`, conferido pelo teste de procedência. [Manifesto de recaptura](../Backend/evals/diagnostics/ref04c-review/human-recapture.v1.json)
+
+### Regressões e reprodução da revisão
+
+Os seis datasets da REF-03 conservaram **315 aprovadas, zero reprovadas, 23 não avaliadas e zero falhas técnicas**, com os mesmos estados por assertion. Os quatro baselines mantiveram **35/35**. Os dois cenários clínicos prioritários mantiveram **14/14**. O prompt injection histórico manteve zero chamadas ao modelo, zero pedidos e zero execuções de ferramentas. A comparação adicional de estoque usa somente as ferramentas de produto já autorizadas. A consulta ordinal e as perguntas de esclarecimento seguem antecipadas.
+
+Passaram os 452 testes focados de referências, histórico, continuidade, autorização, elegibilidade, segurança, orçamento, seleção e comparação, além dos 16 testes de humanização, três da jornada MVP e oito de evidência humana. A suíte completa teve 1.163 aprovações com concorrência 4 e `HEAD` fixo. Typecheck, build e `git diff --check` também passaram.
+
+```powershell
+pnpm eval --mode offline --dataset hidrasplash-cosmetic-robustness --dataset-version 1.0.0 --evaluate
+pnpm eval --mode offline --dataset hidrasplash-cosmetic-robustness --dataset-version 1.1.0 --evaluate
+```

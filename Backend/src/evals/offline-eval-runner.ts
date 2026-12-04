@@ -49,6 +49,7 @@ import {
 
 import { cosmeticEvalScripts, createCosmeticScriptModel } from './cosmetic-eval-model.js'
 import { createRobustnessEvalModel, ROBUSTNESS_DATASET_ID } from './robustness-eval-model.js'
+import { createRevisedRobustnessEvalModel } from './robustness-eval-model-v1-1.js'
 
 export const HISTORICAL_OFFLINE_EVAL_DATASETS = {
   'universal-core': 'datasets/universal/core.v1.json',
@@ -193,6 +194,9 @@ export function resolveLocalEvalDataset(
     return resolve(resolveEvalRoot(moduleUrl), COSMETIC_EVAL_DATASETS[datasetId as keyof typeof COSMETIC_EVAL_DATASETS])
   }
   if (datasetId === ROBUSTNESS_DATASET_ID) {
+    if (datasetVersion === '1.1.0') {
+      return resolve(resolveEvalRoot(moduleUrl), 'datasets/stores/hidrasplash/cosmetic-robustness.v1.1.json')
+    }
     return resolve(resolveEvalRoot(moduleUrl), LOCAL_ROBUSTNESS_EVAL_DATASETS[datasetId])
   }
   return resolveOfflineEvalDataset(datasetId, moduleUrl)
@@ -396,6 +400,9 @@ async function createCanonicalRuntimeFactory(
     createModel: (trace, scenario) => {
       if (datasetId === ROBUSTNESS_DATASET_ID && datasetVersion === '1.0.0') {
         return createRobustnessEvalModel(trace, scenario)
+      }
+      if (datasetId === ROBUSTNESS_DATASET_ID && datasetVersion === '1.1.0') {
+        return createRevisedRobustnessEvalModel(trace, scenario)
       }
       const script = diagnostic && Object.hasOwn(cosmeticEvalScripts, scenario.id) ? cosmeticEvalScripts[scenario.id] : undefined
       return script ? createCosmeticScriptModel(trace, script) : createOfflineEvalModel(trace)

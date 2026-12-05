@@ -16,6 +16,7 @@ const preferences = {
   'freshness-intense': { aspect: 'freshness', text: /\bfrescor (?:mais )?intenso\b/, notes: /\bfrescor intenso\b/, label: 'frescor intenso', limitation: 'specific-profile' },
   freshness: { aspect: 'freshness', text: /\b(?:refrescante|frescor(?! (?:mais )?intenso\b))\b/, notes: /\b(?:frescor|refrescante)\b/, profiles: ['oleosidade-frescor', 'frescor-citrico', 'citrico-refrescante', 'hidratacao-fresca'], label: 'frescor' },
   citrus: { aspect: 'scent', text: /\bcitric[ao]\b/, notes: /\bcitric[ao]\b/, profiles: ['frescor-citrico', 'citrico-refrescante', 'citrico-hidratante'], label: 'um perfil cítrico' },
+  floral: { aspect: 'scent', text: /\bfloral\b/, notes: /\bfloral\b/, profiles: ['floral-suave', 'relaxamento-floral'], label: 'um perfil floral' },
   herbal: { aspect: 'scent', text: /\bherbal\b/, notes: /\bherbal\b/, profiles: ['equilibrio-herbal', 'herbal-equilibrante'], label: 'um perfil herbal' },
   mint: { aspect: 'mint', text: /\bhortela\b/, notes: /\bhortela\b/, label: 'hortelã' },
   lemon: { aspect: 'lemon', text: /\blimao\b/, notes: /\blimao\b/, label: 'limão' },

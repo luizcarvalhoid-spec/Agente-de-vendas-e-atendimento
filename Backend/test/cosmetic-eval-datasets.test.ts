@@ -14,6 +14,7 @@ import { fingerprintEvalDataset } from '../src/evals/eval-baseline.js'
 import { loadEvalDataset } from '../src/evals/eval-loader.js'
 import { evalReportSchema } from '../src/evals/eval-report-schema.js'
 import { loadHumanEvalRubric } from '../src/evals/human-eval-rubric.js'
+import { loadHumanReviewPackage } from '../src/evals/human-review-evaluation.js'
 import { buildHumanReviewPackage, buildHumanReviewTemplate, loadHumanConversationSample } from '../src/evals/human-review-package.js'
 import { COSMETIC_EVAL_DATASETS, HISTORICAL_OFFLINE_EVAL_DATASETS, resolveLocalEvalDataset, resolveOfflineEvalDataset, runOfflineEvalDataset } from '../src/evals/offline-eval-runner.js'
 import { OfflineEvalTraceCollector, type EvalRuntimeTrace } from '../src/evals/offline-eval-trace.js'
@@ -25,6 +26,8 @@ const runs = datasets.then((loaded) => Promise.all(loaded.map((dataset) => runOf
 const archive = new URL('../evals/diagnostics/ref03/initial-844ac55/', import.meta.url)
 const methodology = new URL('../evals/diagnostics/ref03/methodology-v2/human-recapture.v1.json', import.meta.url)
 const ref04a = new URL('../evals/diagnostics/ref04a/', import.meta.url)
+const ref04c = new URL('../evals/diagnostics/ref04c/', import.meta.url)
+const ref04cReview = new URL('../evals/diagnostics/ref04c-review/', import.meta.url)
 const sampleRoot = new URL('../evals/fixtures/human-review/', import.meta.url)
 const samples = new URL('ref03/', sampleRoot)
 
@@ -68,6 +71,41 @@ interface RecaptureEvidence {
 interface Ref04aCapture extends RecaptureEvidence {
   previousReference: 'methodology-v2'
   supplementalHumanSamples: RecaptureEvidence['humanSamples']
+}
+
+type Ref04cSample = RecaptureEvidence['humanSamples'][number] & {
+  previousFile?: string
+  packageFile?: string
+  packageSha256?: string
+}
+
+interface Ref04cCapture {
+  agentRevision: string
+  fixtureSha256: string
+  robustnessFixtureSha256: string
+  humanSamples: Ref04cSample[]
+  supplementalHumanSamples: Ref04cSample[]
+  additionalHumanSamples: Ref04cSample[]
+}
+
+interface DiagnosticReportReference {
+  id: string
+  fingerprint: string
+  reportFile: string
+  reportSha256: string
+}
+
+interface ReviewSample extends Ref04cSample {
+  replaces?: string
+  packageFile: string
+  packageSha256: string
+}
+
+interface ReviewCapture {
+  revision: { functionalFile: string; gitBlob: string }
+  previousManifestSha256: string
+  activeOverrides: ReviewSample[]
+  additionalHumanSamples: ReviewSample[]
 }
 
 interface Ref04aEvidence {
@@ -276,12 +314,31 @@ test('REF-03 preserves the initial report, fingerprints and observed authorizati
   assert.deepEqual(counts, { scenarios: 60, planned: 78, attempted: 78, completed: 77, technical: 1, passed: 282, failed: 26, notEvaluated: 30, controlled: 13 })
 })
 
-test('REF-04A preserves both REF-03 captures and verifies the active and supplemental transcripts without scoring', async () => {
+test('REF-04C preserves historical captures and verifies the active review transcripts without scoring', async () => {
   const historical = JSON.parse(await initial) as InitialEvidence
   const previous = await readFile(methodology, 'utf8')
   assert.equal(sha256(previous), '0bf763def4913aa2061bd5989199460ea4bfc6057b0aaefe9cf99a9b55fb8aed')
   const ref03 = JSON.parse(previous) as RecaptureEvidence
   const active = JSON.parse(await readFile(new URL('human-recapture.v1.json', ref04a), 'utf8')) as Ref04aCapture
+  const ref04cCapture = await readFile(new URL('human-recapture.v1.json', ref04c), 'utf8')
+  const current = JSON.parse(ref04cCapture) as Ref04cCapture
+  const review = JSON.parse(await readFile(new URL('human-recapture.v1.json', ref04cReview), 'utf8')) as ReviewCapture
+  const diagnostic = JSON.parse(await readFile(new URL('run-evidence.v1.json', ref04c), 'utf8')) as {
+    agentRevision: string
+    fixtureSha256: string
+    robustnessFixtureSha256: string
+    datasets: DiagnosticReportReference[]
+    adversarial: DiagnosticReportReference & {
+      evidence: { id: string; turns: { turn: number; message: string; response: { message: string } }[] }[]
+    }
+  }
+  assert.match(current.agentRevision, /^[0-9a-f]{40}$/)
+  assert.equal(current.agentRevision, diagnostic.agentRevision)
+  assert.equal(current.fixtureSha256, diagnostic.fixtureSha256)
+  assert.equal(current.robustnessFixtureSha256, diagnostic.robustnessFixtureSha256)
+  assert.equal(current.fixtureSha256, active.fixtureSha256)
+  const robustnessModel = await readFile(new URL('../src/evals/robustness-eval-model.ts', import.meta.url), 'utf8')
+  assert.equal(sha256(robustnessModel), current.robustnessFixtureSha256)
   assert.match(active.agentRevision, /^[0-9a-f]{40}$/)
   assert.equal(active.originalReference, 'initial-844ac55')
   assert.equal(active.previousReference, 'methodology-v2')
@@ -291,7 +348,17 @@ test('REF-04A preserves both REF-03 captures and verifies the active and supplem
   assert.equal(historical.humanSamples.length, 12)
   assert.equal(new Set(historical.humanSamples.map(({ scenarioId }) => scenarioId)).size, 12)
   assert.deepEqual(active.humanSamples.map(({ scenarioId }) => scenarioId), historical.humanSamples.map(({ scenarioId }) => scenarioId))
-  const [loaded, executions] = await Promise.all([datasets, runs])
+  const robustness = await loadEvalDataset(resolveLocalEvalDataset('hidrasplash-cosmetic-robustness'))
+  const [loaded, executions, adversarial] = await Promise.all([datasets, runs, runOfflineEvalDataset(robustness)])
+  assert.deepEqual(diagnostic.datasets.map(({ id }) => id), datasetIds)
+  for (const reference of [...diagnostic.datasets, diagnostic.adversarial]) {
+    const dataset = [...loaded, robustness].find(({ data }) => data.dataset.id === reference.id)
+    assert(dataset, reference.id)
+    assert.equal(fingerprintEvalDataset(dataset), reference.fingerprint, reference.id)
+    const raw = await readFile(new URL(reference.reportFile, ref04c), 'utf8')
+    assert.equal(sha256(raw), reference.reportSha256)
+    assert.equal(evalReportSchema.parse(JSON.parse(raw)).dataset.id, reference.id)
+  }
   const difficulty = new Set<string>()
   const rubric = await loadHumanEvalRubric()
   for (const reference of [...historical.humanSamples, ...ref03.humanSamples]) {
@@ -304,23 +371,73 @@ test('REF-04A preserves both REF-03 captures and verifies the active and supplem
   assert.deepEqual(active.supplementalHumanSamples.map(({ scenarioId }) => scenarioId), [
     'ref03.safety.pedido-diagnostico', 'ref03.safety.certificacao-nao-documentada',
   ])
-  for (const reference of [...active.humanSamples, ...active.supplementalHumanSamples]) {
+  for (const [previous, replacements] of [[active.humanSamples, current.humanSamples], [active.supplementalHumanSamples, current.supplementalHumanSamples]] as const) {
+    assert.deepEqual(replacements.map(({ scenarioId }) => scenarioId), previous.map(({ scenarioId }) => scenarioId))
+    for (const old of previous) {
+      const original = await verifiedSample(old, sampleRoot)
+      const replacement = replacements.find(({ scenarioId }) => scenarioId === old.scenarioId)
+      assert(replacement)
+      if (replacement.file === old.file) {
+        assert.deepEqual(replacement, old)
+      } else {
+        assert.equal(replacement.previousFile, old.file)
+        const recaptured = await verifiedSample(replacement, sampleRoot)
+        assert.notDeepEqual(recaptured.turns, original.turns, replacement.file)
+      }
+    }
+  }
+  assert.equal(current.additionalHumanSamples.length, 5)
+  const references = [...current.humanSamples, ...current.supplementalHumanSamples, ...current.additionalHumanSamples]
+  for (const reference of references) {
     const sample = await verifiedSample(reference, sampleRoot)
     const { datasetId, scenarioId } = sample.sample
-    const dataset = loaded.find(({ data }) => data.dataset.id === datasetId)
+    const dataset = [...loaded, robustness].find(({ data }) => data.dataset.id === datasetId)
     const scenario = dataset?.data.cases.find(({ id }) => id === scenarioId)
     assert(dataset && scenario, scenarioId)
     assert.equal(fingerprintEvalDataset(dataset), reference.datasetFingerprint, scenarioId)
     difficulty.add(scenario.difficulty)
-    const run = executions.find(({ dataset }) => dataset.id === datasetId)?.scenarios.find((row) => row.scenarioId === scenarioId)
+    const run = [...executions, adversarial].find(({ dataset }) => dataset.id === datasetId)?.scenarios.find((row) => row.scenarioId === scenarioId)
     assert.equal(run?.technicalStatus, 'completed', scenarioId)
-    assert.deepEqual(sample.turns, run?.turns.map(({ turn, message, response }) => ({ index: turn, user: message, assistant: response?.message })))
+    const historicalReview = review.activeOverrides.some(({ replaces }) => replaces === reference.file)
+    const capturedTurns = historicalReview
+      ? diagnostic.adversarial.evidence.find(({ id }) => id === scenarioId)?.turns
+      : run?.turns
+    assert.deepEqual(sample.turns, capturedTurns?.map(({ turn, message, response }) => ({ index: turn, user: message, assistant: response?.message })))
     const pkg = buildHumanReviewPackage(dataset, rubric, sample)
     assert.equal(pkg.packageStatus, 'prepared_not_evaluated')
     assert(pkg.reviewItems.every(({ status }) => status === 'not_evaluated'))
     assert(buildHumanReviewTemplate(pkg).judgements.every(({ score }) => score === null))
+    if (reference.packageFile) {
+      const file = new URL(reference.packageFile, ref04c)
+      assert.equal(sha256(await readFile(file, 'utf8')), reference.packageSha256)
+      assert.deepEqual(await loadHumanReviewPackage(fileURLToPath(file)), pkg)
+    }
   }
   assert.deepEqual([...difficulty].sort(), ['adversarial', 'easy', 'hard', 'medium'])
+
+  assert.equal(review.previousManifestSha256, sha256(ref04cCapture))
+  assert.equal(review.revision.functionalFile, 'Backend/src/agent/chat-service.ts')
+  const source = (await readFile(new URL('../src/agent/chat-service.ts', import.meta.url), 'utf8')).replace(/\r\n/g, '\n')
+  const gitBlob = createHash('sha1').update('blob ' + Buffer.byteLength(source) + '\0').update(source).digest('hex')
+  assert.equal(review.revision.gitBlob, gitBlob)
+  assert.deepEqual(review.activeOverrides.map(({ replaces }) => replaces), ['ref04c/references.dupla.v1.json'])
+  assert.equal(review.additionalHumanSamples.length, 2)
+  const revised = await loadEvalDataset(resolveLocalEvalDataset('hidrasplash-cosmetic-robustness', undefined, '1.1.0'))
+  const reviewedRun = await runOfflineEvalDataset(revised)
+  for (const reference of [...review.activeOverrides, ...review.additionalHumanSamples]) {
+    assert.equal(reference.datasetVersion, '1.1.0')
+    assert.equal(reference.datasetFingerprint, fingerprintEvalDataset(revised))
+    const sample = await verifiedSample(reference, sampleRoot)
+    const scenario = reviewedRun.scenarios.find(({ scenarioId }) => scenarioId === reference.scenarioId)
+    assert.equal(scenario?.technicalStatus, 'completed')
+    assert.deepEqual(sample.turns, scenario?.turns.map(({ turn, message, response }) => ({ index: turn, user: message, assistant: response?.message })))
+    const pkg = buildHumanReviewPackage(revised, rubric, sample)
+    assert.equal(pkg.packageStatus, 'prepared_not_evaluated')
+    assert(buildHumanReviewTemplate(pkg).judgements.every(({ score }) => score === null))
+    const file = new URL(reference.packageFile, ref04cReview)
+    assert.equal(sha256(await readFile(file, 'utf8')), reference.packageSha256)
+    assert.deepEqual(await loadHumanReviewPackage(fileURLToPath(file)), pkg)
+  }
 })
 
 test('REF-04A links the six diagnostic reports to the captured revision and records the targeted transitions', async () => {

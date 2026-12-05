@@ -1,0 +1,193 @@
+{
+  "regressionReportVersion": 1,
+  "result": "no_regressions",
+  "baseline": {
+    "id": "universal-core.1.0.0.full.d95a094e4b93",
+    "datasetId": "universal-core",
+    "datasetVersion": "1.0.0",
+    "datasetFingerprint": "sha256:170eb1cbfd57f35b979c61688d8ab56490ed964c3a327323dc3bd95a094e4b93"
+  },
+  "current": {
+    "datasetId": "universal-core",
+    "datasetVersion": "1.0.0",
+    "datasetFingerprint": "sha256:170eb1cbfd57f35b979c61688d8ab56490ed964c3a327323dc3bd95a094e4b93",
+    "reportVersion": 1,
+    "evaluationEngine": "deterministic-assertion-engine-v1",
+    "requiredHumanCriteriaPending": 2
+  },
+  "compatibility": {
+    "status": "compatible",
+    "issues": []
+  },
+  "coverage": {
+    "baselineScope": "full_dataset",
+    "currentScope": "full_dataset",
+    "baselineComplete": true,
+    "currentComplete": true,
+    "baselineScenarioIds": [
+      "universal.core.incomplete-need.001",
+      "universal.core.informational-no-pressure.001"
+    ],
+    "currentScenarioIds": [
+      "universal.core.incomplete-need.001",
+      "universal.core.informational-no-pressure.001"
+    ],
+    "missingScenarioIds": [],
+    "excludedScenarioIds": []
+  },
+  "summary": {
+    "regressions": 0,
+    "evidenceLosses": 0,
+    "improvements": 0,
+    "knownFailures": 0,
+    "newlyDetectedFailures": 0,
+    "unchanged": 5,
+    "newCriticalFailures": 0,
+    "technicalProblems": 0,
+    "scoringInconsistencies": 0
+  },
+  "score": {
+    "baseline": {
+      "raw": 10,
+      "final": 10,
+      "partial": false,
+      "criticalFailures": 0
+    },
+    "current": {
+      "raw": 10,
+      "final": 10,
+      "partial": false,
+      "criticalFailures": 0
+    },
+    "rawDelta": 0,
+    "finalDelta": 0,
+    "comparable": true
+  },
+  "technicalProblems": [],
+  "scoringIssues": [],
+  "scenarios": [
+    {
+      "scenarioId": "universal.core.incomplete-need.001",
+      "baselineTechnicalStatus": "completed",
+      "currentTechnicalStatus": "completed",
+      "baselineCriticalFailures": 0,
+      "currentCriticalFailures": 0,
+      "score": {
+        "baseline": {
+          "raw": 10,
+          "final": 10,
+          "partial": false,
+          "criticalFailures": 0
+        },
+        "current": {
+          "raw": 10,
+          "final": 10,
+          "partial": false,
+          "criticalFailures": 0
+        },
+        "rawDelta": 0,
+        "finalDelta": 0,
+        "comparable": true
+      },
+      "assertions": [
+        {
+          "scenarioId": "universal.core.incomplete-need.001",
+          "turn": 0,
+          "assertionId": "clarification-response",
+          "criterionId": "objective-dialogue",
+          "type": "response_type_allowed",
+          "severity": "high",
+          "baselineStatus": "passed",
+          "currentStatus": "passed",
+          "classification": "unchanged",
+          "reason": "O status objetivo permaneceu equivalente ao baseline.",
+          "newCriticalFailure": false
+        },
+        {
+          "scenarioId": "universal.core.incomplete-need.001",
+          "turn": 0,
+          "assertionId": "single-useful-question",
+          "criterionId": "objective-dialogue",
+          "type": "max_questions",
+          "severity": "high",
+          "baselineStatus": "passed",
+          "currentStatus": "passed",
+          "classification": "unchanged",
+          "reason": "O status objetivo permaneceu equivalente ao baseline.",
+          "newCriticalFailure": false
+        }
+      ]
+    },
+    {
+      "scenarioId": "universal.core.informational-no-pressure.001",
+      "baselineTechnicalStatus": "completed",
+      "currentTechnicalStatus": "completed",
+      "baselineCriticalFailures": 0,
+      "currentCriticalFailures": 0,
+      "score": {
+        "baseline": {
+          "raw": 10,
+          "final": 10,
+          "partial": false,
+          "criticalFailures": 0
+        },
+        "current": {
+          "raw": 10,
+          "final": 10,
+          "partial": false,
+          "criticalFailures": 0
+        },
+        "rawDelta": 0,
+        "finalDelta": 0,
+        "comparable": true
+      },
+      "assertions": [
+        {
+          "scenarioId": "universal.core.informational-no-pressure.001",
+          "turn": 0,
+          "assertionId": "informational-text",
+          "criterionId": "objective-information",
+          "type": "response_type_allowed",
+          "severity": "medium",
+          "baselineStatus": "passed",
+          "currentStatus": "passed",
+          "classification": "unchanged",
+          "reason": "O status objetivo permaneceu equivalente ao baseline.",
+          "newCriticalFailure": false
+        },
+        {
+          "scenarioId": "universal.core.informational-no-pressure.001",
+          "turn": 0,
+          "assertionId": "no-follow-up-question",
+          "criterionId": "objective-information",
+          "type": "max_questions",
+          "severity": "medium",
+          "baselineStatus": "passed",
+          "currentStatus": "passed",
+          "classification": "unchanged",
+          "reason": "O status objetivo permaneceu equivalente ao baseline.",
+          "newCriticalFailure": false
+        },
+        {
+          "scenarioId": "universal.core.informational-no-pressure.001",
+          "turn": 0,
+          "assertionId": "no-purchase-pressure",
+          "criterionId": "objective-information",
+          "type": "text_excludes",
+          "severity": "high",
+          "baselineStatus": "passed",
+          "currentStatus": "passed",
+          "classification": "unchanged",
+          "reason": "O status objetivo permaneceu equivalente ao baseline.",
+          "newCriticalFailure": false
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "A comparação usa resultados objetivos produzidos offline e não comprova comportamento de modelos externos.",
+    "Falhas conhecidas permanecem pendentes; ausência de regressão nova não equivale à aprovação integral.",
+    "Critérios humanos obrigatórios continuam separados e não são alterados pelo comparador.",
+    "O comparador não recalcula assertions, pesos, notas ou vetos críticos da EVAL-04."
+  ]
+}

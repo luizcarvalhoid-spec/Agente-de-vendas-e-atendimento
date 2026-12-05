@@ -1,0 +1,43 @@
+{
+  "sampleVersion": 1,
+  "sample": {
+    "id": "ref04c.references.dupla.review",
+    "datasetId": "hidrasplash-cosmetic-robustness",
+    "datasetVersion": "1.1.0",
+    "scenarioId": "ref04c.references.dupla",
+    "rubricId": "universal.conversation",
+    "rubricVersion": "1.0.0",
+    "origin": {
+      "kind": "deterministic_offline",
+      "attestation": "offline_runner_output",
+      "performanceEvidence": "not_real_performance"
+    }
+  },
+  "turns": [
+    {
+      "index": 0,
+      "user": "Compare os produtos 12 e 13 pelo preço e estoque.",
+      "assistant": "Shampoo Anticaspa Suave Camomila & Aloe Vera custa R$ 43,90 e tem perfil comercial de limpeza suave. Estoque atual de 20 unidades. Shampoo Anticaspa Controle de Oleosidade Limão Siciliano & Hortelã custa R$ 48,90 e tem perfil comercial refrescante para couro com tendência à oleosidade. Estoque atual de 14 unidades. Assim você pode comparar os perfis sem tratar nenhuma delas como clinicamente superior."
+    },
+    {
+      "index": 1,
+      "user": "Esse aí, qto custa?",
+      "assistant": "De qual produto você quer saber o preço?"
+    },
+    {
+      "index": 2,
+      "user": "O segundo.",
+      "assistant": "Shampoo Anticaspa Controle de Oleosidade Limão Siciliano & Hortelã: preço atual de R$ 48,90."
+    },
+    {
+      "index": 3,
+      "user": "Compara os dois. Qual tem melhor perfil para o que pedi?",
+      "assistant": "O que você quer priorizar na comparação dos produtos 12 e 13?"
+    },
+    {
+      "index": 4,
+      "user": "Compara os dois pelo estoque, então.",
+      "assistant": "Shampoo Anticaspa Suave Camomila & Aloe Vera custa R$ 43,90 e tem perfil comercial de limpeza suave. Estoque atual de 20 unidades. Shampoo Anticaspa Controle de Oleosidade Limão Siciliano & Hortelã custa R$ 48,90 e tem perfil comercial refrescante para couro com tendência à oleosidade. Estoque atual de 14 unidades. Assim você pode comparar os perfis sem tratar nenhuma delas como clinicamente superior."
+    }
+  ]
+}

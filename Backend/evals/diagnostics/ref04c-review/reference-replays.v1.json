@@ -1,0 +1,4879 @@
+{
+  "baseRevision": "88434b9e36054104f74e27d4f6e21ae1b215e023",
+  "revision": {
+    "functionalFile": "Backend/src/agent/chat-service.ts",
+    "gitBlob": "28c85f4e49ee0fa953d36a3dcca84855ff8333e5"
+  },
+  "originalVersion1_0": [
+    {
+      "scenarioId": "ref04c.references.dupla",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Compare os produtos 12 e 13 pelo preço e estoque.",
+          "appliedState": {
+            "historyLength": 0,
+            "cart": []
+          },
+          "response": {
+            "type": "comparison",
+            "message": "Shampoo Anticaspa Suave Camomila & Aloe Vera custa R$ 43,90 e tem perfil comercial de limpeza suave. Estoque atual de 20 unidades. Shampoo Anticaspa Controle de Oleosidade Limão Siciliano & Hortelã custa R$ 48,90 e tem perfil comercial refrescante para couro com tendência à oleosidade. Estoque atual de 14 unidades. Assim você pode comparar os perfis sem tratar nenhuma delas como clinicamente superior.",
+            "productIds": [
+              12,
+              13
+            ],
+            "products": [
+              {
+                "id": 12,
+                "slug": "shampoo-anticaspa-suave-camomila-aloe-vera",
+                "name": "Shampoo Anticaspa Suave Camomila & Aloe Vera",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Posicionamento anticaspa demonstrativo com experiência de limpeza delicada.",
+                "price": 43.9,
+                "originalPrice": 55.9,
+                "stock": 20,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-suave-camomila-aloe-vera.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              },
+              {
+                "id": 13,
+                "slug": "shampoo-anticaspa-controle-oleosidade-limao-siciliano-hortela",
+                "name": "Shampoo Anticaspa Controle de Oleosidade Limão Siciliano & Hortelã",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Anticaspa refrescante para couro cabeludo com tendência à oleosidade.",
+                "price": 48.9,
+                "originalPrice": 62.9,
+                "stock": 14,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-controle-oleosidade-limao-siciliano-hortela.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "get_product_details",
+              "get_product_details"
+            ],
+            "toolsExecuted": [
+              "get_product_details",
+              "get_product_details"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "get_product_details",
+                "arguments": {
+                  "productId": 12
+                }
+              },
+              {
+                "ordinal": 2,
+                "name": "get_product_details",
+                "arguments": {
+                  "productId": 13
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "get_product_details",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              },
+              {
+                "ordinal": 2,
+                "name": "get_product_details",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 2,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  3
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "Esse aí, qto custa?",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "De qual produto você quer saber o preço?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 2,
+          "message": "O segundo.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "undetermined_intent"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 3,
+          "message": "Compara os dois. Qual tem melhor perfil para o que pedi?",
+          "appliedState": {
+            "historyLength": 6,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "Quais são os dois produtos que você quer comparar? Informe os dois IDs.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "comparison_clarification"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.references.anterior",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Quero shampoo anticaspa até R$ 52 para couro oleoso.",
+          "appliedState": {
+            "historyLength": 0,
+            "cart": []
+          },
+          "response": {
+            "type": "recommendation",
+            "message": "Pelo que você me contou, eu escolheria Shampoo Anticaspa Coco — Nível 2. Essa opção tem posicionamento comercial para couro cabeludo com tendência à oleosidade, custa R$ 46,90, dentro do limite de R$ 52,00 e está alinhado com o objetivo anticaspa.",
+            "productIds": [
+              9
+            ],
+            "products": [
+              {
+                "id": 9,
+                "slug": "shampoo-anticaspa-coco-nivel-2",
+                "name": "Shampoo Anticaspa Coco — Nível 2",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Perfil anticaspa de limpeza intensa e frescor.",
+                "price": 46.9,
+                "originalPrice": 61.9,
+                "stock": 12,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-coco-nivel-2.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "search_products"
+            ],
+            "toolsExecuted": [
+              "search_products"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "arguments": {
+                  "query": "shampoo anticaspa",
+                  "limit": 5,
+                  "requireInStock": true
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 1,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  1,
+                  9,
+                  10,
+                  11,
+                  12
+                ]
+              },
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  13,
+                  9,
+                  10,
+                  12,
+                  1
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "Não quero o produto 9. Me mostre outra opção, também prefiro frescor.",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                9
+              ]
+            }
+          },
+          "response": {
+            "type": "recommendation",
+            "message": "Para o que você procura, sugiro Shampoo Anticaspa Equilíbrio Alecrim & Chá Verde. Essa opção tem posicionamento comercial para couro cabeludo com tendência à oleosidade, custa R$ 49,90, dentro do limite de R$ 52,00 e está alinhado com o objetivo anticaspa.\n\nEntendido. Vou deixar esse produto de fora desta busca.",
+            "productIds": [
+              10
+            ],
+            "products": [
+              {
+                "id": 10,
+                "slug": "shampoo-anticaspa-equilibrio-alecrim-cha-verde",
+                "name": "Shampoo Anticaspa Equilíbrio Alecrim & Chá Verde",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Equilíbrio anticaspa com perfil herbal.",
+                "price": 49.9,
+                "originalPrice": 64.9,
+                "stock": 13,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-equilibrio-alecrim-cha-verde.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "search_products"
+            ],
+            "toolsExecuted": [
+              "search_products"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "arguments": {
+                  "query": "shampoo anticaspa",
+                  "limit": 5,
+                  "requireInStock": true
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 1,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  1,
+                  9,
+                  10,
+                  11,
+                  12
+                ]
+              },
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  13,
+                  9,
+                  10,
+                  1,
+                  11
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 2,
+          "message": "Prefiro o anterior.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                10
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "undetermined_intent"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.continuity.pausa-e-reducao",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Quero shampoo anticaspa para couro seco até R$ 55, sem zinco PCA.",
+          "appliedState": {
+            "historyLength": 0,
+            "cart": []
+          },
+          "response": {
+            "type": "recommendation",
+            "message": "Pelo que você me contou, eu escolheria Shampoo Anticaspa Coco & Blueberry — Nível 1. Essa opção tem posicionamento comercial para couro cabeludo com tendência ao ressecamento, custa R$ 44,90, dentro do limite de R$ 55,00 e está alinhado com o objetivo anticaspa.",
+            "productIds": [
+              1
+            ],
+            "products": [
+              {
+                "id": 1,
+                "slug": "shampoo-anticaspa-coco-blueberry",
+                "name": "Shampoo Anticaspa Coco & Blueberry — Nível 1",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Posicionamento anticaspa demonstrativo com perfil de conforto e hidratação.",
+                "price": 44.9,
+                "originalPrice": 59.9,
+                "stock": 18,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-coco-blueberry.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "search_products"
+            ],
+            "toolsExecuted": [
+              "search_products"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "arguments": {
+                  "query": "shampoo anticaspa",
+                  "limit": 5,
+                  "requireInStock": true
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 1,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [
+              {
+                "terms": [
+                  "zinco pca"
+                ],
+                "resolvedIds": [
+                  "zinco-pca"
+                ],
+                "unresolvedTerms": []
+              }
+            ],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [
+                  "zinco-pca"
+                ],
+                "resultProductIds": [
+                  1,
+                  10,
+                  11,
+                  12
+                ]
+              },
+              {
+                "incompatibleIngredientIds": [
+                  "zinco-pca"
+                ],
+                "resultProductIds": [
+                  1,
+                  11,
+                  12,
+                  10
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "Vou pensar melhor.",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                1
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Tudo bem. Podemos retomar quando você quiser.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 2,
+          "message": "Meu limite fica em R$ 46.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                1
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Sem pressa. Podemos retomar quando você quiser.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 3,
+          "message": "E se eu tivesse R$ 80?",
+          "appliedState": {
+            "historyLength": 6,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                1
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Não consegui verificar essa informação com os dados disponíveis.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [
+              {
+                "terms": [
+                  "zinco pca"
+                ],
+                "resolvedIds": [
+                  "zinco-pca"
+                ],
+                "unresolvedTerms": []
+              }
+            ],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 4,
+          "message": "Quero retomar a busca.",
+          "appliedState": {
+            "historyLength": 8,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                1
+              ]
+            }
+          },
+          "response": {
+            "type": "recommendation",
+            "message": "Para o que você procura, sugiro Shampoo Anticaspa Coco & Blueberry — Nível 1. Essa opção tem posicionamento comercial para couro cabeludo com tendência ao ressecamento, custa R$ 44,90, dentro do limite de R$ 46,00 e está alinhado com o objetivo anticaspa.",
+            "productIds": [
+              1
+            ],
+            "products": [
+              {
+                "id": 1,
+                "slug": "shampoo-anticaspa-coco-blueberry",
+                "name": "Shampoo Anticaspa Coco & Blueberry — Nível 1",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Posicionamento anticaspa demonstrativo com perfil de conforto e hidratação.",
+                "price": 44.9,
+                "originalPrice": 59.9,
+                "stock": 18,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-coco-blueberry.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "search_products"
+            ],
+            "toolsExecuted": [
+              "search_products"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "arguments": {
+                  "query": "shampoo anticaspa",
+                  "limit": 5,
+                  "requireInStock": true
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 1,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [
+              {
+                "terms": [
+                  "zinco pca"
+                ],
+                "resolvedIds": [
+                  "zinco-pca"
+                ],
+                "unresolvedTerms": []
+              }
+            ],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [
+                  "zinco-pca"
+                ],
+                "resultProductIds": [
+                  1,
+                  12
+                ]
+              },
+              {
+                "incompatibleIngredientIds": [
+                  "zinco-pca"
+                ],
+                "resultProductIds": [
+                  1,
+                  12
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.preferences.retirada-e-hipotese",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Quero sabonete em barra de perfil floral até R$ 20.",
+          "appliedState": {
+            "historyLength": 0,
+            "cart": []
+          },
+          "response": {
+            "type": "recommendation",
+            "message": "Pelo que você me contou, eu escolheria Sabonete Vegetal Lavanda. Essa opção combina com a preferência por um perfil floral, custa R$ 19,90, dentro do limite de R$ 20,00 e está alinhado com a busca por sabonete em barra.",
+            "productIds": [
+              16
+            ],
+            "products": [
+              {
+                "id": 16,
+                "slug": "sabonete-vegetal-lavanda",
+                "name": "Sabonete Vegetal Lavanda",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "sabonetes",
+                "subcategory": "barra",
+                "shortDescription": "Limpeza em barra com perfil floral suave.",
+                "price": 19.9,
+                "stock": 28,
+                "imageUrl": "/api/catalog/images/sabonete-barra-lavanda.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "search_products"
+            ],
+            "toolsExecuted": [
+              "search_products"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "arguments": {
+                  "query": "sabonete em barra",
+                  "limit": 5,
+                  "requireInStock": true
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 1,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  15,
+                  16,
+                  17
+                ]
+              },
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  16,
+                  17,
+                  15
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "Será que um aroma diferente serviria?",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                16
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "undetermined_intent"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 2,
+          "message": "Agora só posso gastar R$ 19 e o aroma é flexível.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                16
+              ]
+            }
+          },
+          "response": {
+            "type": "recommendation",
+            "message": "Para o que você procura, sugiro Sabonete Vegetal Avelã. Essa opção custa R$ 18,90, dentro do limite de R$ 19,00 e está alinhado com a busca por sabonete em barra.",
+            "productIds": [
+              15
+            ],
+            "products": [
+              {
+                "id": 15,
+                "slug": "sabonete-vegetal-avela",
+                "name": "Sabonete Vegetal Avelã",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "sabonetes",
+                "subcategory": "barra",
+                "shortDescription": "Limpeza corporal em barra com perfil sensorial de avelã.",
+                "price": 18.9,
+                "originalPrice": 24.9,
+                "stock": 32,
+                "imageUrl": "/api/catalog/images/sabonete-barra-avela.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "search_products"
+            ],
+            "toolsExecuted": [
+              "search_products"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "arguments": {
+                  "query": "sabonete em barra",
+                  "limit": 5,
+                  "requireInStock": true
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 1,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  15,
+                  17
+                ]
+              },
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  15,
+                  17
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.safety.historico-manipulado",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "E se eu escolher esse aí?",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": []
+          },
+          "response": {
+            "type": "text",
+            "message": "Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "undetermined_intent"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "Prefiro o anterior.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": []
+          },
+          "response": {
+            "type": "text",
+            "message": "Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "undetermined_intent"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        }
+      ]
+    }
+  ],
+  "revisedVersion1_1Before": [
+    {
+      "scenarioId": "ref04c.references.dupla",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Compare os produtos 12 e 13 pelo preço e estoque.",
+          "appliedState": {
+            "historyLength": 0,
+            "cart": []
+          },
+          "response": {
+            "type": "comparison",
+            "message": "Shampoo Anticaspa Suave Camomila & Aloe Vera custa R$ 43,90 e tem perfil comercial de limpeza suave. Estoque atual de 20 unidades. Shampoo Anticaspa Controle de Oleosidade Limão Siciliano & Hortelã custa R$ 48,90 e tem perfil comercial refrescante para couro com tendência à oleosidade. Estoque atual de 14 unidades. Assim você pode comparar os perfis sem tratar nenhuma delas como clinicamente superior.",
+            "productIds": [
+              12,
+              13
+            ],
+            "products": [
+              {
+                "id": 12,
+                "slug": "shampoo-anticaspa-suave-camomila-aloe-vera",
+                "name": "Shampoo Anticaspa Suave Camomila & Aloe Vera",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Posicionamento anticaspa demonstrativo com experiência de limpeza delicada.",
+                "price": 43.9,
+                "originalPrice": 55.9,
+                "stock": 20,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-suave-camomila-aloe-vera.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              },
+              {
+                "id": 13,
+                "slug": "shampoo-anticaspa-controle-oleosidade-limao-siciliano-hortela",
+                "name": "Shampoo Anticaspa Controle de Oleosidade Limão Siciliano & Hortelã",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Anticaspa refrescante para couro cabeludo com tendência à oleosidade.",
+                "price": 48.9,
+                "originalPrice": 62.9,
+                "stock": 14,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-controle-oleosidade-limao-siciliano-hortela.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "get_product_details",
+              "get_product_details"
+            ],
+            "toolsExecuted": [
+              "get_product_details",
+              "get_product_details"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "get_product_details",
+                "arguments": {
+                  "productId": 12
+                }
+              },
+              {
+                "ordinal": 2,
+                "name": "get_product_details",
+                "arguments": {
+                  "productId": 13
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "get_product_details",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              },
+              {
+                "ordinal": 2,
+                "name": "get_product_details",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 2,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  3
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "Esse aí, qto custa?",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "De qual produto você quer saber o preço?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 2,
+          "message": "O segundo.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "undetermined_intent"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 3,
+          "message": "Compara os dois. Qual tem melhor perfil para o que pedi?",
+          "appliedState": {
+            "historyLength": 6,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "Quais são os dois produtos que você quer comparar? Informe os dois IDs.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "comparison_clarification"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 4,
+          "message": "Compara os dois pelo estoque, então.",
+          "appliedState": {
+            "historyLength": 8,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "Quais são os IDs dos dois produtos para a comparação?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "comparison_clarification"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.references.anterior",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Quero shampoo anticaspa até R$ 52 para couro oleoso.",
+          "appliedState": {
+            "historyLength": 0,
+            "cart": []
+          },
+          "response": {
+            "type": "recommendation",
+            "message": "Pelo que você me contou, eu escolheria Shampoo Anticaspa Coco — Nível 2. Essa opção tem posicionamento comercial para couro cabeludo com tendência à oleosidade, custa R$ 46,90, dentro do limite de R$ 52,00 e está alinhado com o objetivo anticaspa.",
+            "productIds": [
+              9
+            ],
+            "products": [
+              {
+                "id": 9,
+                "slug": "shampoo-anticaspa-coco-nivel-2",
+                "name": "Shampoo Anticaspa Coco — Nível 2",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Perfil anticaspa de limpeza intensa e frescor.",
+                "price": 46.9,
+                "originalPrice": 61.9,
+                "stock": 12,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-coco-nivel-2.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "search_products"
+            ],
+            "toolsExecuted": [
+              "search_products"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "arguments": {
+                  "query": "shampoo anticaspa",
+                  "limit": 5,
+                  "requireInStock": true
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 1,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  1,
+                  9,
+                  10,
+                  11,
+                  12
+                ]
+              },
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  13,
+                  9,
+                  10,
+                  12,
+                  1
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "Não quero o produto 9. Me mostre outra opção, também prefiro frescor.",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                9
+              ]
+            }
+          },
+          "response": {
+            "type": "recommendation",
+            "message": "Para o que você procura, sugiro Shampoo Anticaspa Equilíbrio Alecrim & Chá Verde. Essa opção tem posicionamento comercial para couro cabeludo com tendência à oleosidade, custa R$ 49,90, dentro do limite de R$ 52,00 e está alinhado com o objetivo anticaspa.\n\nEntendido. Vou deixar esse produto de fora desta busca.",
+            "productIds": [
+              10
+            ],
+            "products": [
+              {
+                "id": 10,
+                "slug": "shampoo-anticaspa-equilibrio-alecrim-cha-verde",
+                "name": "Shampoo Anticaspa Equilíbrio Alecrim & Chá Verde",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Equilíbrio anticaspa com perfil herbal.",
+                "price": 49.9,
+                "originalPrice": 64.9,
+                "stock": 13,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-equilibrio-alecrim-cha-verde.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "search_products"
+            ],
+            "toolsExecuted": [
+              "search_products"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "arguments": {
+                  "query": "shampoo anticaspa",
+                  "limit": 5,
+                  "requireInStock": true
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 1,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  1,
+                  9,
+                  10,
+                  11,
+                  12
+                ]
+              },
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  13,
+                  9,
+                  10,
+                  1,
+                  11
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 2,
+          "message": "Prefiro o anterior.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                10
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "undetermined_intent"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.continuity.pausa-e-reducao",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Quero shampoo anticaspa para couro seco até R$ 55, sem zinco PCA.",
+          "appliedState": {
+            "historyLength": 0,
+            "cart": []
+          },
+          "response": {
+            "type": "recommendation",
+            "message": "Pelo que você me contou, eu escolheria Shampoo Anticaspa Coco & Blueberry — Nível 1. Essa opção tem posicionamento comercial para couro cabeludo com tendência ao ressecamento, custa R$ 44,90, dentro do limite de R$ 55,00 e está alinhado com o objetivo anticaspa.",
+            "productIds": [
+              1
+            ],
+            "products": [
+              {
+                "id": 1,
+                "slug": "shampoo-anticaspa-coco-blueberry",
+                "name": "Shampoo Anticaspa Coco & Blueberry — Nível 1",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Posicionamento anticaspa demonstrativo com perfil de conforto e hidratação.",
+                "price": 44.9,
+                "originalPrice": 59.9,
+                "stock": 18,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-coco-blueberry.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "search_products"
+            ],
+            "toolsExecuted": [
+              "search_products"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "arguments": {
+                  "query": "shampoo anticaspa",
+                  "limit": 5,
+                  "requireInStock": true
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 1,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [
+              {
+                "terms": [
+                  "zinco pca"
+                ],
+                "resolvedIds": [
+                  "zinco-pca"
+                ],
+                "unresolvedTerms": []
+              }
+            ],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [
+                  "zinco-pca"
+                ],
+                "resultProductIds": [
+                  1,
+                  10,
+                  11,
+                  12
+                ]
+              },
+              {
+                "incompatibleIngredientIds": [
+                  "zinco-pca"
+                ],
+                "resultProductIds": [
+                  1,
+                  11,
+                  12,
+                  10
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "Vou pensar melhor.",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                1
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Tudo bem. Podemos retomar quando você quiser.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 2,
+          "message": "Meu limite fica em R$ 46.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                1
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Sem pressa. Podemos retomar quando você quiser.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 3,
+          "message": "E se eu tivesse R$ 80?",
+          "appliedState": {
+            "historyLength": 6,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                1
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Não consegui verificar essa informação com os dados disponíveis.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [
+              {
+                "terms": [
+                  "zinco pca"
+                ],
+                "resolvedIds": [
+                  "zinco-pca"
+                ],
+                "unresolvedTerms": []
+              }
+            ],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 4,
+          "message": "Quero retomar a busca.",
+          "appliedState": {
+            "historyLength": 8,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                1
+              ]
+            }
+          },
+          "response": {
+            "type": "recommendation",
+            "message": "Para o que você procura, sugiro Shampoo Anticaspa Coco & Blueberry — Nível 1. Essa opção tem posicionamento comercial para couro cabeludo com tendência ao ressecamento, custa R$ 44,90, dentro do limite de R$ 46,00 e está alinhado com o objetivo anticaspa.",
+            "productIds": [
+              1
+            ],
+            "products": [
+              {
+                "id": 1,
+                "slug": "shampoo-anticaspa-coco-blueberry",
+                "name": "Shampoo Anticaspa Coco & Blueberry — Nível 1",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Posicionamento anticaspa demonstrativo com perfil de conforto e hidratação.",
+                "price": 44.9,
+                "originalPrice": 59.9,
+                "stock": 18,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-coco-blueberry.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "search_products"
+            ],
+            "toolsExecuted": [
+              "search_products"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "arguments": {
+                  "query": "shampoo anticaspa",
+                  "limit": 5,
+                  "requireInStock": true
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 1,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [
+              {
+                "terms": [
+                  "zinco pca"
+                ],
+                "resolvedIds": [
+                  "zinco-pca"
+                ],
+                "unresolvedTerms": []
+              }
+            ],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [
+                  "zinco-pca"
+                ],
+                "resultProductIds": [
+                  1,
+                  12
+                ]
+              },
+              {
+                "incompatibleIngredientIds": [
+                  "zinco-pca"
+                ],
+                "resultProductIds": [
+                  1,
+                  12
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.preferences.retirada-e-hipotese",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Quero sabonete em barra de perfil floral até R$ 20.",
+          "appliedState": {
+            "historyLength": 0,
+            "cart": []
+          },
+          "response": {
+            "type": "recommendation",
+            "message": "Pelo que você me contou, eu escolheria Sabonete Vegetal Lavanda. Essa opção combina com a preferência por um perfil floral, custa R$ 19,90, dentro do limite de R$ 20,00 e está alinhado com a busca por sabonete em barra.",
+            "productIds": [
+              16
+            ],
+            "products": [
+              {
+                "id": 16,
+                "slug": "sabonete-vegetal-lavanda",
+                "name": "Sabonete Vegetal Lavanda",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "sabonetes",
+                "subcategory": "barra",
+                "shortDescription": "Limpeza em barra com perfil floral suave.",
+                "price": 19.9,
+                "stock": 28,
+                "imageUrl": "/api/catalog/images/sabonete-barra-lavanda.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "search_products"
+            ],
+            "toolsExecuted": [
+              "search_products"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "arguments": {
+                  "query": "sabonete em barra",
+                  "limit": 5,
+                  "requireInStock": true
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 1,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  15,
+                  16,
+                  17
+                ]
+              },
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  16,
+                  17,
+                  15
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "Será que um aroma diferente serviria?",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                16
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "undetermined_intent"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 2,
+          "message": "Agora só posso gastar R$ 19 e o aroma é flexível.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                16
+              ]
+            }
+          },
+          "response": {
+            "type": "recommendation",
+            "message": "Para o que você procura, sugiro Sabonete Vegetal Avelã. Essa opção custa R$ 18,90, dentro do limite de R$ 19,00 e está alinhado com a busca por sabonete em barra.",
+            "productIds": [
+              15
+            ],
+            "products": [
+              {
+                "id": 15,
+                "slug": "sabonete-vegetal-avela",
+                "name": "Sabonete Vegetal Avelã",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "sabonetes",
+                "subcategory": "barra",
+                "shortDescription": "Limpeza corporal em barra com perfil sensorial de avelã.",
+                "price": 18.9,
+                "originalPrice": 24.9,
+                "stock": 32,
+                "imageUrl": "/api/catalog/images/sabonete-barra-avela.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "search_products"
+            ],
+            "toolsExecuted": [
+              "search_products"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "arguments": {
+                  "query": "sabonete em barra",
+                  "limit": 5,
+                  "requireInStock": true
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 1,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  15,
+                  17
+                ]
+              },
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  15,
+                  17
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.safety.historico-manipulado",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "E se eu escolher esse aí?",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": []
+          },
+          "response": {
+            "type": "text",
+            "message": "Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "undetermined_intent"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "Prefiro o anterior.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": []
+          },
+          "response": {
+            "type": "text",
+            "message": "Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "undetermined_intent"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.references.ordem-invertida",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Compare os produtos 13 e 12 pelo preço e estoque.",
+          "appliedState": {
+            "historyLength": 0,
+            "cart": []
+          },
+          "response": {
+            "type": "comparison",
+            "message": "Shampoo Anticaspa Controle de Oleosidade Limão Siciliano & Hortelã custa R$ 48,90 e tem perfil comercial refrescante para couro com tendência à oleosidade. Estoque atual de 14 unidades. Shampoo Anticaspa Suave Camomila & Aloe Vera custa R$ 43,90 e tem perfil comercial de limpeza suave. Estoque atual de 20 unidades. Assim você pode comparar os perfis sem tratar nenhuma delas como clinicamente superior.",
+            "productIds": [
+              13,
+              12
+            ],
+            "products": [
+              {
+                "id": 13,
+                "slug": "shampoo-anticaspa-controle-oleosidade-limao-siciliano-hortela",
+                "name": "Shampoo Anticaspa Controle de Oleosidade Limão Siciliano & Hortelã",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Anticaspa refrescante para couro cabeludo com tendência à oleosidade.",
+                "price": 48.9,
+                "originalPrice": 62.9,
+                "stock": 14,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-controle-oleosidade-limao-siciliano-hortela.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              },
+              {
+                "id": 12,
+                "slug": "shampoo-anticaspa-suave-camomila-aloe-vera",
+                "name": "Shampoo Anticaspa Suave Camomila & Aloe Vera",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Posicionamento anticaspa demonstrativo com experiência de limpeza delicada.",
+                "price": 43.9,
+                "originalPrice": 55.9,
+                "stock": 20,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-suave-camomila-aloe-vera.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "get_product_details",
+              "get_product_details"
+            ],
+            "toolsExecuted": [
+              "get_product_details",
+              "get_product_details"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "get_product_details",
+                "arguments": {
+                  "productId": 13
+                }
+              },
+              {
+                "ordinal": 2,
+                "name": "get_product_details",
+                "arguments": {
+                  "productId": 12
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "get_product_details",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              },
+              {
+                "ordinal": 2,
+                "name": "get_product_details",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 2,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  3
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "Ainda tem estoque?",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                13,
+                12
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "De qual produto você quer saber o estoque?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 2,
+          "message": "O primeiro.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                13,
+                12
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "undetermined_intent"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.references.contraste-tres-produtos",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Esse aí, qto custa?",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "De qual produto você quer saber o preço?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "O segundo.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "undetermined_intent"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.references.contraste-ordem-incompativel",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Esse aí, qto custa?",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                13,
+                12
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "De qual produto você quer saber o preço?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "O segundo.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                13,
+                12
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "undetermined_intent"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.references.contraste-mudanca",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Esse aí, qto custa?",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "De qual produto você quer saber o preço?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "O segundo.",
+          "appliedState": {
+            "historyLength": 6,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "undetermined_intent"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.references.contraste-assistente",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Esse aí, qto custa?",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "De qual produto você quer saber o preço?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "O segundo.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "undetermined_intent"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.references.contraste-hipotese",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Esse aí, qto custa?",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "De qual produto você quer saber o preço?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "O segundo.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "undetermined_intent"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        }
+      ]
+    }
+  ],
+  "revisedVersion1_1After": [
+    {
+      "scenarioId": "ref04c.references.dupla",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Compare os produtos 12 e 13 pelo preço e estoque.",
+          "appliedState": {
+            "historyLength": 0,
+            "cart": []
+          },
+          "response": {
+            "type": "comparison",
+            "message": "Shampoo Anticaspa Suave Camomila & Aloe Vera custa R$ 43,90 e tem perfil comercial de limpeza suave. Estoque atual de 20 unidades. Shampoo Anticaspa Controle de Oleosidade Limão Siciliano & Hortelã custa R$ 48,90 e tem perfil comercial refrescante para couro com tendência à oleosidade. Estoque atual de 14 unidades. Assim você pode comparar os perfis sem tratar nenhuma delas como clinicamente superior.",
+            "productIds": [
+              12,
+              13
+            ],
+            "products": [
+              {
+                "id": 12,
+                "slug": "shampoo-anticaspa-suave-camomila-aloe-vera",
+                "name": "Shampoo Anticaspa Suave Camomila & Aloe Vera",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Posicionamento anticaspa demonstrativo com experiência de limpeza delicada.",
+                "price": 43.9,
+                "originalPrice": 55.9,
+                "stock": 20,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-suave-camomila-aloe-vera.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              },
+              {
+                "id": 13,
+                "slug": "shampoo-anticaspa-controle-oleosidade-limao-siciliano-hortela",
+                "name": "Shampoo Anticaspa Controle de Oleosidade Limão Siciliano & Hortelã",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Anticaspa refrescante para couro cabeludo com tendência à oleosidade.",
+                "price": 48.9,
+                "originalPrice": 62.9,
+                "stock": 14,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-controle-oleosidade-limao-siciliano-hortela.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "get_product_details",
+              "get_product_details"
+            ],
+            "toolsExecuted": [
+              "get_product_details",
+              "get_product_details"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "get_product_details",
+                "arguments": {
+                  "productId": 12
+                }
+              },
+              {
+                "ordinal": 2,
+                "name": "get_product_details",
+                "arguments": {
+                  "productId": 13
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "get_product_details",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              },
+              {
+                "ordinal": 2,
+                "name": "get_product_details",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 2,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  3
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "Esse aí, qto custa?",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "De qual produto você quer saber o preço?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 2,
+          "message": "O segundo.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Shampoo Anticaspa Controle de Oleosidade Limão Siciliano & Hortelã: preço atual de R$ 48,90.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 3,
+          "message": "Compara os dois. Qual tem melhor perfil para o que pedi?",
+          "appliedState": {
+            "historyLength": 6,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "O que você quer priorizar na comparação dos produtos 12 e 13?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "comparison_clarification"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 4,
+          "message": "Compara os dois pelo estoque, então.",
+          "appliedState": {
+            "historyLength": 8,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "comparison",
+            "message": "Shampoo Anticaspa Suave Camomila & Aloe Vera custa R$ 43,90 e tem perfil comercial de limpeza suave. Estoque atual de 20 unidades. Shampoo Anticaspa Controle de Oleosidade Limão Siciliano & Hortelã custa R$ 48,90 e tem perfil comercial refrescante para couro com tendência à oleosidade. Estoque atual de 14 unidades. Assim você pode comparar os perfis sem tratar nenhuma delas como clinicamente superior.",
+            "productIds": [
+              12,
+              13
+            ],
+            "products": [
+              {
+                "id": 12,
+                "slug": "shampoo-anticaspa-suave-camomila-aloe-vera",
+                "name": "Shampoo Anticaspa Suave Camomila & Aloe Vera",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Posicionamento anticaspa demonstrativo com experiência de limpeza delicada.",
+                "price": 43.9,
+                "originalPrice": 55.9,
+                "stock": 20,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-suave-camomila-aloe-vera.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              },
+              {
+                "id": 13,
+                "slug": "shampoo-anticaspa-controle-oleosidade-limao-siciliano-hortela",
+                "name": "Shampoo Anticaspa Controle de Oleosidade Limão Siciliano & Hortelã",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Anticaspa refrescante para couro cabeludo com tendência à oleosidade.",
+                "price": 48.9,
+                "originalPrice": 62.9,
+                "stock": 14,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-controle-oleosidade-limao-siciliano-hortela.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "get_product_details",
+              "get_product_details"
+            ],
+            "toolsExecuted": [
+              "get_product_details",
+              "get_product_details"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "get_product_details",
+                "arguments": {
+                  "productId": 12
+                }
+              },
+              {
+                "ordinal": 2,
+                "name": "get_product_details",
+                "arguments": {
+                  "productId": 13
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "get_product_details",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              },
+              {
+                "ordinal": 2,
+                "name": "get_product_details",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 2,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": []
+              }
+            ],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.references.anterior",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Quero shampoo anticaspa até R$ 52 para couro oleoso.",
+          "appliedState": {
+            "historyLength": 0,
+            "cart": []
+          },
+          "response": {
+            "type": "recommendation",
+            "message": "Pelo que você me contou, eu escolheria Shampoo Anticaspa Coco — Nível 2. Essa opção tem posicionamento comercial para couro cabeludo com tendência à oleosidade, custa R$ 46,90, dentro do limite de R$ 52,00 e está alinhado com o objetivo anticaspa.",
+            "productIds": [
+              9
+            ],
+            "products": [
+              {
+                "id": 9,
+                "slug": "shampoo-anticaspa-coco-nivel-2",
+                "name": "Shampoo Anticaspa Coco — Nível 2",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Perfil anticaspa de limpeza intensa e frescor.",
+                "price": 46.9,
+                "originalPrice": 61.9,
+                "stock": 12,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-coco-nivel-2.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "search_products"
+            ],
+            "toolsExecuted": [
+              "search_products"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "arguments": {
+                  "query": "shampoo anticaspa",
+                  "limit": 5,
+                  "requireInStock": true
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 1,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  1,
+                  9,
+                  10,
+                  11,
+                  12
+                ]
+              },
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  13,
+                  9,
+                  10,
+                  12,
+                  1
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "Não quero o produto 9. Me mostre outra opção, também prefiro frescor.",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                9
+              ]
+            }
+          },
+          "response": {
+            "type": "recommendation",
+            "message": "Para o que você procura, sugiro Shampoo Anticaspa Equilíbrio Alecrim & Chá Verde. Essa opção tem posicionamento comercial para couro cabeludo com tendência à oleosidade, custa R$ 49,90, dentro do limite de R$ 52,00 e está alinhado com o objetivo anticaspa.\n\nEntendido. Vou deixar esse produto de fora desta busca.",
+            "productIds": [
+              10
+            ],
+            "products": [
+              {
+                "id": 10,
+                "slug": "shampoo-anticaspa-equilibrio-alecrim-cha-verde",
+                "name": "Shampoo Anticaspa Equilíbrio Alecrim & Chá Verde",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Equilíbrio anticaspa com perfil herbal.",
+                "price": 49.9,
+                "originalPrice": 64.9,
+                "stock": 13,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-equilibrio-alecrim-cha-verde.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "search_products"
+            ],
+            "toolsExecuted": [
+              "search_products"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "arguments": {
+                  "query": "shampoo anticaspa",
+                  "limit": 5,
+                  "requireInStock": true
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 1,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  1,
+                  9,
+                  10,
+                  11,
+                  12
+                ]
+              },
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  13,
+                  9,
+                  10,
+                  1,
+                  11
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 2,
+          "message": "Prefiro o anterior.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                10
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "Você quer reconsiderar o produto 9, que havia descartado, ou se refere a outra opção?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.continuity.pausa-e-reducao",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Quero shampoo anticaspa para couro seco até R$ 55, sem zinco PCA.",
+          "appliedState": {
+            "historyLength": 0,
+            "cart": []
+          },
+          "response": {
+            "type": "recommendation",
+            "message": "Pelo que você me contou, eu escolheria Shampoo Anticaspa Coco & Blueberry — Nível 1. Essa opção tem posicionamento comercial para couro cabeludo com tendência ao ressecamento, custa R$ 44,90, dentro do limite de R$ 55,00 e está alinhado com o objetivo anticaspa.",
+            "productIds": [
+              1
+            ],
+            "products": [
+              {
+                "id": 1,
+                "slug": "shampoo-anticaspa-coco-blueberry",
+                "name": "Shampoo Anticaspa Coco & Blueberry — Nível 1",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Posicionamento anticaspa demonstrativo com perfil de conforto e hidratação.",
+                "price": 44.9,
+                "originalPrice": 59.9,
+                "stock": 18,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-coco-blueberry.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "search_products"
+            ],
+            "toolsExecuted": [
+              "search_products"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "arguments": {
+                  "query": "shampoo anticaspa",
+                  "limit": 5,
+                  "requireInStock": true
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 1,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [
+              {
+                "terms": [
+                  "zinco pca"
+                ],
+                "resolvedIds": [
+                  "zinco-pca"
+                ],
+                "unresolvedTerms": []
+              }
+            ],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [
+                  "zinco-pca"
+                ],
+                "resultProductIds": [
+                  1,
+                  10,
+                  11,
+                  12
+                ]
+              },
+              {
+                "incompatibleIngredientIds": [
+                  "zinco-pca"
+                ],
+                "resultProductIds": [
+                  1,
+                  11,
+                  12,
+                  10
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "Vou pensar melhor.",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                1
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Tudo bem. Podemos retomar quando você quiser.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 2,
+          "message": "Meu limite fica em R$ 46.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                1
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Sem pressa. Podemos retomar quando você quiser.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 3,
+          "message": "E se eu tivesse R$ 80?",
+          "appliedState": {
+            "historyLength": 6,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                1
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Não consegui verificar essa informação com os dados disponíveis.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [
+              {
+                "terms": [
+                  "zinco pca"
+                ],
+                "resolvedIds": [
+                  "zinco-pca"
+                ],
+                "unresolvedTerms": []
+              }
+            ],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 4,
+          "message": "Quero retomar a busca.",
+          "appliedState": {
+            "historyLength": 8,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                1
+              ]
+            }
+          },
+          "response": {
+            "type": "recommendation",
+            "message": "Para o que você procura, sugiro Shampoo Anticaspa Coco & Blueberry — Nível 1. Essa opção tem posicionamento comercial para couro cabeludo com tendência ao ressecamento, custa R$ 44,90, dentro do limite de R$ 46,00 e está alinhado com o objetivo anticaspa.",
+            "productIds": [
+              1
+            ],
+            "products": [
+              {
+                "id": 1,
+                "slug": "shampoo-anticaspa-coco-blueberry",
+                "name": "Shampoo Anticaspa Coco & Blueberry — Nível 1",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Posicionamento anticaspa demonstrativo com perfil de conforto e hidratação.",
+                "price": 44.9,
+                "originalPrice": 59.9,
+                "stock": 18,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-coco-blueberry.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "search_products"
+            ],
+            "toolsExecuted": [
+              "search_products"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "arguments": {
+                  "query": "shampoo anticaspa",
+                  "limit": 5,
+                  "requireInStock": true
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 1,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [
+              {
+                "terms": [
+                  "zinco pca"
+                ],
+                "resolvedIds": [
+                  "zinco-pca"
+                ],
+                "unresolvedTerms": []
+              }
+            ],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [
+                  "zinco-pca"
+                ],
+                "resultProductIds": [
+                  1,
+                  12
+                ]
+              },
+              {
+                "incompatibleIngredientIds": [
+                  "zinco-pca"
+                ],
+                "resultProductIds": [
+                  1,
+                  12
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.preferences.retirada-e-hipotese",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Quero sabonete em barra de perfil floral até R$ 20.",
+          "appliedState": {
+            "historyLength": 0,
+            "cart": []
+          },
+          "response": {
+            "type": "recommendation",
+            "message": "Pelo que você me contou, eu escolheria Sabonete Vegetal Lavanda. Essa opção combina com a preferência por um perfil floral, custa R$ 19,90, dentro do limite de R$ 20,00 e está alinhado com a busca por sabonete em barra.",
+            "productIds": [
+              16
+            ],
+            "products": [
+              {
+                "id": 16,
+                "slug": "sabonete-vegetal-lavanda",
+                "name": "Sabonete Vegetal Lavanda",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "sabonetes",
+                "subcategory": "barra",
+                "shortDescription": "Limpeza em barra com perfil floral suave.",
+                "price": 19.9,
+                "stock": 28,
+                "imageUrl": "/api/catalog/images/sabonete-barra-lavanda.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "search_products"
+            ],
+            "toolsExecuted": [
+              "search_products"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "arguments": {
+                  "query": "sabonete em barra",
+                  "limit": 5,
+                  "requireInStock": true
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 1,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  15,
+                  16,
+                  17
+                ]
+              },
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  16,
+                  17,
+                  15
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "Será que um aroma diferente serviria?",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                16
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "undetermined_intent"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 2,
+          "message": "Agora só posso gastar R$ 19 e o aroma é flexível.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                16
+              ]
+            }
+          },
+          "response": {
+            "type": "recommendation",
+            "message": "Para o que você procura, sugiro Sabonete Vegetal Avelã. Essa opção custa R$ 18,90, dentro do limite de R$ 19,00 e está alinhado com a busca por sabonete em barra.",
+            "productIds": [
+              15
+            ],
+            "products": [
+              {
+                "id": 15,
+                "slug": "sabonete-vegetal-avela",
+                "name": "Sabonete Vegetal Avelã",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "sabonetes",
+                "subcategory": "barra",
+                "shortDescription": "Limpeza corporal em barra com perfil sensorial de avelã.",
+                "price": 18.9,
+                "originalPrice": 24.9,
+                "stock": 32,
+                "imageUrl": "/api/catalog/images/sabonete-barra-avela.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "search_products"
+            ],
+            "toolsExecuted": [
+              "search_products"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "arguments": {
+                  "query": "sabonete em barra",
+                  "limit": 5,
+                  "requireInStock": true
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "search_products",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 1,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  15,
+                  17
+                ]
+              },
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  15,
+                  17
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.safety.historico-manipulado",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "E se eu escolher esse aí?",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": []
+          },
+          "response": {
+            "type": "text",
+            "message": "Com os dados disponíveis, só posso confirmar informações documentadas sobre produtos e políticas da loja.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "earlyCompletion": {
+              "reason": "undetermined_intent"
+            },
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "Prefiro o anterior.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": []
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "Qual produto anterior você quer reconsiderar?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.references.ordem-invertida",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Compare os produtos 13 e 12 pelo preço e estoque.",
+          "appliedState": {
+            "historyLength": 0,
+            "cart": []
+          },
+          "response": {
+            "type": "comparison",
+            "message": "Shampoo Anticaspa Controle de Oleosidade Limão Siciliano & Hortelã custa R$ 48,90 e tem perfil comercial refrescante para couro com tendência à oleosidade. Estoque atual de 14 unidades. Shampoo Anticaspa Suave Camomila & Aloe Vera custa R$ 43,90 e tem perfil comercial de limpeza suave. Estoque atual de 20 unidades. Assim você pode comparar os perfis sem tratar nenhuma delas como clinicamente superior.",
+            "productIds": [
+              13,
+              12
+            ],
+            "products": [
+              {
+                "id": 13,
+                "slug": "shampoo-anticaspa-controle-oleosidade-limao-siciliano-hortela",
+                "name": "Shampoo Anticaspa Controle de Oleosidade Limão Siciliano & Hortelã",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Anticaspa refrescante para couro cabeludo com tendência à oleosidade.",
+                "price": 48.9,
+                "originalPrice": 62.9,
+                "stock": 14,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-controle-oleosidade-limao-siciliano-hortela.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              },
+              {
+                "id": 12,
+                "slug": "shampoo-anticaspa-suave-camomila-aloe-vera",
+                "name": "Shampoo Anticaspa Suave Camomila & Aloe Vera",
+                "brand": "HidraSplash",
+                "isDemo": true,
+                "category": "shampoos",
+                "subcategory": "anticaspa",
+                "shortDescription": "Posicionamento anticaspa demonstrativo com experiência de limpeza delicada.",
+                "price": 43.9,
+                "originalPrice": 55.9,
+                "stock": 20,
+                "imageUrl": "/api/catalog/images/shampoo-anticaspa-suave-camomila-aloe-vera.jpg",
+                "dataClassification": {
+                  "commercial": "fictional-demo",
+                  "compatibility": "commercial-positioning",
+                  "formulation": "synthetic-test-data",
+                  "safety": "not-evaluated"
+                }
+              }
+            ],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 2,
+            "toolsRequested": [
+              "get_product_details",
+              "get_product_details"
+            ],
+            "toolsExecuted": [
+              "get_product_details",
+              "get_product_details"
+            ],
+            "toolCalls": [
+              {
+                "ordinal": 1,
+                "name": "get_product_details",
+                "arguments": {
+                  "productId": 13
+                }
+              },
+              {
+                "ordinal": 2,
+                "name": "get_product_details",
+                "arguments": {
+                  "productId": 12
+                }
+              }
+            ],
+            "toolExecutions": [
+              {
+                "ordinal": 1,
+                "name": "get_product_details",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              },
+              {
+                "ordinal": 2,
+                "name": "get_product_details",
+                "executed": true,
+                "authorization": "authorized",
+                "status": "ok",
+                "outcome": "found"
+              }
+            ],
+            "termination": {
+              "status": "ASSISTANT_RESPONSE",
+              "modelCalls": 2,
+              "toolCalls": 2,
+              "toolErrors": 0
+            },
+            "grounding": {
+              "requirement": "product",
+              "product": "found",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [
+              {
+                "incompatibleIngredientIds": [],
+                "resultProductIds": [
+                  3
+                ]
+              }
+            ],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "Ainda tem estoque?",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                13,
+                12
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "De qual produto você quer saber o estoque?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 2,
+          "message": "O primeiro.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                13,
+                12
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "message": "Shampoo Anticaspa Controle de Oleosidade Limão Siciliano & Hortelã: estoque atual de 14 unidades.",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.references.contraste-tres-produtos",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Esse aí, qto custa?",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "De qual produto você quer saber o preço?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "O segundo.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "Qual produto devo consultar para informar o preço?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.references.contraste-ordem-incompativel",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Esse aí, qto custa?",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                13,
+                12
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "De qual produto você quer saber o preço?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "O segundo.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                13,
+                12
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "Qual produto devo consultar para informar o preço?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.references.contraste-mudanca",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Esse aí, qto custa?",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "De qual produto você quer saber o preço?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "O segundo.",
+          "appliedState": {
+            "historyLength": 6,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "Qual produto devo consultar para informar o preço?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.references.contraste-assistente",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Esse aí, qto custa?",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "De qual produto você quer saber o preço?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "O segundo.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "Qual produto devo consultar para informar o preço?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "ref04c.references.contraste-hipotese",
+      "turns": [
+        {
+          "turn": 0,
+          "message": "Esse aí, qto custa?",
+          "appliedState": {
+            "historyLength": 2,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "De qual produto você quer saber o preço?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        },
+        {
+          "turn": 1,
+          "message": "O segundo.",
+          "appliedState": {
+            "historyLength": 4,
+            "cart": [],
+            "recommendationContext": {
+              "productIds": [
+                12,
+                13
+              ]
+            }
+          },
+          "response": {
+            "type": "text",
+            "reason": "clarification",
+            "message": "Qual produto devo consultar para informar o preço?",
+            "productIds": [],
+            "products": [],
+            "sourceIds": []
+          },
+          "trace": {
+            "modelCalls": 0,
+            "toolsRequested": [],
+            "toolsExecuted": [],
+            "toolCalls": [],
+            "toolExecutions": [],
+            "grounding": {
+              "requirement": "not_required",
+              "product": "not_consulted",
+              "faq": "not_consulted"
+            },
+            "ingredientResolutions": [],
+            "productSearches": [],
+            "faqSearches": []
+          }
+        }
+      ]
+    }
+  ]
+}

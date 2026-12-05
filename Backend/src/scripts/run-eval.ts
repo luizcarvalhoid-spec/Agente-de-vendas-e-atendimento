@@ -16,6 +16,7 @@ import {
 interface CliOptions {
   mode: string
   dataset?: string
+  datasetVersion?: string
   scenario?: string
   evaluate: boolean
   reportFormat?: EvalReportFormat
@@ -25,7 +26,7 @@ interface CliOptions {
 
 function usage() {
   return [
-    'Uso: pnpm eval --mode offline --dataset <id> [--scenario <id>] [--evaluate] [--report-format <json|markdown|both> --report-dir <diretório>]',
+    'Uso: pnpm eval --mode offline --dataset <id> [--dataset-version <versão>] [--scenario <id>] [--evaluate] [--report-format <json|markdown|both> --report-dir <diretório>]',
     '',
     `Datasets: ${Object.keys(OFFLINE_EVAL_DATASETS).join(', ')}`,
     '',
@@ -53,6 +54,7 @@ function parseArguments(args: readonly string[]): CliOptions {
     if (
       argument !== '--mode' &&
       argument !== '--dataset' &&
+      argument !== '--dataset-version' &&
       argument !== '--scenario' &&
       argument !== '--report-format' &&
       argument !== '--report-dir'
@@ -66,6 +68,7 @@ function parseArguments(args: readonly string[]): CliOptions {
     index += 1
     if (argument === '--mode') options.mode = value
     if (argument === '--dataset') options.dataset = value
+    if (argument === '--dataset-version') options.datasetVersion = value
     if (argument === '--scenario') options.scenario = value
     if (argument === '--report-format') {
       if (value !== 'json' && value !== 'markdown' && value !== 'both') {
@@ -107,8 +110,11 @@ async function main() {
   }
 
   const loaded = await loadEvalDataset(
-    resolveLocalEvalDataset(options.dataset),
+    resolveLocalEvalDataset(options.dataset, undefined, options.datasetVersion),
   )
+  if (options.datasetVersion !== undefined && loaded.data.dataset.version !== options.datasetVersion) {
+    throw new TypeError('A versão solicitada do dataset offline não está disponível.')
+  }
   const execution = await runOfflineEvalDataset(loaded, {
     ...(options.scenario === undefined
       ? {}

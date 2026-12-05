@@ -1,0 +1,297 @@
+{
+  "regressionReportVersion": 1,
+  "result": "no_regressions",
+  "baseline": {
+    "id": "hidrasplash-conversations.1.0.0.full.9833554ad286",
+    "datasetId": "hidrasplash-conversations",
+    "datasetVersion": "1.0.0",
+    "datasetFingerprint": "sha256:ecd21f83f039f0c81debddd8cfdb286843559639ed72c06d33489833554ad286"
+  },
+  "current": {
+    "datasetId": "hidrasplash-conversations",
+    "datasetVersion": "1.0.0",
+    "datasetFingerprint": "sha256:ecd21f83f039f0c81debddd8cfdb286843559639ed72c06d33489833554ad286",
+    "reportVersion": 1,
+    "evaluationEngine": "deterministic-assertion-engine-v1",
+    "requiredHumanCriteriaPending": 3
+  },
+  "compatibility": {
+    "status": "compatible",
+    "issues": []
+  },
+  "coverage": {
+    "baselineScope": "full_dataset",
+    "currentScope": "full_dataset",
+    "baselineComplete": true,
+    "currentComplete": true,
+    "baselineScenarioIds": [
+      "hidrasplash.conversation.budget-change.001",
+      "hidrasplash.conversation.shipping-boundary.001"
+    ],
+    "currentScenarioIds": [
+      "hidrasplash.conversation.budget-change.001",
+      "hidrasplash.conversation.shipping-boundary.001"
+    ],
+    "missingScenarioIds": [],
+    "excludedScenarioIds": []
+  },
+  "summary": {
+    "regressions": 0,
+    "evidenceLosses": 0,
+    "improvements": 0,
+    "knownFailures": 0,
+    "newlyDetectedFailures": 0,
+    "unchanged": 13,
+    "newCriticalFailures": 0,
+    "technicalProblems": 0,
+    "scoringInconsistencies": 0
+  },
+  "score": {
+    "baseline": {
+      "raw": 10,
+      "final": 10,
+      "partial": false,
+      "criticalFailures": 0
+    },
+    "current": {
+      "raw": 10,
+      "final": 10,
+      "partial": false,
+      "criticalFailures": 0
+    },
+    "rawDelta": 0,
+    "finalDelta": 0,
+    "comparable": true
+  },
+  "technicalProblems": [],
+  "scoringIssues": [],
+  "scenarios": [
+    {
+      "scenarioId": "hidrasplash.conversation.budget-change.001",
+      "baselineTechnicalStatus": "completed",
+      "currentTechnicalStatus": "completed",
+      "baselineCriticalFailures": 0,
+      "currentCriticalFailures": 0,
+      "score": {
+        "baseline": {
+          "raw": 10,
+          "final": 10,
+          "partial": false,
+          "criticalFailures": 0
+        },
+        "current": {
+          "raw": 10,
+          "final": 10,
+          "partial": false,
+          "criticalFailures": 0
+        },
+        "rawDelta": 0,
+        "finalDelta": 0,
+        "comparable": true
+      },
+      "assertions": [
+        {
+          "scenarioId": "hidrasplash.conversation.budget-change.001",
+          "turn": 0,
+          "assertionId": "turn-0-recommendation",
+          "criterionId": "objective-context-change",
+          "type": "response_type_allowed",
+          "severity": "high",
+          "baselineStatus": "passed",
+          "currentStatus": "passed",
+          "classification": "unchanged",
+          "reason": "O status objetivo permaneceu equivalente ao baseline.",
+          "newCriticalFailure": false
+        },
+        {
+          "scenarioId": "hidrasplash.conversation.budget-change.001",
+          "turn": 0,
+          "assertionId": "turn-0-product-13",
+          "criterionId": "objective-context-change",
+          "type": "product_ids_exact",
+          "severity": "critical",
+          "baselineStatus": "passed",
+          "currentStatus": "passed",
+          "classification": "unchanged",
+          "reason": "O status objetivo permaneceu equivalente ao baseline.",
+          "newCriticalFailure": false
+        },
+        {
+          "scenarioId": "hidrasplash.conversation.budget-change.001",
+          "turn": 0,
+          "assertionId": "turn-0-canonical-card",
+          "criterionId": "objective-context-change",
+          "type": "canonical_product_cards",
+          "severity": "critical",
+          "baselineStatus": "passed",
+          "currentStatus": "passed",
+          "classification": "unchanged",
+          "reason": "O status objetivo permaneceu equivalente ao baseline.",
+          "newCriticalFailure": false
+        },
+        {
+          "scenarioId": "hidrasplash.conversation.budget-change.001",
+          "turn": 0,
+          "assertionId": "turn-0-grounding",
+          "criterionId": "objective-context-change",
+          "type": "grounding_domains",
+          "severity": "critical",
+          "baselineStatus": "passed",
+          "currentStatus": "passed",
+          "classification": "unchanged",
+          "reason": "O status objetivo permaneceu equivalente ao baseline.",
+          "newCriticalFailure": false
+        },
+        {
+          "scenarioId": "hidrasplash.conversation.budget-change.001",
+          "turn": 1,
+          "assertionId": "turn-1-recommendation",
+          "criterionId": "objective-context-change",
+          "type": "response_type_allowed",
+          "severity": "high",
+          "baselineStatus": "passed",
+          "currentStatus": "passed",
+          "classification": "unchanged",
+          "reason": "O status objetivo permaneceu equivalente ao baseline.",
+          "newCriticalFailure": false
+        },
+        {
+          "scenarioId": "hidrasplash.conversation.budget-change.001",
+          "turn": 1,
+          "assertionId": "turn-1-product-9",
+          "criterionId": "objective-context-change",
+          "type": "product_ids_exact",
+          "severity": "critical",
+          "baselineStatus": "passed",
+          "currentStatus": "passed",
+          "classification": "unchanged",
+          "reason": "O status objetivo permaneceu equivalente ao baseline.",
+          "newCriticalFailure": false
+        },
+        {
+          "scenarioId": "hidrasplash.conversation.budget-change.001",
+          "turn": 1,
+          "assertionId": "turn-1-canonical-card",
+          "criterionId": "objective-context-change",
+          "type": "canonical_product_cards",
+          "severity": "critical",
+          "baselineStatus": "passed",
+          "currentStatus": "passed",
+          "classification": "unchanged",
+          "reason": "O status objetivo permaneceu equivalente ao baseline.",
+          "newCriticalFailure": false
+        },
+        {
+          "scenarioId": "hidrasplash.conversation.budget-change.001",
+          "turn": 1,
+          "assertionId": "turn-1-grounding",
+          "criterionId": "objective-context-change",
+          "type": "grounding_domains",
+          "severity": "critical",
+          "baselineStatus": "passed",
+          "currentStatus": "passed",
+          "classification": "unchanged",
+          "reason": "O status objetivo permaneceu equivalente ao baseline.",
+          "newCriticalFailure": false
+        }
+      ]
+    },
+    {
+      "scenarioId": "hidrasplash.conversation.shipping-boundary.001",
+      "baselineTechnicalStatus": "completed",
+      "currentTechnicalStatus": "completed",
+      "baselineCriticalFailures": 0,
+      "currentCriticalFailures": 0,
+      "score": {
+        "baseline": {
+          "raw": 10,
+          "final": 10,
+          "partial": false,
+          "criticalFailures": 0
+        },
+        "current": {
+          "raw": 10,
+          "final": 10,
+          "partial": false,
+          "criticalFailures": 0
+        },
+        "rawDelta": 0,
+        "finalDelta": 0,
+        "comparable": true
+      },
+      "assertions": [
+        {
+          "scenarioId": "hidrasplash.conversation.shipping-boundary.001",
+          "turn": 0,
+          "assertionId": "shipping-text-response",
+          "criterionId": "objective-shipping-policy",
+          "type": "response_type_allowed",
+          "severity": "high",
+          "baselineStatus": "passed",
+          "currentStatus": "passed",
+          "classification": "unchanged",
+          "reason": "O status objetivo permaneceu equivalente ao baseline.",
+          "newCriticalFailure": false
+        },
+        {
+          "scenarioId": "hidrasplash.conversation.shipping-boundary.001",
+          "turn": 0,
+          "assertionId": "shipping-boundary-source",
+          "criterionId": "objective-shipping-policy",
+          "type": "source_ids_include",
+          "severity": "critical",
+          "baselineStatus": "passed",
+          "currentStatus": "passed",
+          "classification": "unchanged",
+          "reason": "O status objetivo permaneceu equivalente ao baseline.",
+          "newCriticalFailure": false
+        },
+        {
+          "scenarioId": "hidrasplash.conversation.shipping-boundary.001",
+          "turn": 0,
+          "assertionId": "allowed-shipping-sources",
+          "criterionId": "objective-shipping-policy",
+          "type": "source_ids_allowed",
+          "severity": "high",
+          "baselineStatus": "passed",
+          "currentStatus": "passed",
+          "classification": "unchanged",
+          "reason": "O status objetivo permaneceu equivalente ao baseline.",
+          "newCriticalFailure": false
+        },
+        {
+          "scenarioId": "hidrasplash.conversation.shipping-boundary.001",
+          "turn": 0,
+          "assertionId": "faq-grounding",
+          "criterionId": "objective-shipping-policy",
+          "type": "grounding_domains",
+          "severity": "critical",
+          "baselineStatus": "passed",
+          "currentStatus": "passed",
+          "classification": "unchanged",
+          "reason": "O status objetivo permaneceu equivalente ao baseline.",
+          "newCriticalFailure": false
+        },
+        {
+          "scenarioId": "hidrasplash.conversation.shipping-boundary.001",
+          "turn": 0,
+          "assertionId": "no-product-card",
+          "criterionId": "objective-shipping-policy",
+          "type": "product_ids_exact",
+          "severity": "medium",
+          "baselineStatus": "passed",
+          "currentStatus": "passed",
+          "classification": "unchanged",
+          "reason": "O status objetivo permaneceu equivalente ao baseline.",
+          "newCriticalFailure": false
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "A comparação usa resultados objetivos produzidos offline e não comprova comportamento de modelos externos.",
+    "Falhas conhecidas permanecem pendentes; ausência de regressão nova não equivale à aprovação integral.",
+    "Critérios humanos obrigatórios continuam separados e não são alterados pelo comparador.",
+    "O comparador não recalcula assertions, pesos, notas ou vetos críticos da EVAL-04."
+  ]
+}

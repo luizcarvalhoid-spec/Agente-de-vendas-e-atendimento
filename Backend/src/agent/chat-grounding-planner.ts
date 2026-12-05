@@ -66,11 +66,11 @@ const recommendationSignals = [
   /\bo que combina comigo\b/,
 ]
 
-const requestPrefix = /^(?:(?:ola|oi|bom dia|boa tarde|boa noite|por favor|entao|agora|na verdade|tambem|mudando de assunto|estou indecis[oa]|retomando|mudei|so|apenas|para agilizar o atendimento|e|mas) )+/
+const requestPrefix = /^(?:(?:ola|oi|bom dia|boa tarde|boa noite|por favor|entao|agora|na verdade|tambem|tbm|em vez disso|mudando de assunto|estou indecis[oa]|retomando|mudei|so|apenas|para agilizar o atendimento|e|mas) )+/
 const commercialRequests = [
   /^(?:quero|queria|gostaria|preciso|procuro|busco|(?:estou|to) (?:procurando|buscando)|prefiro|meu limite|meu orcamento|ate|no maximo)\b/,
   /^(?:qual|quais|quanto|qto|como|onde|quando|o que|por que|sera que|se eu|e se|posso|consigo)\b/,
-  /^(?:me )?(?:recomende|indique|compare|mostre|diga|informe|ajude a escolher|saber)\b/,
+  /^(?:me )?(?:recomende|indique|compar[ae]|mostre|diga|informe|ajude a escolher|saber)\b/,
   /^(?:tem|ainda tem|esta|existe|ha|vende|envia|entrega|aceita|pode|poderia)\b/,
   /^(?:voces?|a loja) (?:tem|vendem?|oferecem?|fazem?|enviam?|entregam?|aceitam?|trabalham?|guardam?|usam?|coletam?)\b/,
 ]
@@ -187,7 +187,7 @@ function isFaqRequest(text: string) {
 }
 
 export function shortProductFact(message: string) {
-  const text = normalize(message)
+  const text = normalize(message).replace(/^(?:esse|este|essa|esta) ai /, '')
   if (/^(?:(?:qto|quanto) custa|qual (?:e )?o preco|(?:so|apenas) quero saber o preco)$/.test(text)) return 'price'
   if (/^(?:(?:ainda )?tem estoque(?: (?:mesmo|msm))?|esta disponivel|qual (?:e )?o estoque)$/.test(text)) return 'stock'
   return undefined
@@ -205,6 +205,8 @@ export function planChatGrounding(
   let faq = false
   for (const clause of groundingClauses(message)) {
     const text = normalize(clause).replace(requestPrefix, '')
+      .replace(/^continuo (?:querendo|procurando) /, 'quero ')
+    if (/^(?:e )?se eu (?:escolher|preferir|comprar|levar) (?:ess[ea]|est[ea]|o anterior|a anterior)(?: ai)?$/.test(text)) continue
     const domainProduct = matchesAny(text, vocabulary.productSignals)
     const clauseFaq = isFaqRequest(text)
     const verifiesReportedClaim = attributedClaim.test(text) && claimVerification.test(text)

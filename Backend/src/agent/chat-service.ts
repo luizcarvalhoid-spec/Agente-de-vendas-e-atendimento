@@ -39,10 +39,13 @@ import {
   clarificationReply,
   explicitRejectedProductIds,
   historicalUserMessages,
+  hypotheticalBudgetAmount,
   interpretCustomerNeeds,
   matchesClarificationQuestion,
   needValue,
   normalize,
+  prefersPreviousProduct,
+  reconsiderationQuestion,
   shortBudgetAnswer,
   shortProductAnswer,
   type CustomerNeeds,
@@ -424,26 +427,6 @@ function resolveReferenceFollowUp(request: ChatRequest, catalog: CatalogReposito
     if (!previous.attempted || previous.ids.length === count || clarificationReply(original) === 'ended') break
   }
   return undefined
-}
-
-function rejectedAlternativeReference(
-  request: ChatRequest,
-  needs: HidrasplashNeeds,
-  catalog: CatalogRepository,
-) {
-  if (needs.context.unresolvedRejection) return undefined
-  const history = needs.context.history
-  const rejection = history.at(-2)
-  const alternative = history.at(-1)
-  if (rejection?.role !== 'user' || alternative?.role !== 'assistant' ||
-      !readObjections([normalize(rejection.content)]).alternative) return undefined
-  const rejectedIds = explicitRejectedProductIds(rejection.content)
-  const [id] = rejectedIds
-  if (rejectedIds.size !== 1 || id === undefined || !needs.exclusions.inferred.includes(id)) return undefined
-  const latest = recommendationSubject(alternative.content, catalog.listAll())
-  if (latest === undefined || latest === id ||
-      needs.context.recommendationIds.some((productId) => productId !== latest)) return undefined
-  return catalog.findById(id)?.id
 }
 
 function currentProductFactResponse(catalog: CatalogRepository, id: number, requestId: string, fact: 'price' | 'stock'): ChatResponse | undefined {
@@ -1058,13 +1041,49 @@ export function createChatService(
       const { plan, objection } = needs
       const { primary, cheaper, cheaperRequest, topics, alternative } = objection.interpretation
       if (objection.action === 'stop') return textResponse(language.reply('stop'))
+      const information = objection.information[0]
+      if (information === request.message) {
+        const hypothetical = hypotheticalBudgetAmount(information)
+        if (hypothetical !== undefined) {
+          const amount = needValue(needs.budget)
+          const limit = amount !== undefined && !needs.context.budgetEvidenceMissing
+            ? ' O limite continua em ' + formatCommercialCents(Math.round(amount * 100)) + '.'
+            : ' O limite atual ainda precisa de confirmação.'
+          return textResponse(formatCommercialCents(Math.round(hypothetical * 100)) + ' é uma hipótese.' +
+            limit + (needs.context.paused ? ' A busca segue pausada.' : ''))
+        }
+        if (hidrasplashCustomerDomain.isScentHypothesis(information)) {
+          const floral = needs.domain.preferences.rationalePreferences.some(({ value }) => value === 'floral')
+          return textResponse('Podemos considerar um aroma diferente se você quiser.' +
+            (floral ? ' Por enquanto, mantenho o perfil floral como sua preferência.' : ''))
+        }
+      }
+      const reconsideration = needs.exclusions.reconsideration
+      if (reconsideration?.kind === 'confirmed') {
+        return textResponse('Vou voltar a considerar o produto ' + reconsideration.productId +
+          ' nas próximas buscas, dentro das suas condições.')
+      }
+      if (reconsideration?.kind === 'kept' || reconsideration?.kind === 'delegated') {
+        return textResponse('O produto ' + reconsideration.productId + ' continua fora desta busca.' +
+          (reconsideration.kind === 'delegated' ? ' Posso escolher entre as opções elegíveis quando você quiser continuar.' : ''))
+      }
+      if (reconsideration?.kind === 'other' || reconsideration?.kind === 'needs_id') {
+        return clarify({ action: 'ask', issue: {
+          reason: 'reconsider_rejection', priority: 'ambiguity', attribute: 'product',
+          question: reconsideration.kind === 'other'
+            ? 'Qual era a outra opção? Para reconsiderar um produto descartado, diga “Quero reconsiderar o produto” seguido do ID.'
+            : 'Qual produto descartado você quer reconsiderar? Diga “Quero reconsiderar o produto” seguido do ID.',
+          limitation: 'Preciso confirmar qual produto você quer reconsiderar.',
+        } })
+      }
       if (objection.action === 'pause') return textResponse(language.reply('pause'))
-      if (/^prefiro (?:o|a) anterior[.!]?$/.test(normalize(request.message))) {
-        const reconsidered = rejectedAlternativeReference(request, needs, options.catalog)
+      if (prefersPreviousProduct(request.message)) {
+        const candidate = needs.exclusions.reconsiderationCandidate
+        const reconsidered = candidate === undefined ? undefined : options.catalog.findById(candidate)?.id
         return clarify({ action: 'ask', issue: {
           reason: 'reconsider_rejection', priority: 'ambiguity', attribute: 'product',
           question: reconsidered === undefined ? 'Qual produto anterior você quer reconsiderar?' :
-            'Você quer reconsiderar o produto ' + reconsidered + ', que havia descartado, ou se refere a outra opção?',
+            reconsiderationQuestion(reconsidered),
           limitation: 'Preciso confirmar a referência antes de alterar a busca.',
         } })
       }

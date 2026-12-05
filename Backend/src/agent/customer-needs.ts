@@ -139,6 +139,8 @@ export interface CustomerNeeds<Needs extends DomainNeeds> {
   readonly exclusions: {
     readonly declared: readonly number[]
     readonly inferred: readonly number[]
+    readonly reconsideration?: ReconsiderationReply
+    readonly reconsiderationCandidate?: number
   }
   readonly context: {
     readonly interrupted: boolean
@@ -182,6 +184,16 @@ function budgetAmount(value?: string) {
   const text = value?.trim()
   if (!text || !/^\d{1,6}(?:[.,]\d{1,2})?$/.test(text)) return undefined
   return chatPreferencesSchema.shape.maxPrice.safeParse(Number(text.replace(',', '.'))).data
+}
+
+const hypotheticalBudget = new RegExp(
+  '^(?:e )?se eu (?:tivesse|pudesse (?:gastar|pagar))(?: ate| no maximo)? ' +
+  '(?<currency>r\\$ *)?(?<amount>' + budgetNumber.source + ')(?<reais> reais)?[.!?]?$',
+)
+
+export function hypotheticalBudgetAmount(information: string) {
+  const value = normalize(information).match(hypotheticalBudget)?.groups
+  return value?.currency || value?.reais ? budgetAmount(value.amount) : undefined
 }
 
 function lowestBudget(...ceilings: (number | undefined)[]) {
@@ -604,7 +616,7 @@ function preserveHistoricalRecommendationIntent(
 export function explicitRejectedProductIds(message: string) {
   const normalized = normalize(message)
   const patterns = [
-    /\b(?:nao\s+(?:quero|considere|use)|sem)\s+(?:mais\s+)?(?:o\s+)?produto\s+(?:id\s*)?(\d{1,6})\b/g,
+    /\b(?:nao\s+(?:quero|considere|use)|sem|continuo\s+sem\s+querer)\s+(?:mais\s+)?(?:o\s+)?produto\s+(?:id\s*)?(\d{1,6})\b/g,
     /\bnao\s+gostei\s+(?:mais\s+)?do\s+produto\s+(?:id\s*)?(\d{1,6})\b/g,
     /\bnao\s+recomende\s+(?:mais\s+)?(?:o\s+)?produto\s+(?:id\s*)?(\d{1,6})\b/g,
   ]
@@ -638,6 +650,66 @@ function answeredRejectionQuestion(previous: CustomerNeedsRequest['history'][num
     matchesClarificationQuestion(previous.content, rejectedProductQuestion)
 }
 
+type ReconsiderationReply =
+  | { readonly kind: 'confirmed' | 'kept' | 'other' | 'delegated'; readonly productId: number }
+  | { readonly kind: 'needs_id' }
+
+export function prefersPreviousProduct(message: string) {
+  return /^prefiro (?:o|a) anterior[.!]?$/.test(normalize(message))
+}
+
+export function reconsiderationQuestion(id: number) {
+  return 'Você quer reconsiderar o produto ' + id + ', que havia descartado, ou se refere a outra opção?'
+}
+
+function rejectedBeforeAlternative(
+  history: CustomerNeedsRequest['history'],
+  resolveReference?: (message: string) => number | undefined,
+) {
+  const user = history.at(-2)
+  const answer = history.at(-1)
+  if (user?.role !== 'user' || answer?.role !== 'assistant' ||
+      !readObjections([normalize(user.content)]).alternative) return undefined
+  const prior = history.at(-4)
+  const ids = explicitRejectedProductIds(user.content)
+  const [rejectedId, ...others] = ids.size === 0 && prior?.role === 'user'
+    ? explicitRejectedProductIds(prior.content) : ids
+  if (rejectedId === undefined || others.length > 0) return undefined
+  const alternativeId = resolveReference?.(answer.content)
+  return alternativeId !== undefined && alternativeId !== rejectedId ? { rejectedId, alternativeId } : undefined
+}
+
+function reconsiderationReply(
+  statement: string,
+  history: CustomerNeedsRequest['history'],
+  rejected: ReadonlySet<number>,
+  resolveReference?: (message: string) => number | undefined,
+): ReconsiderationReply | undefined {
+  const text = normalize(statement)
+  const named = /^(?:sim[, ]+)?quero reconsiderar (?:o )?produto (?:id )?(\d{1,6})[.!]?$/.exec(text)?.[1]
+  if (named !== undefined) {
+    const productId = Number(named)
+    return rejected.has(productId) ? { kind: 'confirmed', productId } : { kind: 'needs_id' }
+  }
+  const refersToRejected = /^sim[, ]+(?:aquele|aquela|o produto) que descartei[.!]?$/.test(text)
+  const previousUser = history.at(-2)
+  const question = history.at(-1)
+  if (previousUser?.role === 'user' && prefersPreviousProduct(previousUser.content) && question?.role === 'assistant') {
+    const candidate = rejectedBeforeAlternative(history.slice(0, -2), resolveReference)
+    const productId = candidate?.rejectedId
+    if (productId !== undefined && rejected.has(productId) &&
+        matchesClarificationQuestion(question.content, reconsiderationQuestion(productId))) {
+      if (refersToRejected) return { kind: 'confirmed', productId }
+      if (/^nao[, ]+continuo sem querer (?:o )?produto (?:id )?\d+[.!]?$/.test(text) ||
+          /^nao[.!]?$/.test(text)) return { kind: 'kept', productId }
+      if (/^nao[, ]+(?:eu )?estava falando de outra opcao[.!]?$/.test(text)) return { kind: 'other', productId }
+      if (clarificationReply(statement) === 'delegated') return { kind: 'delegated', productId }
+      if (/^sim[.!?]?$/.test(text)) return { kind: 'needs_id' }
+    }
+  }
+  return refersToRejected ? { kind: 'needs_id' } : undefined
+}
+
 function resolveRejectedProducts(
   statement: string,
   history: CustomerNeedsRequest['history'],
@@ -651,6 +723,8 @@ function resolveRejectedProducts(
   for (let index = 0; index < history.length; index += 1) {
     const entry = history[index]
     if (entry?.role !== 'user') continue
+    const reconsideration = reconsiderationReply(entry.content, history.slice(0, index), inferred, resolveReference)
+    if (reconsideration?.kind === 'confirmed') inferred.delete(reconsideration.productId)
     const ids = explicitRejectedProductIds(entry.content)
     const previous = history[index - 1]
     const followsKnownRejection = lastRejectionEstablished
@@ -681,6 +755,12 @@ function resolveRejectedProducts(
     }
     if (!rejectsReference(entry.content) || unresolvedRejection) lastRejectionEstablished = false
   }
+  const reconsideration = reconsiderationReply(statement, history, inferred, resolveReference)
+  if (reconsideration?.kind === 'confirmed') inferred.delete(reconsideration.productId)
+  const candidate = prefersPreviousProduct(statement) && !unresolvedRejection
+    ? rejectedBeforeAlternative(history, resolveReference) : undefined
+  const reconsiderationCandidate = candidate && inferred.has(candidate.rejectedId) &&
+    recommendationIds.every((id) => id === candidate.alternativeId) ? candidate.rejectedId : undefined
   const declared = explicitRejectedProductIds(statement)
   const previous = history.at(-1)
   if (unresolvedRejection && answeredRejectionQuestion(previous)) {
@@ -702,6 +782,8 @@ function resolveRejectedProducts(
     declared: [...declared],
     inferred: [...inferred].filter((id) => !declared.has(id)),
     unresolvedRejection,
+    ...(reconsideration ? { reconsideration } : {}),
+    ...(reconsiderationCandidate === undefined ? {} : { reconsiderationCandidate }),
   }
 }
 
@@ -780,7 +862,7 @@ export function interpretCustomerNeeds<Preferences extends BudgetPreference, Nee
     : structuredBudget !== undefined || statedLimit !== undefined
       ? needFrom(structuredBudget ?? statedLimit)
       : currentBudget.revoked ? { origin: 'absent' } : historicalBudget
-  const { declared, inferred, unresolvedRejection } =
+  const { unresolvedRejection, ...exclusions } =
     resolveRejectedProducts(statement, history, changedGoal, recommendationIds, resolveReference)
 
   const intent = plan.presentationIntent === 'text'
@@ -799,7 +881,7 @@ export function interpretCustomerNeeds<Preferences extends BudgetPreference, Nee
     plan,
     budget,
     objection: { interpretation: objections, action: objectionAction, information },
-    exclusions: { declared, inferred },
+    exclusions,
     context: {
       interrupted, paused, rejectionHeld, changedGoal, unresolvedRejection, recommendationIds, history,
       budgetAnswerConfirmed: statement !== declaredStatement,

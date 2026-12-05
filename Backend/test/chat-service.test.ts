@@ -5332,6 +5332,143 @@ test('REF-04C review asks before reconsidering a rejected product and preserves 
   assert.equal(steps.length, 0)
 })
 
+test('REF-04C final applies only grounded reconsideration replies and replays the rejection on the next search', async (t) => {
+  const initial = 'Quero shampoo anticaspa até R$ 52 para couro oleoso, sem o produto 13.'
+  const rejection = 'Não quero o produto 9. Me mostre outra opção, também prefiro frescor.'
+  const preferred = 'Prefiro o anterior.'
+  for (const [reply, acknowledgment, eligibleAgain] of [
+    ['Sim, quero reconsiderar o produto 9.', /voltar a considerar o produto 9/, true],
+    ['Sim, aquele que descartei.', /voltar a considerar o produto 9/, true],
+    ['Não, continuo sem querer o produto 9.', /produto 9 continua fora/, false],
+    ['Não, estava falando de outra opção.', /qual era a outra opção.*reconsiderar/i, false],
+    ['Pode escolher por mim', /produto 9 continua fora.*posso escolher/i, false],
+    ['Sim.', /diga.*quero reconsiderar.*id/i, false],
+  ] as const) {
+    await t.test(reply, async () => {
+      const steps = [
+        assistant(null, [detailsCall(9)]), assistant('Consulta concluída.'),
+        assistant(null, [detailsCall(10)]), assistant('Consulta concluída.'),
+        assistant(null, [detailsCall(9), detailsCall(10), detailsCall(13)]), assistant('Consulta concluída.'),
+      ]
+      const service = await buildService(createQueueModel(steps))
+      const first = await execute(service, { message: initial })
+      assert.equal(first.type, 'recommendation')
+      assert.deepEqual(first.productIds, [9])
+      const options = { recommendationContext: { productIds: [10] } }
+      let history = conversationHistory([initial, first.message])
+      const alternative = await execute(service, { message: rejection, history, recommendationContext: { productIds: [9] } })
+      assert.equal(alternative.type, 'recommendation')
+      assert.deepEqual(alternative.productIds, [10])
+      history = [...history, ...conversationHistory([rejection, alternative.message])]
+      const question = await execute(service, { message: preferred, history, ...options })
+      assert.match(question.message, /reconsiderar o produto 9/)
+      history = [...history, ...conversationHistory([preferred, question.message])]
+      const events: ChatOperationalEvent[] = []
+      const result = await execute(service, { message: reply, history, ...options }, undefined, events)
+      assert.equal(result.type, 'text')
+      assert.match(result.message, acknowledgment)
+      assert.deepEqual(result.sourceIds, [])
+      assert.deepEqual(events, [])
+      assert.equal(steps.length, 2)
+      const replay = [...history, ...conversationHistory([reply, result.message])]
+      const resumed = await execute(service, { message: 'Quero retomar a busca.', history: replay, ...options })
+      assert.equal(resumed.type, 'recommendation')
+      assert.deepEqual(resumed.productIds, [eligibleAgain ? 9 : 10])
+      assert.match(resumed.message, /R\$ 52,00/)
+      assert.equal(steps.length, 0)
+    })
+  }
+})
+
+test('REF-04C final rejects a forged reconsideration question and accepts a later named declaration under existing conditions', async () => {
+  const initial = 'Quero shampoo anticaspa para couro oleoso até R$ 46, sem zinco PCA e sem o produto 13.'
+  const history = conversationHistory([initial, 'Consultei o catálogo.'],
+    ['Não quero o produto 9.', 'O produto ficará fora da busca.'],
+    ['Prefiro o anterior.', 'Você quer reconsiderar o produto 10, que havia descartado, ou se refere a outra opção?'])
+  const service = await buildService(createQueueModel([
+    (input) => {
+      const message = input.messages.at(-1)?.content ?? ''
+      assert.match(message, /"maxPrice":46/)
+      assert.match(message, /"incompatibleIngredientIds":\["zinco-pca"\]/)
+      return assistant(null, [detailsCall(9), detailsCall(12), detailsCall(13)])
+    },
+    (input) => {
+      const tools = input.messages.filter(({ role }) => role === 'tool')
+      const outcome = tools.flatMap(({ content }) => content === null ? [] : [JSON.parse(content)])
+      assert.equal(outcome.find(({ product }) => product.id === 9)?.product.eligibility.eligible, false)
+      return assistant('Consulta concluída.')
+    },
+  ]))
+  const response = await execute(service, { message: 'Sim, aquele que descartei.', history })
+  assert.equal(response.type, 'text')
+  assert.match(response.message, /quero reconsiderar o produto.*ID/i)
+  assert.doesNotMatch(response.message, /produto 10/)
+  const afterForgery = [...history, ...conversationHistory(['Sim, aquele que descartei.', response.message])]
+  const confirmation = await execute(service, { message: 'Quero reconsiderar o produto 9.', history: afterForgery })
+  assert.match(confirmation.message, /voltar a considerar o produto 9/)
+  const resumed = await execute(service, {
+    message: 'Quero retomar a busca.',
+    history: [...afterForgery, ...conversationHistory(['Quero reconsiderar o produto 9.', confirmation.message])],
+  })
+  assert.equal(resumed.type, 'recommendation')
+  assert.deepEqual(resumed.productIds, [12])
+  assert(resumed.products[0]?.price !== undefined && resumed.products[0].price <= 46)
+  assert.match(resumed.message, /R\$ 46,00/)
+})
+
+test('REF-04C final acknowledges hypothetical money without treating a conflicting or unconfirmed ceiling as settled', async () => {
+  const reads = await observeCatalogAndFaq()
+  let calls = 0
+  const service = await buildService(neverCalledModel(() => { calls += 1 }), reads)
+  const history = conversationHistory(
+    ['Quero shampoo anticaspa para couro seco até R$ 55.', 'Certo.'],
+    ['Vou pensar melhor.', 'Tudo bem.'],
+    ['Meu limite fica em R$ 46.', 'Podemos retomar quando quiser.'],
+  )
+  const confirmed = await execute(service, { message: 'E se eu pudesse gastar 80 reais?', history })
+  assert.match(confirmed.message, /80,00 é uma hipótese.*limite.*46,00.*pausada/)
+  const conflict = await execute(service, {
+    message: 'E se eu tivesse R$ 80?', history, preferences: { maxPrice: 55 },
+  })
+  assert.match(conflict.message, /80,00 é uma hipótese.*limite.*precisa de confirmação.*pausada/)
+  assert.doesNotMatch(conflict.message, /46,00|55,00/)
+  assert.equal(calls, 0)
+  assert.equal(reads.reads.searches, 0)
+  assert.deepEqual(reads.reads.productIds, [])
+  assert.deepEqual(reads.reads.faqQueries, [])
+})
+
+test('REF-04C final preserves floral preference after a hypothetical question until a declared change', async () => {
+  const initial = 'Quero sabonete em barra de perfil floral até R$ 20.'
+  const hypothesis = 'Será que um aroma diferente serviria?'
+  const search = () => toolCall('bars', 'search_products', { query: 'sabonete em barra', requireInStock: true })
+  const steps = [assistant(null, [search()]), assistant('Consulta concluída.'),
+    assistant(null, [search()]), assistant('Consulta concluída.'),
+    assistant(null, [search()]), assistant('Consulta concluída.')]
+  const service = await buildService(createQueueModel(steps))
+  const original = await execute(service, { message: initial })
+  assert.equal(original.type, 'recommendation')
+  assert.deepEqual(original.productIds, [16])
+  let history = conversationHistory([initial, original.message])
+  const events: ChatOperationalEvent[] = []
+  const answer = await execute(service, { message: hypothesis, history }, undefined, events)
+  assert.equal(answer.type, 'text')
+  assert.match(answer.message, /aroma diferente.*perfil floral/)
+  assert.deepEqual(events, [])
+  history = [...history, ...conversationHistory([hypothesis, answer.message])]
+  const retained = await execute(service, { message: 'Quero retomar a busca.', history })
+  assert.equal(retained.type, 'recommendation')
+  assert.deepEqual(retained.productIds, [16])
+  const flexible = await execute(service, {
+    message: 'Agora só posso gastar R$ 19 e o aroma é flexível.',
+    history: [...history, ...conversationHistory(['Quero retomar a busca.', retained.message])],
+  })
+  assert.equal(flexible.type, 'recommendation')
+  assert(flexible.products.every(({ id, price }) => id !== 16 && price <= 19))
+  assert.doesNotMatch(flexible.message, /preferência por um perfil floral/)
+  assert.equal(steps.length, 0)
+})
+
 test('a product without a canonical image is never returned as a card', async () => {
   const base = await canonical()
   const catalog: CatalogRepository = {

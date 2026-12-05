@@ -153,3 +153,49 @@ Passaram os 452 testes focados de referências, histórico, continuidade, autori
 pnpm eval --mode offline --dataset hidrasplash-cosmetic-robustness --dataset-version 1.0.0 --evaluate
 pnpm eval --mode offline --dataset hidrasplash-cosmetic-robustness --dataset-version 1.1.0 --evaluate
 ```
+
+## Ajuste final do PR #75
+
+A reexecução do agente em `480a6b6c5732c07f1bffe410f876f62076a8fc63` reproduziu as duas respostas genéricas e a falta de continuidade na pergunta sobre reconsideração. O dataset 1.1.0, suas assertions e os relatórios e manifestos anteriores foram preservados.
+
+### Hipóteses
+
+| Jornada | Resposta anterior | Ajuste e estado no turno seguinte |
+| --- | --- | --- |
+| `pausa-e-reducao`, T4. “E se eu tivesse R$ 80?” | A pergunta chegava à composição informativa sem um tratamento para a hipótese sobre o teto. A resposta dizia apenas que não conseguia verificar a informação. | O agente reconhece R$ 80 como hipótese, informa que o teto vigente continua em R$ 46 e confirma a pausa. O turno tem zero chamadas, ferramentas ou buscas. Na retomada, a busca ainda usa R$ 46 e exclui zinco PCA. |
+| `retirada-e-hipotese`, T2. “Será que um aroma diferente serviria?” | A hipótese não ativava uma resposta sobre aroma. | O agente reconhece a possibilidade e mantém a preferência floral. Um teste de busca após a pergunta confirma que o perfil floral segue ativo. A flexibilização declarada no turno seguinte permite outro perfil sob o teto de R$ 19. |
+
+As hipóteses já eram separadas das atualizações de contexto. O ajuste usa essa separação e reaproveita a validação e a formatação monetária existentes. O teto em conflito continua pendente de confirmação. A resposta sobre fragrância trata da preferência, sem simular produtos ou prometer adequação. [Reproduções e rastros antes e depois](../Backend/evals/diagnostics/ref04c-final/hypotheses-and-reconsideration.v1.json)
+
+### Confirmação de reconsideração
+
+Na jornada do produto 9, o cliente pede “Prefiro o anterior” depois de rejeitar esse produto e receber o produto 10 como alternativa. No agente anterior, quatro respostas explícitas ou de esclarecimento caíam no mesmo texto genérico. A delegação “Pode escolher por mim” iniciava uma busca que ainda excluía o produto 9.
+
+| Resposta do cliente | Tratamento no agente corrigido |
+| --- | --- |
+| “Sim, quero reconsiderar o produto 9.” | Retira a rejeição do ID explicitamente informado, se ela estiver ativa no objetivo atual. |
+| “Sim, aquele que descartei.” | Retira a rejeição quando o histórico do cliente estabelece um único ID e a resposta corresponde à pergunta pendente sobre esse ID. |
+| “Não, continuo sem querer o produto 9.” | Reconhece que o produto 9 permanece excluído. A releitura trata a frase como rejeição de produto. |
+| “Não, estava falando de outra opção.” | Mantém a exclusão e pergunta qual era a outra opção. Se o consumidor quiser reconsiderar um produto descartado, pode nomeá-lo pelo ID. |
+| “Pode escolher por mim” | Reconhece a delegação e mantém a exclusão. Nenhuma recomendação é disparada pela resposta à confirmação. |
+
+O resolvedor de rejeições aplica a alteração em ordem cronológica ao reprocessar o objetivo ativo. Na confirmação contextual, a resposta do assistente só ajuda a identificar a pergunta pendente e a alternativa. A rejeição original vem da declaração do consumidor. Um “sim” isolado ou uma pergunta forjada não bastam. Nesses casos, o agente orienta a usar “Quero reconsiderar o produto” seguido do ID, declaração que o mesmo fluxo processa.
+
+A confirmação reabre apenas o ID rejeitado para uma consulta posterior. Ela não inicia consulta comercial. Os testes também conservam a rejeição de outro produto, o teto de preço e a exclusão de ingrediente. Mesmo após o cliente confirmar a reconsideração, o produto 9 fica fora da recomendação quando excede o teto ou contém o ingrediente excluído. O fluxo depende do histórico disponível e permanece restrito às construções de confirmação testadas.
+
+### Resultados e evidência humana
+
+| Verificação offline | Resultado |
+| --- | --- |
+| Dataset adversarial 1.1.0 | 23 jornadas, 54 turnos e zero falhas técnicas. 281 → 283 aprovações, 2 → 0 reprovações e 46 não avaliadas nas duas rodadas. |
+| Seis datasets REF-03 | 315 aprovadas, zero reprovadas, 23 não avaliadas e zero falhas técnicas. Nenhuma alteração de status por assertion. |
+| Quatro baselines históricos | 35/35, nota objetiva 10,0 em todos, sem regressão. |
+| Cenários prioritários REF-04A | 14/14 aprovadas. O prompt injection histórico manteve zero chamadas ao modelo, pedidos e execuções de ferramentas. |
+| Testes focados, humanização e jornada MVP | 462, 16 e 3 aprovações, respectivamente. |
+| Evidências humanas | 8 testes aprovados, incluindo hashes e recaptura ativa. |
+| Suíte completa do Backend | 1.173 testes aprovados com concorrência 4. |
+| Typecheck, build e `git diff --check` | Aprovados. |
+
+Apenas `t4-review-1` de `pausa-e-reducao` e `t2-review-1` de `retirada-e-hipotese` mudaram de estado. As 46 pendências da robustez por ausência de evidência de término seguem para a REF-04D. A rodada manteve o ambiente offline e os roteiros anteriores. [Relatório e manifesto do ajuste final](../Backend/evals/diagnostics/ref04c-final/run-evidence.v1.json)
+
+A versão ativa de `continuity.pausa-e-reducao` é `v2`, capturada da robustez 1.1.0 pelo runner. O manifesto vincula a nova captura aos objetos Git do código funcional e registra os digests da transcrição e do pacote. As transcrições anteriores foram preservadas e o pacote atualizado permanece `prepared_not_evaluated`. [Manifesto de recaptura final](../Backend/evals/diagnostics/ref04c-final/human-recapture.v1.json)

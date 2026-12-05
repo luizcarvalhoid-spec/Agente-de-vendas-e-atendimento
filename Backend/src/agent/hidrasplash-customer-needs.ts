@@ -247,7 +247,7 @@ function readAttributeClauses(message: string) {
     const term = colloquialTiming ? captured?.replace(/\s+agr$/, '') : captured
     if (
       !term ||
-      /^(?:(?:mais\s+)?(?:o\s+)?produto\s+(?:id\s*)?\d+|(?:mais\s+)?(?:esse|este|essa|esta)\s+(?:produto|opcao)|passar de|perguntar|fazer perguntas|restricoes?|preferencias?)\b/.test(term)
+      /^(?:(?:querer\s+|mais\s+)?(?:o\s+)?produto\s+(?:id\s*)?\d+|(?:mais\s+)?(?:esse|este|essa|esta)\s+(?:produto|opcao)|passar de|perguntar|fazer perguntas|restricoes?|preferencias?)\b/.test(term)
     ) {
       return []
     }
@@ -523,10 +523,14 @@ export const hidrasplashCustomerDomain = {
   isFormulationQuestion(message: string) {
     return /\b(?:ingredientes?|formula|formulacao|composicao|contem|leva)\b/.test(message)
   },
+  isScentHypothesis(message: string) {
+    return /^sera que um(?:a)? (?:aroma|fragrancia) diferente (?:serviria|funcionaria|seria uma opcao)(?: para mim)?[.!?]?$/.test(normalize(message))
+  },
 } satisfies CustomerNeedsDomain<ChatPreferences, ReturnType<typeof interpretHidrasplashNeeds>> & {
   quoteProductNouns: string
   quoteQuantityNouns: string
   isFormulationQuestion(message: string): boolean
+  isScentHypothesis(message: string): boolean
 }
 
 type HidrasplashNeeds = CustomerNeeds<ReturnType<typeof interpretHidrasplashNeeds>>

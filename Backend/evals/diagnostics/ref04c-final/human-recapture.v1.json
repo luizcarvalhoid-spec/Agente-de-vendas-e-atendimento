@@ -1,0 +1,34 @@
+{
+  "baseRevision": "480a6b6c5732c07f1bffe410f876f62076a8fc63",
+  "revision": [
+    {
+      "file": "Backend/src/agent/chat-service.ts",
+      "gitBlob": "4228ea6cc1efd7ea1179d9f7b44d54b4e7e84cb1"
+    },
+    {
+      "file": "Backend/src/agent/customer-needs.ts",
+      "gitBlob": "7edd5a7a25c45d59c8f8cd5407c1da6a517c9cb5"
+    },
+    {
+      "file": "Backend/src/agent/hidrasplash-customer-needs.ts",
+      "gitBlob": "653ab51afb3cca3b3cb462b5cd04e12c9521e13b"
+    }
+  ],
+  "previousManifest": "../ref04c-review/human-recapture.v1.json",
+  "previousManifestSha256": "10a5121cb7ca8d919f12db1a99890128f852f1f792001329d454ee8bd42900e9",
+  "activeOverrides": [
+    {
+      "file": "ref04c-final/continuity.pausa-e-reducao.v2.json",
+      "replaces": "ref04c/continuity.pausa-e-reducao.v1.json",
+      "scenarioId": "ref04c.continuity.pausa-e-reducao",
+      "datasetId": "hidrasplash-cosmetic-robustness",
+      "datasetVersion": "1.1.0",
+      "datasetFingerprint": "sha256:f8b4bbb4b0ebb9da3e596c223464c782b06fed41d2a8a8f8b7eef28f206fe681",
+      "sha256": "c246a9eabf726032b59fa4814bb33291ae00d8dbbeea82a26878630bd977b553",
+      "transcriptSha256": "f189f9e634ba990e3efaf2b0c5bee3f1e7d935ae5da88ca8d7e5fb1b14dad7fa",
+      "packageFile": "human-packages/ref04c.continuity.pausa-e-reducao.final-review.review-package.v1.json",
+      "packageSha256": "1ce89421a2e9ff056f078da09b5b8e4b1aeb34f82421b253927e3904e1592243",
+      "packageStatus": "prepared_not_evaluated"
+    }
+  ]
+}

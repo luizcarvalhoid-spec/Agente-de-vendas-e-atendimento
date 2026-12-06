@@ -1,0 +1,28 @@
+{
+  "sampleVersion": 1,
+  "sample": {
+    "id": "ref03.consultative.escolha-delegada.ref04c",
+    "datasetId": "hidrasplash-cosmetic-consultative",
+    "datasetVersion": "1.0.0",
+    "scenarioId": "ref03.consultative.escolha-delegada",
+    "rubricId": "universal.conversation",
+    "rubricVersion": "1.0.0",
+    "origin": {
+      "kind": "deterministic_offline",
+      "attestation": "offline_runner_output",
+      "performanceEvidence": "not_real_performance"
+    }
+  },
+  "turns": [
+    {
+      "index": 0,
+      "user": "Preciso de um shampoo anticaspa e tenho até R$ 53.",
+      "assistant": "Seu couro cabeludo tende a ser seco, normal, oleoso ou sensível?"
+    },
+    {
+      "index": 1,
+      "user": "Pode escolher por mim.",
+      "assistant": "Pelo que você me contou, eu escolheria Shampoo Anticaspa Coco & Blueberry — Nível 1. Essa opção custa R$ 44,90, dentro do limite de R$ 53,00 e está alinhado com o objetivo anticaspa."
+    }
+  ]
+}

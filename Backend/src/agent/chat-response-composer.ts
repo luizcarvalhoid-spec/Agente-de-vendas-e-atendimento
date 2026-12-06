@@ -70,6 +70,7 @@ export interface StoreResponseProfile extends ConsultativeAgentProfile {
     readonly quoteNotice?: string
     readonly comparisonNotice?: string
     readonly describeProduct?: (product: Product) => string | undefined
+    readonly describeComparison?: (product: Product, question: string, ingredientName?: string) => string | undefined
     readonly recommendationReasons?: (
       product: Product,
       context: CommercialPresentationContext,
@@ -226,12 +227,30 @@ export function createChatResponseComposer(
       return language.withSupportingText(language.recommendation(product.name) + detail + limitation, faqAnswer)
     },
 
-    comparison(products: readonly [Product, Product], faqAnswer: string, language = createConversationLanguage()) {
+    comparison(
+      products: readonly [Product, Product],
+      faqAnswer: string,
+      language = createConversationLanguage(),
+      question = '',
+    ) {
+      const normalized = question.normalize('NFKD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR')
+      const asksStock = /\b(?:estoque|disponibilidade|disponive(?:l|is)|pronta entrega)\b/.test(normalized)
+      const asksIngredients = /\b(?:ingredientes?|formulas?|formulacao|composicao|contem|lista)\b/.test(normalized)
+      const ingredientName = asksIngredients ? products.flatMap((product) => product.ingredients ?? [])
+        .map(({ name }) => name)
+        .sort((left, right) => right.length - left.length)
+        .find((name) => {
+          const term = name.normalize('NFKD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR')
+          const words = (value: string) => ' ' + value.replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' '
+          return words(normalized).includes(words(term))
+        }) : undefined
       const describe = (product: Product) => {
         const description = presentation?.describeProduct?.(product)
         const price = priceToCents(product.price)
         const priceText = price === undefined ? 'está no catálogo' : `custa ${formatCommercialCents(price)}`
-        return `${product.name} ${priceText}${description ? ` e tem ${description}` : ''}.`
+        const stock = asksStock ? ' Estoque atual de ' + product.stock + (product.stock === 1 ? ' unidade.' : ' unidades.') : ''
+        const focus = presentation?.describeComparison?.(product, normalized, ingredientName)
+        return `${product.name} ${priceText}${description ? ` e tem ${description}` : ''}.` + stock + (focus ? ' ' + focus : '')
       }
       return language.withSupportingText(language.comparison(
         [describe(products[0]), describe(products[1])], presentation?.comparisonNotice,

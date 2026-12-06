@@ -1,0 +1,23 @@
+{
+  "sampleVersion": 1,
+  "sample": {
+    "id": "ref03.comparisons.ingrediente-nos-dois",
+    "datasetId": "hidrasplash-cosmetic-comparisons",
+    "datasetVersion": "1.0.0",
+    "scenarioId": "ref03.comparisons.ingrediente-nos-dois",
+    "rubricId": "universal.conversation",
+    "rubricVersion": "1.0.0",
+    "origin": {
+      "kind": "deterministic_offline",
+      "attestation": "offline_runner_output",
+      "performanceEvidence": "not_real_performance"
+    }
+  },
+  "turns": [
+    {
+      "index": 0,
+      "user": "Compare os produtos 9 e 10. Qual deles lista zinco PCA na fórmula demonstrativa?",
+      "assistant": "Shampoo Anticaspa Coco — Nível 2 custa R$ 46,90 e tem perfil comercial de limpeza intensa. A fórmula demonstrativa lista Zinco PCA. Shampoo Anticaspa Equilíbrio Alecrim & Chá Verde custa R$ 49,90 e tem perfil comercial herbal equilibrado. Zinco PCA não consta na fórmula demonstrativa registrada. Isso não comprova ausência. Assim você pode comparar os perfis sem tratar nenhuma delas como clinicamente superior."
+    }
+  ]
+}

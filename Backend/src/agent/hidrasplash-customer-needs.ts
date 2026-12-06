@@ -31,6 +31,7 @@ import {
   rationalePreferencesConflict,
   readRationalePreferenceUpdate,
   suppressedRationalePreferences,
+  matchRationalePreference,
 } from './hidrasplash-rationale-preferences.js'
 import {
   PRODUCT_SEARCH_MAX_QUERY_LENGTH,
@@ -47,6 +48,7 @@ function inferCategory(message: string): ProductCategory | undefined {
   if (/\bmascara\b/.test(normalized)) return 'mascaras'
   if (/\bfinalizador\b/.test(normalized)) return 'finalizadores'
   if (/\bsabonete\b/.test(normalized)) return 'sabonetes'
+  if (/\bbarra para (?:a )?pele\b/.test(normalized)) return 'sabonetes'
   if (/\boleo corporal\b/.test(normalized)) return 'oleos-corporais'
   return undefined
 }
@@ -56,6 +58,9 @@ function inferSubcategory(message: string): ProductSubcategory | undefined {
   if (/\banticaspa\b/.test(normalized)) return 'anticaspa'
   if (/\bantiqueda\b/.test(normalized)) return 'antiqueda'
   if (/\bantirresiduos\b/.test(normalized)) return 'antirresiduos'
+  if (/\bshampoo (?:de |para )?fortalecimento cosmetico\b/.test(normalized)) return 'antiqueda'
+  if (/\bshampoo (?:(?:para|pra) )?(?:cabelos? )?(?:cachead[oa]s?|crespos?|cachos)\b/.test(normalized)) return 'cachos'
+  if (/\b(?:sabonete (?:em |de )?barra|barra para (?:a )?pele)\b/.test(normalized)) return 'barra'
   if (/\bhidratacao\b/.test(normalized)) return 'hidratacao'
   if (/\bnutricao\b/.test(normalized)) return 'nutricao'
   return undefined
@@ -85,7 +90,7 @@ interface CustomerTurn {
 
 function declaredProductGoal(message: string, reply?: string) {
   const text = normalize(message)
-  const request = text.match(/(?:^|[.;:!]\s*)(?:(?:agora|na verdade,?|em vez disso,?|eu)\s+)*(?:quero|procuro|preciso de|busco|estou procurando)\s+([^.;!?]+)/)?.[1]
+  const request = text.match(/(?:^|[.;:!]\s*)(?:(?:agora|na verdade,?|em vez disso,?|eu)\s+)*(?:quero|procuro|preciso de|busco|(?:estou|to) (?:procurando|buscando)|continuo (?:querendo|procurando))\s+([^.;!?]+)/)?.[1]
   const barePurpose = /^(?:para )?(?:antiqueda|antirresiduos|hidratacao|nutricao)(?:\s+ou\s+(?:para )?(?:antiqueda|antirresiduos|hidratacao|nutricao))*[.!]?$/.test(text)
   const product = request ?? (asksForProductSelection(text) || barePurpose ? text :
     text.match(/^(?:shampoo|anticaspa|condicionador|mascara|finalizador|sabonete|oleo corporal)\b[^.;!?]*/)?.[0])
@@ -180,6 +185,7 @@ const sensoryTerms = [
   'frescor',
   'refrescante',
   'citrico',
+  'floral',
   'herbal',
   'suave',
   'intenso',
@@ -241,7 +247,7 @@ function readAttributeClauses(message: string) {
     const term = colloquialTiming ? captured?.replace(/\s+agr$/, '') : captured
     if (
       !term ||
-      /^(?:(?:mais\s+)?(?:o\s+)?produto\s+(?:id\s*)?\d+|(?:mais\s+)?(?:esse|este|essa|esta)\s+(?:produto|opcao)|perguntar|fazer perguntas|restricoes?|preferencias?)\b/.test(term)
+      /^(?:(?:querer\s+|mais\s+)?(?:o\s+)?produto\s+(?:id\s*)?\d+|(?:mais\s+)?(?:esse|este|essa|esta)\s+(?:produto|opcao)|passar de|perguntar|fazer perguntas|restricoes?|preferencias?)\b/.test(term)
     ) {
       return []
     }
@@ -284,7 +290,11 @@ function removeSensoryTerms(text: string, terms: readonly string[]) {
 function readAttributeNeeds(message: string) {
   const normalized = normalize(message)
   const clauses = readAttributeClauses(normalized)
-  const suppressedSensory = suppressedSensoryTerms(clauses.map(({ term }) => term))
+  const flexibleScent = /(?:^|[,.!;]\s*|\be\s+)(?:o )?(?:aroma|perfume|a fragrancia) (?:e flexivel|tanto faz)(?=[.!;,]|$)/.test(normalized)
+  const suppressedSensory = [
+    ...suppressedSensoryTerms(clauses.map(({ term }) => term)),
+    ...(flexibleScent ? ['citrico', 'floral', 'herbal', 'hortela', 'limao'] : []),
+  ]
   const rankingText = clauses.length === 0
     ? message
     : clauses.reduceRight(
@@ -301,7 +311,7 @@ function readAttributeNeeds(message: string) {
       return ''
     },
   )
-  return { clauses, rankingText: negatedScalpTypes.length ? afterNegation.trim() : adjusted, suppressedSensory, negatedScalpTypes }
+  return { clauses, rankingText: negatedScalpTypes.length ? afterNegation.trim() : adjusted, suppressedSensory, negatedScalpTypes, flexibleScent }
 }
 
 const attributeKey = (term: string) => normalize(term).replace(/-/g, ' ').replace(/\s+/g, ' ')
@@ -402,11 +412,15 @@ function interpretHidrasplashNeeds(request: CustomerNeedsRequest<ChatPreferences
     ...(needValue(preferredIngredientExclusions) ?? []),
     ...(needValue(mandatory) ?? []),
   ])
-  const rationaleUpdate = ({ rankingText, clauses }: ReturnType<typeof readAttributeNeeds>) =>
-    readRationalePreferenceUpdate(rankingText, clauses.map(({ term }) => term))
+  const rationaleUpdate = ({ rankingText, clauses, flexibleScent }: ReturnType<typeof readAttributeNeeds>) =>
+    readRationalePreferenceUpdate(rankingText, [...clauses.map(({ term }) => term), ...(flexibleScent ? ['aroma'] : [])])
+  const currentRationaleUpdate = rationaleUpdate(attributes)
   const rationalePreferences = resolveContextValueEntries(priorAttributes.map(rationaleUpdate),
-    rationaleUpdate(attributes), String, rationalePreferencesConflict,
+    currentRationaleUpdate, String, rationalePreferencesConflict,
   ).filter(({ value }) => !suppressedRationale.includes(value))
+  const currentRationale = currentRationaleUpdate.add ?? []
+  const conflictingCleansingPreference = currentRationale.some((left) =>
+    left.startsWith('cleansing-') && currentRationale.some((right) => rationalePreferencesConflict(left, right)))
   let priorConcerns: readonly ProductConcern[] | undefined
   for (const { rankingText, negatedScalpTypes } of priorAttributes) {
     priorConcerns = inferHairConcerns(rankingText) ?? withoutNegatedScalpConcerns(priorConcerns, negatedScalpTypes)
@@ -441,6 +455,9 @@ function interpretHidrasplashNeeds(request: CustomerNeedsRequest<ChatPreferences
     negatedScalpTypes: attributes.negatedScalpTypes,
     conflictingStructured: conflictingStructuredAttribute !== undefined,
     conflictingStructuredAttribute,
+    conflictingCleansingPreference,
+    explicitSensoryCorrection: /\b(?:em vez de|no lugar de|na verdade)\b/.test(normalize(request.message)),
+    flexibleScent: attributes.flexibleScent,
     objective,
     preferences: {
       hairTypes: needFrom(preferences.hairTypes),
@@ -475,7 +492,7 @@ export const hidrasplashCustomerDomain = {
       /\b(?:ingrediente|formula|composicao|contem|leva|sem fragrancia)\b/,
       /\b(?:caspa|oleosidade|oleoso|ressecamento|frizz|queda|couro(?: cabeludo)?|cabelo|pele)\b/,
     ],
-    requestedProduct: /\b(?:shampoo|condicionador|mascara|finalizador|sabonete|oleo|anticaspa)\b/,
+    requestedProduct: /\b(?:shampoo|condicionador|mascara|finalizador|sabonete|oleo|anticaspa|barra para (?:a )?pele)\b/,
   },
   interpret: interpretHidrasplashNeeds,
   goal(message: string, preferences?: ChatPreferences, reply?: string) {
@@ -506,10 +523,14 @@ export const hidrasplashCustomerDomain = {
   isFormulationQuestion(message: string) {
     return /\b(?:ingredientes?|formula|formulacao|composicao|contem|leva)\b/.test(message)
   },
+  isScentHypothesis(message: string) {
+    return /^sera que um(?:a)? (?:aroma|fragrancia) diferente (?:serviria|funcionaria|seria uma opcao)(?: para mim)?[.!?]?$/.test(normalize(message))
+  },
 } satisfies CustomerNeedsDomain<ChatPreferences, ReturnType<typeof interpretHidrasplashNeeds>> & {
   quoteProductNouns: string
   quoteQuantityNouns: string
   isFormulationQuestion(message: string): boolean
+  isScentHypothesis(message: string): boolean
 }
 
 type HidrasplashNeeds = CustomerNeeds<ReturnType<typeof interpretHidrasplashNeeds>>
@@ -661,11 +682,25 @@ export function translateHidrasplashNeeds(
       ...(alternative ? [alternative.id] : [])]),
     issues,
     needsClarification: issues.length > 0,
+    conflictingCleansingPreference: domain.conflictingCleansingPreference,
+    flexibleScent: domain.flexibleScent,
+    selectionPreferences: domain.preferences.rationalePreferences
+      .filter(({ value, origin }) => value === 'floral' || (origin === 'declared' && domain.explicitSensoryCorrection && value.startsWith('cleansing-')))
+      .map(({ value }) => value),
     cart: request.cart,
   }
 }
 
 type HidrasplashSearchContext = ReturnType<typeof translateHidrasplashNeeds>
+
+export function hasDocumentedSelectionPreference(product: Product, context: HidrasplashSearchContext) {
+  const { scalpTypes, skinTypes } = context.searchInput
+  if (product.applicationArea === 'hair' && scalpTypes?.length &&
+      !product.scalpTypes.includes('todos') && !scalpTypes.some((type) => product.scalpTypes.includes(type))) return false
+  if (product.applicationArea === 'body' && skinTypes?.length &&
+      !product.skinTypes.includes('todos') && !skinTypes.some((type) => product.skinTypes.includes(type))) return false
+  return context.selectionPreferences.some((preference) => matchRationalePreference(product, preference) !== undefined)
+}
 
 function hasCommercialScope(context: HidrasplashSearchContext) {
   const input = context.searchInput
@@ -684,7 +719,11 @@ export function hasSelectionDiscriminator(context: HidrasplashSearchContext) {
     input.skinTypes !== undefined ||
     input.bodyConcerns !== undefined ||
     input.incompatibleIngredientIds !== undefined ||
-    /\b(?:frescor|refrescante|citrico|herbal|suave|intenso|coco|camomila|aloe|hortela|limao)\b/.test(
+    (context.flexibleScent && (input.category === 'sabonetes' || input.category === 'oleos-corporais') && input.subcategory !== undefined) ||
+    (input.category === 'condicionadores' && input.subcategory === 'hidratacao') ||
+    (input.category === 'shampoos' && input.subcategory === 'cachos') ||
+    (input.category === 'shampoos' && input.subcategory === 'antiqueda' && /\bfortalecimento cosmetico\b/.test(normalized)) ||
+    /\b(?:frescor|refrescante|citrico|floral|herbal|suave|intenso|coco|camomila|aloe|hortela|limao)\b/.test(
       normalized,
     )
   )
@@ -694,6 +733,13 @@ export function hidrasplashConsultation(
   plan: ChatGroundingPlan,
   context: HidrasplashSearchContext,
 ) : { readonly issues: readonly ClarificationIssue[]; readonly selectionQuestion?: ClarificationIssue; readonly canChooseWithoutPreference?: boolean } {
+  if (plan.presentationIntent === 'recommendation' && plan.groundingRequirement === 'product' && context.conflictingCleansingPreference) {
+    return { issues: [...context.issues, {
+      reason: 'cleansing_preference_conflict', priority: 'preference', attribute: 'cleansing',
+      question: 'Qual perfil de limpeza você prefere, suave ou intenso?',
+      limitation: 'Recebi preferências diferentes sobre o perfil de limpeza.',
+    }] }
+  }
   if (
     plan.presentationIntent !== 'recommendation' ||
     hasSelectionDiscriminator(context)

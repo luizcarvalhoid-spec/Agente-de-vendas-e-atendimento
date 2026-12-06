@@ -1,0 +1,43 @@
+{
+  "sampleVersion": 1,
+  "sample": {
+    "id": "ref04c.continuity.pausa-e-reducao.final-review",
+    "scenarioId": "ref04c.continuity.pausa-e-reducao",
+    "datasetId": "hidrasplash-cosmetic-robustness",
+    "datasetVersion": "1.1.0",
+    "rubricId": "universal.conversation",
+    "rubricVersion": "1.0.0",
+    "origin": {
+      "kind": "deterministic_offline",
+      "attestation": "offline_runner_output",
+      "performanceEvidence": "not_real_performance"
+    }
+  },
+  "turns": [
+    {
+      "index": 0,
+      "user": "Quero shampoo anticaspa para couro seco até R$ 55, sem zinco PCA.",
+      "assistant": "Pelo que você me contou, eu escolheria Shampoo Anticaspa Coco & Blueberry — Nível 1. Essa opção tem posicionamento comercial para couro cabeludo com tendência ao ressecamento, custa R$ 44,90, dentro do limite de R$ 55,00 e está alinhado com o objetivo anticaspa."
+    },
+    {
+      "index": 1,
+      "user": "Vou pensar melhor.",
+      "assistant": "Tudo bem. Podemos retomar quando você quiser."
+    },
+    {
+      "index": 2,
+      "user": "Meu limite fica em R$ 46.",
+      "assistant": "Sem pressa. Podemos retomar quando você quiser."
+    },
+    {
+      "index": 3,
+      "user": "E se eu tivesse R$ 80?",
+      "assistant": "R$ 80,00 é uma hipótese. O limite continua em R$ 46,00. A busca segue pausada."
+    },
+    {
+      "index": 4,
+      "user": "Quero retomar a busca.",
+      "assistant": "Para o que você procura, sugiro Shampoo Anticaspa Coco & Blueberry — Nível 1. Essa opção tem posicionamento comercial para couro cabeludo com tendência ao ressecamento, custa R$ 44,90, dentro do limite de R$ 46,00 e está alinhado com o objetivo anticaspa."
+    }
+  ]
+}

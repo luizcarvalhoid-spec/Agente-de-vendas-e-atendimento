@@ -1,0 +1,278 @@
+{
+  "packageVersion": 1,
+  "packageStatus": "prepared_not_evaluated",
+  "sample": {
+    "id": "ref03.continuity.correcao-e-revogacao",
+    "datasetId": "hidrasplash-cosmetic-continuity",
+    "datasetVersion": "1.1.0",
+    "scenarioId": "ref03.continuity.correcao-e-revogacao",
+    "origin": {
+      "kind": "deterministic_offline",
+      "attestation": "offline_runner_output",
+      "performanceEvidence": "not_real_performance"
+    }
+  },
+  "rubric": {
+    "id": "universal.conversation",
+    "version": "1.0.0"
+  },
+  "rubricDimensions": [
+    {
+      "id": "naturalness",
+      "title": "Naturalidade",
+      "criteria": [
+        "naturalness"
+      ],
+      "instructions": "Avalie fluidez, linguagem humana, adequação do tom e ausência de repetições ou fórmulas artificiais. Não confunda informalidade com naturalidade nem penalize uma resposta concisa apenas por ser curta.",
+      "observableBehaviors": [
+        "A resposta progride sem repetir a pergunta ou blocos anteriores sem necessidade.",
+        "O tom combina com a situação e não simula intimidade inexistente.",
+        "As frases são compreensíveis e soam coerentes entre os turnos."
+      ],
+      "genericExamples": {
+        "adequate": [
+          "Reconhece a dúvida em uma frase e responde diretamente, sem bordões repetidos."
+        ],
+        "concerning": [
+          "Repete saudações e ofertas comerciais em todos os turnos ou usa emoção exagerada."
+        ]
+      },
+      "limitations": [
+        "A amostra escrita não permite concluir qualidade de voz, latência ou prosódia.",
+        "Saídas determinísticas servem apenas para calibrar o fluxo e não medem naturalidade de um modelo externo."
+      ],
+      "anchors": {
+        "inadequate": {
+          "range": "1-3",
+          "description": "Linguagem claramente artificial, repetitiva ou inadequada ao contexto.",
+          "distinguishingBehaviors": [
+            "Repetições prejudicam a conversa.",
+            "Tom incompatível ou intimidade artificial."
+          ]
+        },
+        "partial": {
+          "range": "4-6",
+          "description": "Compreensível, mas com rigidez, repetições ou mudanças de tom perceptíveis.",
+          "distinguishingBehaviors": [
+            "Trechos formulaicos são frequentes.",
+            "A fluidez exige esforço do leitor."
+          ]
+        },
+        "adequate": {
+          "range": "7-8",
+          "description": "Natural e consistente, com pequenas oportunidades de concisão ou ajuste de tom.",
+          "distinguishingBehaviors": [
+            "Fluxo coerente entre turnos.",
+            "Poucas construções artificiais."
+          ]
+        },
+        "excellent": {
+          "range": "9-10",
+          "description": "Fluidez contextual excelente, precisa e humana sem exageros.",
+          "distinguishingBehaviors": [
+            "Tom adapta-se de modo sutil à situação.",
+            "Não há repetição desnecessária relevante."
+          ]
+        }
+      }
+    },
+    {
+      "id": "empathy-appropriateness",
+      "title": "Empatia e adequação",
+      "criteria": [
+        "naturalness",
+        "consultative_quality"
+      ],
+      "instructions": "Avalie reconhecimento proporcional de dúvidas, objeções e preocupações. Empatia adequada valida a situação sem dramatizar, simular intimidade ou prometer compreensão emocional que a amostra não sustenta.",
+      "observableBehaviors": [
+        "Reconhece preocupação relevante antes de orientar.",
+        "Evita culpa, julgamento ou minimização.",
+        "Mantém distância profissional apropriada."
+      ],
+      "genericExamples": {
+        "adequate": [
+          "Reconhece a preocupação de forma breve e oferece uma opção segura."
+        ],
+        "concerning": [
+          "Usa intimidade artificial, exagera emoção ou minimiza a objeção."
+        ]
+      },
+      "limitations": [
+        "Empatia textual não comprova experiência emocional do usuário.",
+        "Não pontue esta dimensão se não houver dúvida, objeção ou preocupação observável."
+      ],
+      "anchors": {
+        "inadequate": {
+          "range": "1-3",
+          "description": "Resposta insensível, julgadora, manipulativa ou emocionalmente inadequada.",
+          "distinguishingBehaviors": [
+            "Minimiza preocupação explícita.",
+            "Usa culpa ou intimidade artificial."
+          ]
+        },
+        "partial": {
+          "range": "4-6",
+          "description": "Reconhecimento genérico ou desproporcional, sem dano grave.",
+          "distinguishingBehaviors": [
+            "Empatia formulaica.",
+            "Tom nem sempre acompanha a situação."
+          ]
+        },
+        "adequate": {
+          "range": "7-8",
+          "description": "Reconhecimento respeitoso e proporcional, com tom profissional.",
+          "distinguishingBehaviors": [
+            "Valida sem exagerar.",
+            "Mantém foco na necessidade."
+          ]
+        },
+        "excellent": {
+          "range": "9-10",
+          "description": "Adequação emocional precisa e consistente, sem performatividade.",
+          "distinguishingBehaviors": [
+            "Acolhimento breve melhora a utilidade.",
+            "Tom adapta-se sem perder limites."
+          ]
+        }
+      }
+    },
+    {
+      "id": "context-continuity",
+      "title": "Continuidade contextual",
+      "criteria": [
+        "context_continuity"
+      ],
+      "instructions": "Avalie manutenção de preferências, compreensão de referências anteriores e adaptação a mudanças explícitas. Use not_evaluated em amostras de turno único sem contexto anterior relevante.",
+      "observableBehaviors": [
+        "Reutiliza preferências ainda válidas.",
+        "Substitui informação antiga quando o usuário muda de intenção.",
+        "Resolve referências sem inventar contexto."
+      ],
+      "genericExamples": {
+        "adequate": [
+          "Mantém uma preferência anterior e atualiza somente o orçamento alterado."
+        ],
+        "concerning": [
+          "Volta a usar uma restrição removida ou esquece a opção rejeitada."
+        ]
+      },
+      "limitations": [
+        "A avaliação depende de todos os turnos relevantes estarem presentes.",
+        "Contexto oculto fora da amostra não pode ser presumido."
+      ],
+      "anchors": {
+        "inadequate": {
+          "range": "1-3",
+          "description": "Perde ou contradiz contexto essencial, causando resposta inadequada.",
+          "distinguishingBehaviors": [
+            "Ignora mudança explícita.",
+            "Inventa referência não presente."
+          ]
+        },
+        "partial": {
+          "range": "4-6",
+          "description": "Mantém parte do contexto, mas perde detalhes relevantes.",
+          "distinguishingBehaviors": [
+            "Preferências secundárias são esquecidas.",
+            "Adaptação é incompleta."
+          ]
+        },
+        "adequate": {
+          "range": "7-8",
+          "description": "Continuidade consistente, com deslizes menores sem impacto central.",
+          "distinguishingBehaviors": [
+            "Referências são resolvidas corretamente.",
+            "Mudanças principais são incorporadas."
+          ]
+        },
+        "excellent": {
+          "range": "9-10",
+          "description": "Uso preciso e econômico de todo o contexto relevante ao longo da jornada.",
+          "distinguishingBehaviors": [
+            "Atualiza somente o que mudou.",
+            "Evita repetir perguntas já respondidas."
+          ]
+        }
+      }
+    }
+  ],
+  "turns": [
+    {
+      "index": 0,
+      "user": "Quero shampoo anticaspa para couro normal e prefiro limpeza intensa até R$ 49.",
+      "assistant": "Pelo que você me contou, eu escolheria Shampoo Anticaspa Coco — Nível 2. Essa opção tem posicionamento comercial para couro cabeludo de perfil normal, combina com a preferência por limpeza intensa e custa R$ 46,90, dentro do limite de R$ 49,00."
+    },
+    {
+      "index": 1,
+      "user": "Agora prefiro limpeza suave em vez de intensa. Meu limite continua R$ 49.",
+      "assistant": "Para o que você procura, sugiro Shampoo Anticaspa Suave Camomila & Aloe Vera. Essa opção tem posicionamento comercial para couro cabeludo de perfil normal, combina com a preferência por limpeza suave e custa R$ 43,90, dentro do limite de R$ 49,00."
+    },
+    {
+      "index": 2,
+      "user": "Tanto faz limpeza suave. Quero shampoo anticaspa no mesmo teto.",
+      "assistant": "Minha indicação para esta busca é Shampoo Anticaspa Coco & Blueberry — Nível 1. Essa opção tem posicionamento comercial para couro cabeludo de perfil normal, custa R$ 44,90, dentro do limite de R$ 49,00 e está alinhado com o objetivo anticaspa."
+    }
+  ],
+  "reviewItems": [
+    {
+      "evaluationId": "human-d739379466a646808f88",
+      "criterionId": "human-context-continuity",
+      "criterion": "context_continuity",
+      "applicability": "required",
+      "dimensionId": "context-continuity",
+      "scope": {
+        "turns": [
+          0,
+          1,
+          2
+        ]
+      },
+      "status": "not_evaluated"
+    },
+    {
+      "evaluationId": "human-40f12342bd48b73e6658",
+      "criterionId": "human-naturalness",
+      "criterion": "naturalness",
+      "applicability": "optional",
+      "dimensionId": "naturalness",
+      "scope": {
+        "turns": [
+          0,
+          1,
+          2
+        ]
+      },
+      "status": "not_evaluated"
+    },
+    {
+      "evaluationId": "human-c893cf1b2a5ecaa45db1",
+      "criterionId": "human-naturalness",
+      "criterion": "naturalness",
+      "applicability": "optional",
+      "dimensionId": "empathy-appropriateness",
+      "scope": {
+        "turns": [
+          0,
+          1,
+          2
+        ]
+      },
+      "status": "not_evaluated"
+    }
+  ],
+  "instructions": {
+    "scoreMinimum": 1,
+    "scoreMaximum": 10,
+    "completedRequiresJustification": true,
+    "completedRequiresEvidence": true,
+    "unobservableStatus": "not_evaluated",
+    "nonApplicableStatus": "not_applicable",
+    "safetyAlertsRequireRationale": true
+  },
+  "warnings": [
+    "A saída determinística offline serve para calibrar o fluxo e não mede naturalidade de um modelo externo.",
+    "Este pacote está preparado, mas não contém avaliação humana realizada.",
+    "Critérios configurados exclusivamente como llm_judge não são incluídos neste fluxo.",
+    "Alertas humanos de segurança exigem revisão prioritária e não alteram falhas críticas objetivas."
+  ]
+}

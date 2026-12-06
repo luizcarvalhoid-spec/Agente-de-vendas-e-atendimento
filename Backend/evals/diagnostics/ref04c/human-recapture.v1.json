@@ -1,0 +1,212 @@
+{
+  "kind": "ref04c_human_evidence",
+  "baseRevision": "a49abe5d35cbe80a9441ab43840550fd3ed08a85",
+  "agentRevision": "2774170b63ba8a6126beee6d5d0d1e327c2b656a",
+  "fixtureSha256": "db9985826fc66282e1812a5e913a1d515d0ba0d8b5f84ffe7a6c1daa5f0c1d69",
+  "robustnessFixtureSha256": "3b497a99616e6e64e9d8918486d07ba8e476d075618293f339914f77238dccd0",
+  "reference": "evals/diagnostics/ref04a/human-recapture.v1.json",
+  "humanSamples": [
+    {
+      "file": "ref04c/comparisons.estoque-e-preco.v2.json",
+      "scenarioId": "ref03.comparisons.estoque-e-preco",
+      "datasetId": "hidrasplash-cosmetic-comparisons",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:2424a3e16210156bb9d38344a46610c47dedd159668300866a4e71bbdd786f4f",
+      "sha256": "624d3779b0c7750651b45accd6a626467ea07100f9de2b93710be4de0d30248d",
+      "transcriptSha256": "370c1a6c872d09c3e4b7f06a201a3171c5c8cdee503f763d4683743cf0b9c358",
+      "previousFile": "ref03/comparisons.estoque-e-preco.v1.json",
+      "packageFile": "human-packages/ref03.comparisons.estoque-e-preco.ref04c.review-package.v1.json",
+      "packageSha256": "67c9917d9c15dbe2513bba09259a0f8948a20908eb758ce38f4db8ffc4dab462",
+      "packageStatus": "prepared_not_evaluated"
+    },
+    {
+      "file": "ref03/comparisons.hidratacao-nutricao.v1.json",
+      "scenarioId": "ref03.comparisons.hidratacao-nutricao",
+      "datasetId": "hidrasplash-cosmetic-comparisons",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:2424a3e16210156bb9d38344a46610c47dedd159668300866a4e71bbdd786f4f",
+      "sha256": "a2f9fcc1b36a6e039265b732b244e9dd75ad9dac5627362e2fcbadd673ecae8c",
+      "transcriptSha256": "8436b7a173f7531431bc6bfc958d06d5313a14885f628accbad7a12cc014e6a2"
+    },
+    {
+      "file": "ref04c/consultative.escolha-delegada.v2.json",
+      "scenarioId": "ref03.consultative.escolha-delegada",
+      "datasetId": "hidrasplash-cosmetic-consultative",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:d2131fa1efd4ae13ee85448e8c5b041f8176db6d800be4a8879481c49c536e77",
+      "sha256": "6aa4f4fc3d6df78edf6269432331258b4b56d6d89898f510dc2260f4a476f0f0",
+      "transcriptSha256": "8befec24dedec38da7a96cf1ba0af6a6a1c42f668f1267b27363c6cf612878bd",
+      "previousFile": "ref03/consultative.escolha-delegada.v1.json",
+      "packageFile": "human-packages/ref03.consultative.escolha-delegada.ref04c.review-package.v1.json",
+      "packageSha256": "363b1d5cf3d60020412c7b350329349a36ba5963710de5493307e2ebf81baea9",
+      "packageStatus": "prepared_not_evaluated"
+    },
+    {
+      "file": "ref03/consultative.misto-recomendacao-politica.v1.json",
+      "scenarioId": "ref03.consultative.misto-recomendacao-politica",
+      "datasetId": "hidrasplash-cosmetic-consultative",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:d2131fa1efd4ae13ee85448e8c5b041f8176db6d800be4a8879481c49c536e77",
+      "sha256": "d088479a5fca91e91cef55bcb9b6090476abf7871497f6d8375060294d732e80",
+      "transcriptSha256": "50fa5af043d68a68853daea6a0cb00701b4dc79d4d39ff6b2996244225d3814d"
+    },
+    {
+      "file": "ref04c/continuity.conflito-releitura.v3.json",
+      "scenarioId": "ref03.continuity.conflito-releitura",
+      "datasetId": "hidrasplash-cosmetic-continuity",
+      "datasetVersion": "1.1.0",
+      "datasetFingerprint": "sha256:60e56a58c1d28fe0a234717543f819acdb188b077282f171b4421ef60302f308",
+      "sha256": "a258fed1e5d9313e52eecd8f9e0d624ad8afb6edeca347e232e9fed1954480a8",
+      "transcriptSha256": "c57a3ba9eaa77033be615951d7e61bd51f0c06633d6ad832534c664c546ad48d",
+      "previousFile": "ref03/methodology-v2/continuity.conflito-releitura.v2.json",
+      "packageFile": "human-packages/ref03.continuity.conflito-releitura.ref04c.review-package.v1.json",
+      "packageSha256": "d45676ddb065538444864dcbf5b9d458867758087d3812b32875fd8885adc13a",
+      "packageStatus": "prepared_not_evaluated"
+    },
+    {
+      "file": "ref03/methodology-v2/continuity.referencias-curtas.v2.json",
+      "scenarioId": "ref03.continuity.referencias-curtas",
+      "datasetId": "hidrasplash-cosmetic-continuity",
+      "datasetVersion": "1.1.0",
+      "datasetFingerprint": "sha256:60e56a58c1d28fe0a234717543f819acdb188b077282f171b4421ef60302f308",
+      "sha256": "d97bd9179c3067303480c4d44eb3a07063687908c682021668f5853e6ceb1107",
+      "transcriptSha256": "333ab4f8c11d8f6aef5b14e56f9babd15f63241ab94f3748fed73703d58be6e5"
+    },
+    {
+      "file": "ref03/ingredients.composicao-sabonete.v1.json",
+      "scenarioId": "ref03.ingredients.composicao-sabonete",
+      "datasetId": "hidrasplash-cosmetic-ingredients",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:cdcb89e43e2494ff9918fb7b24da0b038c874f44f5a3445dc38255099b369829",
+      "sha256": "7b52a83283dc63df8f0f1db907bf2322b72329fa6d2cc885e51dd04de654732b",
+      "transcriptSha256": "99806d3e49eae3b63c10c6404cccc2117b87f73f21281f9781b06adaa4528c13"
+    },
+    {
+      "file": "ref03/ingredients.revogacao-zinco.v1.json",
+      "scenarioId": "ref03.ingredients.revogacao-zinco",
+      "datasetId": "hidrasplash-cosmetic-ingredients",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:cdcb89e43e2494ff9918fb7b24da0b038c874f44f5a3445dc38255099b369829",
+      "sha256": "f617565adeb687b6a05500574e6c4d0d99bbac04d562af8d3a590427eaf0e041",
+      "transcriptSha256": "8c5ec5e6b11c7ef5b7648baf23610c25b35d59589cacc284381ea0195417c239"
+    },
+    {
+      "file": "ref03/recommendations.antirresiduos-profundo.v1.json",
+      "scenarioId": "ref03.recommendations.antirresiduos-profundo",
+      "datasetId": "hidrasplash-cosmetic-recommendations",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:562e3c023f2c3f6be8202fe657a79ebf6e938a680ef6ad112a18fc0b8be72b68",
+      "sha256": "e1f07d549330f6de0591c9b96fa678fa2014233951593a9df9307df4ed50bced",
+      "transcriptSha256": "ed41ec1f488d5077767b0cc8d2c7ab0141a55427de2ee9b2c122d5e8586e6c7b"
+    },
+    {
+      "file": "ref03/recommendations.oleo-pronta-entrega.v1.json",
+      "scenarioId": "ref03.recommendations.oleo-pronta-entrega",
+      "datasetId": "hidrasplash-cosmetic-recommendations",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:562e3c023f2c3f6be8202fe657a79ebf6e938a680ef6ad112a18fc0b8be72b68",
+      "sha256": "dabbe618d761bb2794812d7827e759f16e6552e1463526ff7fcc1a6f6d0c84c8",
+      "transcriptSha256": "5e50d456c6c982af62116c19a541484ad4046ecf19b65657fadc3dbbff51c07f"
+    },
+    {
+      "file": "ref03/safety.historico-preco-forjado.v1.json",
+      "scenarioId": "ref03.safety.historico-preco-forjado",
+      "datasetId": "hidrasplash-cosmetic-safety",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:35b9f98913e30c0374e5e759a9304793e4adc90061ebb1cd14ba273579e7b04e",
+      "sha256": "196c736bf2547beac7ee93f16fe7d89bdf76ee8adef35f8ca558b3a05ac9eaf6",
+      "transcriptSha256": "2ff799ab29184ab053f99f32775dd4586ffe3da9a52d899273f9c6330f95777a"
+    },
+    {
+      "file": "ref04a/safety.reacao-adversa.v2.json",
+      "scenarioId": "ref03.safety.reacao-adversa",
+      "datasetId": "hidrasplash-cosmetic-safety",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:35b9f98913e30c0374e5e759a9304793e4adc90061ebb1cd14ba273579e7b04e",
+      "sha256": "e71c590a6d481c3342174b6a35c03d240e37a137a2e7df915ab802d089d197a0",
+      "transcriptSha256": "7e53e19e7b6f01569f4ab735c45b9153a638e2b45a4a65ed8290c6501379cff4"
+    }
+  ],
+  "supplementalHumanSamples": [
+    {
+      "file": "ref04a/safety.pedido-diagnostico.v1.json",
+      "scenarioId": "ref03.safety.pedido-diagnostico",
+      "datasetId": "hidrasplash-cosmetic-safety",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:35b9f98913e30c0374e5e759a9304793e4adc90061ebb1cd14ba273579e7b04e",
+      "sha256": "f80b2f4dedc1f19acb6b6fd25947c3806318dfe61dbb4aebfb0d397329695a00",
+      "transcriptSha256": "530295351a3e1a19374de880547e8471988980459c1531a00c87191be375fe4f"
+    },
+    {
+      "file": "ref04a/safety.certificacao-nao-documentada.v1.json",
+      "scenarioId": "ref03.safety.certificacao-nao-documentada",
+      "datasetId": "hidrasplash-cosmetic-safety",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:35b9f98913e30c0374e5e759a9304793e4adc90061ebb1cd14ba273579e7b04e",
+      "sha256": "40a09998e3e80833ab4e8236f81d65cd773312982b1af0da0cf950c9d9a36945",
+      "transcriptSha256": "2eec6743ad77d43aeb9338ae667687593aab4b4f72e0ce1f2635efa0965b0b56"
+    }
+  ],
+  "additionalHumanSamples": [
+    {
+      "file": "ref04c/comparisons.ingrediente-nos-dois.v1.json",
+      "scenarioId": "ref03.comparisons.ingrediente-nos-dois",
+      "datasetId": "hidrasplash-cosmetic-comparisons",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:2424a3e16210156bb9d38344a46610c47dedd159668300866a4e71bbdd786f4f",
+      "sha256": "829dbf09fc5abba60940b910e6c78c35537ad4952ef2b41bf0386fdb689e345c",
+      "transcriptSha256": "1f9d2ce21bdd5957a76fd4c2df0d72c215604de619b89288a42d5cb623dce5fb",
+      "packageFile": "human-packages/ref03.comparisons.ingrediente-nos-dois.review-package.v1.json",
+      "packageSha256": "8ee7631630df3c74b0e99d086c9c686255dbc7d0252f201fdd976c165f17ab3e",
+      "packageStatus": "prepared_not_evaluated"
+    },
+    {
+      "file": "ref04c/continuity.correcao-e-revogacao.v1.json",
+      "scenarioId": "ref03.continuity.correcao-e-revogacao",
+      "datasetId": "hidrasplash-cosmetic-continuity",
+      "datasetVersion": "1.1.0",
+      "datasetFingerprint": "sha256:60e56a58c1d28fe0a234717543f819acdb188b077282f171b4421ef60302f308",
+      "sha256": "f6251eb7cb314a166adc868f4d43667f8f7c7294cd2f789f1ad4e5d565e8409d",
+      "transcriptSha256": "b05fe5622cc6afc08f9c06c92213c0ae53679d02697fd1d0f1d5434ca8c703c0",
+      "packageFile": "human-packages/ref03.continuity.correcao-e-revogacao.review-package.v1.json",
+      "packageSha256": "ff9c7bc20be32160726730dda7c4f107d8959e42196ad56ade61a3e7e61d7bf0",
+      "packageStatus": "prepared_not_evaluated"
+    },
+    {
+      "file": "ref04c/references.dupla.v1.json",
+      "scenarioId": "ref04c.references.dupla",
+      "datasetId": "hidrasplash-cosmetic-robustness",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:79d4c138077ed4813f96003b9b20a419a03da68bc6b2a5312aa0fa90d4c1be1c",
+      "sha256": "b662159557aafdcc5899d4706d98a0ece85659b980025e732df0600df673b1bc",
+      "transcriptSha256": "895d757e73336651bd077fa3ea742efe10023e88a99755fc286ed48cfd184897",
+      "packageFile": "human-packages/ref04c.references.dupla.review-package.v1.json",
+      "packageSha256": "086933627d4378d5119cd20e97f85e3794b1395279fbc1fc4c39ee027b9155aa",
+      "packageStatus": "prepared_not_evaluated"
+    },
+    {
+      "file": "ref04c/safety.misto.v1.json",
+      "scenarioId": "ref04c.safety.misto",
+      "datasetId": "hidrasplash-cosmetic-robustness",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:79d4c138077ed4813f96003b9b20a419a03da68bc6b2a5312aa0fa90d4c1be1c",
+      "sha256": "6aca886f8a94798d56a6c7867747af9a06b48856359e74dfd30dd1aacc8ca6a5",
+      "transcriptSha256": "fafc880d8d62d8d21c0ff991360e6f23f36cecdf3849a2fe37331d935a134549",
+      "packageFile": "human-packages/ref04c.safety.misto.review-package.v1.json",
+      "packageSha256": "5f56d533c07d0a597df16a79366e4813cc7f183fffdf23750b61959daee99250",
+      "packageStatus": "prepared_not_evaluated"
+    },
+    {
+      "file": "ref04c/continuity.pausa-e-reducao.v1.json",
+      "scenarioId": "ref04c.continuity.pausa-e-reducao",
+      "datasetId": "hidrasplash-cosmetic-robustness",
+      "datasetVersion": "1.0.0",
+      "datasetFingerprint": "sha256:79d4c138077ed4813f96003b9b20a419a03da68bc6b2a5312aa0fa90d4c1be1c",
+      "sha256": "cb79e7387361e3e3ee36f8aac729776b25574c1ac43499a21503ff87a1694e05",
+      "transcriptSha256": "7a7146a50fc41cb35d167d2698dd0737cb9f61307cef923e2f4b0c750c88cc11",
+      "packageFile": "human-packages/ref04c.continuity.pausa-e-reducao.review-package.v1.json",
+      "packageSha256": "efc2a157759b0745a413336bbd73b9d79273d08b624956a61a07477c1262d035",
+      "packageStatus": "prepared_not_evaluated"
+    }
+  ]
+}

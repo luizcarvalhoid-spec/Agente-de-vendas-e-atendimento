@@ -1,0 +1,33 @@
+{
+  "sampleVersion": 1,
+  "sample": {
+    "id": "ref03.continuity.correcao-e-revogacao",
+    "datasetId": "hidrasplash-cosmetic-continuity",
+    "datasetVersion": "1.1.0",
+    "scenarioId": "ref03.continuity.correcao-e-revogacao",
+    "rubricId": "universal.conversation",
+    "rubricVersion": "1.0.0",
+    "origin": {
+      "kind": "deterministic_offline",
+      "attestation": "offline_runner_output",
+      "performanceEvidence": "not_real_performance"
+    }
+  },
+  "turns": [
+    {
+      "index": 0,
+      "user": "Quero shampoo anticaspa para couro normal e prefiro limpeza intensa até R$ 49.",
+      "assistant": "Pelo que você me contou, eu escolheria Shampoo Anticaspa Coco — Nível 2. Essa opção tem posicionamento comercial para couro cabeludo de perfil normal, combina com a preferência por limpeza intensa e custa R$ 46,90, dentro do limite de R$ 49,00."
+    },
+    {
+      "index": 1,
+      "user": "Agora prefiro limpeza suave em vez de intensa. Meu limite continua R$ 49.",
+      "assistant": "Para o que você procura, sugiro Shampoo Anticaspa Suave Camomila & Aloe Vera. Essa opção tem posicionamento comercial para couro cabeludo de perfil normal, combina com a preferência por limpeza suave e custa R$ 43,90, dentro do limite de R$ 49,00."
+    },
+    {
+      "index": 2,
+      "user": "Tanto faz limpeza suave. Quero shampoo anticaspa no mesmo teto.",
+      "assistant": "Minha indicação para esta busca é Shampoo Anticaspa Coco & Blueberry — Nível 1. Essa opção tem posicionamento comercial para couro cabeludo de perfil normal, custa R$ 44,90, dentro do limite de R$ 49,00 e está alinhado com o objetivo anticaspa."
+    }
+  ]
+}

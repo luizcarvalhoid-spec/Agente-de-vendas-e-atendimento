@@ -27,7 +27,8 @@ const patterns: readonly [Concern, RegExp, 'declared' | 'inferred' | 'ambiguous'
   ['hesitation', /^(?:ainda (?:estou|to) em duvida|estou indecis[oa]|nao tenho certeza)[.;!?]*$/, 'declared'],
 ]
 
-const cheaper = /^(?:(?:tem|teria|ha|existe|quero|prefiro|procuro) (?:algo|(?:um |outro )?produto|(?:uma |outra )?opcao)|(?:me mostre|pode (?:me )?mostrar) (?:algo|(?:uma |outra )?opcao)|(?:tem|teria) (?:um|outro|uma|outra)) (?:mais barato|mais barata|mais em conta)\b/
+const cheaper = /^(?:(?:tem|teria|ha|existe|quero|prefiro|procuro) (?:algo|(?:um |outro |algum )?produto|(?:uma |outra |alguma )?(?:opcao|alternativa))|(?:me mostre|pode (?:me )?mostrar) (?:algo|(?:uma |outra )?(?:opcao|alternativa))|(?:tem|teria) (?:um|outro|uma|outra)) (?:mais barato|mais barata|mais em conta)\b/
+const cheaperWithPurpose = /^(?:tem|teria|ha|existe|quero|procuro) (?:uma |outra |alguma )?opcao [a-z-]+ mais (?:barata|em conta) (?:que|do que)\b/
 const alternative = /(?:^|[.!?;,]\s*)(?:(?:e|tambem|entao) )?(?:me mostre|mostre|quero|prefiro|pode (?:me )?mostrar|tem|teria) (?:uma? )?(?:(?:outra opcao|outro produto|produto diferente|algo diferente)\b|outr[oa](?=\s*(?:[.!?;,]|$)|\s+sem\b))/
 
 // All callers use the same accent and whitespace normalization as customer needs.
@@ -40,7 +41,7 @@ export function asksForAlternative(text: string) {
 }
 
 export function asksForCheaper(text: string) {
-  return cheaper.test(text)
+  return cheaper.test(text) || cheaperWithPurpose.test(text)
 }
 
 export function asksForDiscount(text: string) {

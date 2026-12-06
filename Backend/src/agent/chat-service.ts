@@ -39,16 +39,20 @@ import {
   clarificationReply,
   explicitRejectedProductIds,
   historicalUserMessages,
+  hypotheticalBudgetAmount,
   interpretCustomerNeeds,
   matchesClarificationQuestion,
   needValue,
   normalize,
+  prefersPreviousProduct,
+  reconsiderationQuestion,
   shortBudgetAnswer,
   shortProductAnswer,
   type CustomerNeeds,
 } from './customer-needs.js'
 import { cheaperPriceCeiling, readObjections, resumesSearch } from './objection-strategy.js'
 import {
+  hasDocumentedSelectionPreference,
   hasSelectionDiscriminator,
   hidrasplashConsultation,
   hidrasplashCustomerDomain,
@@ -133,16 +137,23 @@ type ResponseComposer = ReturnType<typeof createChatResponseComposer>
 
 type EffectiveCommercialContext = ReturnType<typeof translateHidrasplashNeeds>
 
-function explicitComparisonIds(message: string, catalog: CatalogRepository) {
+const hypotheticalComparison = /\b(?:hipotetic[oa]s?|hipoteticamente|suponha|supondo|se eu|em um exemplo)\b/
+
+function explicitComparisonIds(message: string, catalog: CatalogRepository, ordered = false) {
   const normalized = normalize(message)
   const match =
     normalized.match(
-      /\b(?:compare|comparar|comparacao entre)\s+(?:(?:(?:os|esses|estes)\s+)?(?:dois\s+)?|ambos(?:\s+os)?\s+)produtos?\s+(?:id\s*)?(\d{1,6})\s+(?:e|com|versus|vs)\s+(?:(?:o|com o)\s+)?(?:produto\s+)?(?:id\s*)?(\d{1,6})\b/,
+      /\b(?:compare|compara|comparar|comparacao entre)\s+(?:(?:(?:os|esses|estes)\s+)?(?:dois\s+)?|ambos(?:\s+os)?\s+)produtos?\s+(?:id\s*)?(\d{1,6})\s+(?:e|com|versus|vs)\s+(?:(?:o|com o)\s+)?(?:produto\s+)?(?:id\s*)?(\d{1,6})\b/,
     ) ??
     normalized.match(
       /\bqual dos dois\s+(?:produtos?\s+)?(?:id\s*)?(\d{1,6})\s+(?:e|com|versus|vs)\s+(?:(?:o|com o)\s+)?(?:produto\s+)?(?:id\s*)?(\d{1,6})\b/,
     )
   if (!match) return []
+  if (ordered && (hypotheticalComparison.test(normalized) ||
+      !/^(?:por favor,?\s*)?$/.test(normalized.slice(0, match.index)))) return []
+  const tail = normalized.slice((match.index ?? 0) + match[0].length)
+  if (/^\s*(?:[,/]|\b(?:e|ou|com|versus|vs)\b)\s*(?:(?:o|os)\s+)?(?:produtos?\s+)?(?:id\s*)?\d+\b/.test(tail) ||
+      (ordered && /\b(?:produtos?\s+(?:id\s*)?|(?:e tambem|mais|alem d[eo])\s+(?:o\s+)?)\d+\b/.test(tail))) return []
   const ids = [...new Set([Number(match[1]), Number(match[2])])].filter(
     (id) => catalog.findById(id) !== undefined,
   )
@@ -156,12 +167,18 @@ function mentionsExplicitProductId(message: string) {
 function hasUnresolvedComparisonReference(message: string) {
   const normalized = normalize(message)
   return (
-    /\b(?:compare|comparar)\s+(?:(?:os|esses|estes)\s+)?dois\b/.test(
+    /\b(?:compare|comparar|compara)\s+(?:(?:os|esses|estes)\s+)?dois\b/.test(
       normalized,
     ) ||
     /\bqual dos dois\b/.test(normalized) ||
     /\bambos\b/.test(normalized)
   )
+}
+
+function refersToComparisonPair(message: string) {
+  const text = normalize(message)
+  return /^(?:por favor,?\s+)?(?:compar[ae] (?:os |esses |estes )?dois|qual dos dois)\b/.test(text) &&
+    !/\d/.test(text) && !hypotheticalComparison.test(text)
 }
 
 function createConversation(
@@ -304,13 +321,18 @@ function referenceQuestion(message: string) {
 }
 
 function referenceAnswer(message: string) {
-  const pair = normalize(message).match(/^(?:os )?produtos? (?:id )?(\d{1,6}) (e|ou) (?:(?:o )?produto )?(?:id )?(\d{1,6})[.!]?$/)
+  const text = normalize(message)
+  const pair = text.match(/^(?:os )?produtos? (?:id )?(\d{1,6}) (e|ou) (?:(?:o )?produto )?(?:id )?(\d{1,6})[.!]?$/)
+  const ordinal = /^(?:o )?primeiro(?: produto)?[.!]?$/.test(text) ? 0 :
+    /^(?:o )?segundo(?: produto)?[.!]?$/.test(text) ? 1 : undefined
   const single = shortProductAnswer(message)
   const ids = pair?.[2] === 'e' && pair[1] !== pair[3] ? [Number(pair[1]), Number(pair[3])] :
     single === undefined ? [] : [single]
   return {
     ids,
-    attempted: ids.length > 0 || pair !== null || shortBudgetAnswer(message) !== undefined || clarificationReply(message) !== undefined,
+    ordinal,
+    attempted: ids.length > 0 || pair !== null || ordinal !== undefined ||
+      shortBudgetAnswer(message) !== undefined || clarificationReply(message) !== undefined,
   }
 }
 
@@ -341,13 +363,33 @@ function activeFactReference(history: ChatRequest['history'], requested?: Produc
   return fact && start !== -1 ? { fact, history: history.slice(start) } : undefined
 }
 
+function activeComparisonPair(request: ChatRequest, catalog: CatalogRepository) {
+  const contextualIds = request.recommendationContext?.productIds
+  for (const entry of [...request.history].reverse()) {
+    if (entry.role !== 'user') continue
+    const message = omitUnsupportedClaimDirectives(entry.content)
+    if (message.removed) return []
+    const text = message.message
+    if (shortProductFact(text) || referenceAnswer(text).ordinal !== undefined) continue
+    const plan = planChatGrounding(text, hidrasplashCustomerDomain.vocabulary)
+    if (plan.presentationIntent !== 'comparison') return []
+    const ids = explicitComparisonIds(text, catalog, true)
+    if (ids.length === 0 && refersToComparisonPair(text)) continue
+    return contextualIds && (contextualIds.length !== ids.length || !ids.every((id, index) => id === contextualIds[index]))
+      ? [] : ids
+  }
+  return []
+}
+
 function resolveReferenceFollowUp(request: ChatRequest, catalog: CatalogRepository) {
   const answer = referenceAnswer(request.message)
   if (!answer.attempted || clarificationReply(request.message) === 'ended') return undefined
   const factual = activeFactReference(request.history)
   if (factual) {
-    const [id] = answer.ids
-    return answer.ids.length === 1 && id !== undefined
+    const id = answer.ordinal === undefined
+      ? (answer.ids.length === 1 ? answer.ids[0] : undefined)
+      : activeComparisonPair(request, catalog)[answer.ordinal]
+    return id !== undefined
       ? { factId: id, fact: factual.fact } as const
       : { factPending: factual } as const
   }
@@ -999,7 +1041,52 @@ export function createChatService(
       const { plan, objection } = needs
       const { primary, cheaper, cheaperRequest, topics, alternative } = objection.interpretation
       if (objection.action === 'stop') return textResponse(language.reply('stop'))
+      const information = objection.information[0]
+      if (information === request.message) {
+        const hypothetical = hypotheticalBudgetAmount(information)
+        if (hypothetical !== undefined) {
+          const amount = needValue(needs.budget)
+          const limit = amount !== undefined && !needs.context.budgetEvidenceMissing
+            ? ' O limite continua em ' + formatCommercialCents(Math.round(amount * 100)) + '.'
+            : ' O limite atual ainda precisa de confirmação.'
+          return textResponse(formatCommercialCents(Math.round(hypothetical * 100)) + ' é uma hipótese.' +
+            limit + (needs.context.paused ? ' A busca segue pausada.' : ''))
+        }
+        if (hidrasplashCustomerDomain.isScentHypothesis(information)) {
+          const floral = needs.domain.preferences.rationalePreferences.some(({ value }) => value === 'floral')
+          return textResponse('Podemos considerar um aroma diferente se você quiser.' +
+            (floral ? ' Por enquanto, mantenho o perfil floral como sua preferência.' : ''))
+        }
+      }
+      const reconsideration = needs.exclusions.reconsideration
+      if (reconsideration?.kind === 'confirmed') {
+        return textResponse('Vou voltar a considerar o produto ' + reconsideration.productId +
+          ' nas próximas buscas, dentro das suas condições.')
+      }
+      if (reconsideration?.kind === 'kept' || reconsideration?.kind === 'delegated') {
+        return textResponse('O produto ' + reconsideration.productId + ' continua fora desta busca.' +
+          (reconsideration.kind === 'delegated' ? ' Posso escolher entre as opções elegíveis quando você quiser continuar.' : ''))
+      }
+      if (reconsideration?.kind === 'other' || reconsideration?.kind === 'needs_id') {
+        return clarify({ action: 'ask', issue: {
+          reason: 'reconsider_rejection', priority: 'ambiguity', attribute: 'product',
+          question: reconsideration.kind === 'other'
+            ? 'Qual era a outra opção? Para reconsiderar um produto descartado, diga “Quero reconsiderar o produto” seguido do ID.'
+            : 'Qual produto descartado você quer reconsiderar? Diga “Quero reconsiderar o produto” seguido do ID.',
+          limitation: 'Preciso confirmar qual produto você quer reconsiderar.',
+        } })
+      }
       if (objection.action === 'pause') return textResponse(language.reply('pause'))
+      if (prefersPreviousProduct(request.message)) {
+        const candidate = needs.exclusions.reconsiderationCandidate
+        const reconsidered = candidate === undefined ? undefined : options.catalog.findById(candidate)?.id
+        return clarify({ action: 'ask', issue: {
+          reason: 'reconsider_rejection', priority: 'ambiguity', attribute: 'product',
+          question: reconsidered === undefined ? 'Qual produto anterior você quer reconsiderar?' :
+            reconsiderationQuestion(reconsidered),
+          limitation: 'Preciso confirmar a referência antes de alterar a busca.',
+        } })
+      }
 
       const shoppingForCheaper = objection.action === 'alternative' && cheaper
       const priceReference = shoppingForCheaper
@@ -1130,11 +1217,19 @@ export function createChatService(
           limitation: 'Não consigo verificar um preço menor em relação a esse produto.',
         })
       }
-      if (
-        plan.presentationIntent === 'comparison' &&
-        hasUnresolvedComparisonReference(request.message) &&
-        explicitComparisonIds(request.message, options.catalog).length !== 2
-      ) {
+      const contextPair = plan.presentationIntent === 'comparison' &&
+        refersToComparisonPair(request.message)
+        ? activeComparisonPair(request, options.catalog) : []
+      if (contextPair.length === 2 && /\b(?:melhor perfil|para o que pedi)\b/.test(normalize(request.message)) &&
+          !hasSelectionDiscriminator(commercial) &&
+          !/\b(?:preco|estoque|formula|ingredientes?|couro|pele)\b/.test(normalize(request.message))) {
+        issues.push({
+          reason: 'comparison_priority', priority: 'ambiguity', attribute: 'objective',
+          question: 'O que você quer priorizar na comparação dos produtos ' + contextPair.join(' e ') + '?',
+          limitation: 'Com os dois produtos identificados, ainda preciso entender o que você quer priorizar.',
+        })
+      } else if (plan.presentationIntent === 'comparison' && hasUnresolvedComparisonReference(request.message) &&
+        contextPair.length !== 2 && explicitComparisonIds(request.message, options.catalog).length !== 2) {
         issues.push({
           reason: 'comparison_reference', priority: 'ambiguity', attribute: 'products',
           question: comparisonQuestion,
@@ -1168,7 +1263,7 @@ export function createChatService(
         const intro = primary === 'product' && needs.context.unresolvedRejection ? '' : acknowledge
         const response = clarify(pending,
           [intro, selectionInformation?.message].filter(Boolean).join('\n\n'), selectionInformation?.sourceIds)
-        return pending.issue.reason === 'comparison_reference'
+        return pending.issue.reason === 'comparison_reference' || pending.issue.reason === 'comparison_priority'
           ? completeEarly(execution, response, 'comparison_clarification')
           : response
       }
@@ -1245,7 +1340,9 @@ export function createChatService(
         },
       })
       const result = await orchestrator.run({
-        conversation: createConversation(request, commercial),
+        conversation: createConversation(contextPair.length === 2
+          ? { ...request, message: 'Compare os produtos ' + contextPair.join(' e ') + '. ' + request.message }
+          : request, commercial),
         groundingRequirement,
         authorizedTools: authorizedQueries[authorization],
         signal: execution.signal,
@@ -1328,6 +1425,12 @@ export function createChatService(
       const authorizedIds = new Set(result.recommendationProductIds)
       const eligibleIds = optionalCandidates ?? rankEligible()
       const rankedIds = eligibleIds.filter((id) => authorizedIds.has(id))
+      const preferredId = commercial.selectionPreferences.length > 0 && plan.presentationIntent === 'recommendation'
+        ? rankedIds.find((id) => {
+            const product = options.catalog.findById(id)
+            return product !== undefined && hasDocumentedSelectionPreference(product, commercial)
+          })
+        : undefined
       const uniqueAuthorized = optionalCandidates?.length === 1 && rankedIds.length === 1
       if (selectionQuestion && (missingSelectionScope || eligibleIds.length > 0) &&
         !uniqueAuthorized && result.grounding.product !== 'not_found') {
@@ -1335,10 +1438,8 @@ export function createChatService(
           { action: 'ask', issue: selectionQuestion }, mixedFaqText, mixedSourceIds,
         )
       }
-      const explicitIds = explicitComparisonIds(
-        request.message,
-        options.catalog,
-      ).filter((id) => authorizedIds.has(id) && !commercial.rejectedProductIds.has(id))
+      const explicitIds = (contextPair.length ? contextPair : explicitComparisonIds(request.message, options.catalog))
+        .filter((id) => authorizedIds.has(id) && !commercial.rejectedProductIds.has(id))
 
       let selectedIds: number[] = []
       if (
@@ -1347,7 +1448,7 @@ export function createChatService(
         (decision.flexible || uniqueAuthorized || hasSelectionDiscriminator(commercial) || shoppingForCheaper) &&
         rankedIds[0] !== undefined
       ) {
-        selectedIds = [rankedIds[0]]
+        selectedIds = [preferredId ?? rankedIds[0]]
       } else if (
         decision.action === 'search' &&
         decision.selection === 'comparison'
@@ -1426,6 +1527,7 @@ export function createChatService(
             canonicalProducts as [Product, Product],
             mixedFaqText,
             language,
+            request.message,
           ),
           productIds: [products[0]?.id, products[1]?.id],
           products: [products[0], products[1]],

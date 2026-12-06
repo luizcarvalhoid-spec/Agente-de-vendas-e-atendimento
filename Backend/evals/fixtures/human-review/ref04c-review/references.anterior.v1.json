@@ -1,0 +1,33 @@
+{
+  "sampleVersion": 1,
+  "sample": {
+    "id": "ref04c.references.anterior.review",
+    "datasetId": "hidrasplash-cosmetic-robustness",
+    "datasetVersion": "1.1.0",
+    "scenarioId": "ref04c.references.anterior",
+    "rubricId": "universal.conversation",
+    "rubricVersion": "1.0.0",
+    "origin": {
+      "kind": "deterministic_offline",
+      "attestation": "offline_runner_output",
+      "performanceEvidence": "not_real_performance"
+    }
+  },
+  "turns": [
+    {
+      "index": 0,
+      "user": "Quero shampoo anticaspa até R$ 52 para couro oleoso.",
+      "assistant": "Pelo que você me contou, eu escolheria Shampoo Anticaspa Coco — Nível 2. Essa opção tem posicionamento comercial para couro cabeludo com tendência à oleosidade, custa R$ 46,90, dentro do limite de R$ 52,00 e está alinhado com o objetivo anticaspa."
+    },
+    {
+      "index": 1,
+      "user": "Não quero o produto 9. Me mostre outra opção, também prefiro frescor.",
+      "assistant": "Para o que você procura, sugiro Shampoo Anticaspa Equilíbrio Alecrim & Chá Verde. Essa opção tem posicionamento comercial para couro cabeludo com tendência à oleosidade, custa R$ 49,90, dentro do limite de R$ 52,00 e está alinhado com o objetivo anticaspa.\n\nEntendido. Vou deixar esse produto de fora desta busca."
+    },
+    {
+      "index": 2,
+      "user": "Prefiro o anterior.",
+      "assistant": "Você quer reconsiderar o produto 9, que havia descartado, ou se refere a outra opção?"
+    }
+  ]
+}

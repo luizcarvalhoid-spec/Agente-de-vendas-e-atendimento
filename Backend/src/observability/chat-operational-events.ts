@@ -62,6 +62,23 @@ export type ChatOperationalEvent =
         | 'undetermined_intent'
     }
   | {
+      readonly type: 'chat_service_started'
+      readonly requestId: string
+    }
+  | ({
+      readonly type: 'chat_service_completed'
+      readonly requestId: string
+    } & (
+      | {
+          readonly status: 'success'
+          readonly flow: 'direct' | 'deterministic' | 'orchestrated'
+          readonly modelCalls: number
+          readonly orchestratorToolCalls: number
+          readonly deterministicToolCalls: number
+        }
+      | { readonly status: 'failed' | 'cancelled' | 'timeout' }
+    ))
+  | {
       readonly type: 'execution_completed'
       readonly requestId: string
       readonly status: 'success' | 'rejected' | 'failed' | 'cancelled'

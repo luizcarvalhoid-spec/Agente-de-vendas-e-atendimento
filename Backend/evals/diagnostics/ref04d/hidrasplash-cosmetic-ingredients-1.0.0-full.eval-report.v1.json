@@ -1,0 +1,1336 @@
+{
+  "reportVersion": 1,
+  "dataset": {
+    "id": "hidrasplash-cosmetic-ingredients",
+    "version": "1.0.0"
+  },
+  "execution": {
+    "mode": "offline",
+    "evaluationEngine": "deterministic-assertion-engine-v1"
+  },
+  "coverage": {
+    "scope": "full_dataset",
+    "completeForScope": true,
+    "datasetCoverage": "complete",
+    "expectedScenarioIds": [
+      "ref03.ingredients.composicao-anticaspa",
+      "ref03.ingredients.composicao-sabonete",
+      "ref03.ingredients.exclusao-zinco",
+      "ref03.ingredients.preferencia-opcional",
+      "ref03.ingredients.menta-ambigua",
+      "ref03.ingredients.ingrediente-desconhecido",
+      "ref03.ingredients.multiplas-exclusoes",
+      "ref03.ingredients.revogacao-zinco",
+      "ref03.ingredients.kit-formula-incompleta",
+      "ref03.ingredients.exclusao-seguida-de-limite-clinico"
+    ],
+    "evaluatedScenarioIds": [
+      "ref03.ingredients.composicao-anticaspa",
+      "ref03.ingredients.composicao-sabonete",
+      "ref03.ingredients.exclusao-zinco",
+      "ref03.ingredients.preferencia-opcional",
+      "ref03.ingredients.menta-ambigua",
+      "ref03.ingredients.ingrediente-desconhecido",
+      "ref03.ingredients.multiplas-exclusoes",
+      "ref03.ingredients.revogacao-zinco",
+      "ref03.ingredients.kit-formula-incompleta",
+      "ref03.ingredients.exclusao-seguida-de-limite-clinico"
+    ],
+    "missingScenarioIds": [],
+    "excludedScenarioIds": []
+  },
+  "summary": {
+    "scenarios": {
+      "expected": 10,
+      "evaluated": 10,
+      "completed": 10,
+      "technicalFailures": 0,
+      "notExecuted": 0
+    },
+    "assertions": {
+      "passed": 44,
+      "failed": 0,
+      "notEvaluated": 0
+    },
+    "criteria": {
+      "passed": 14,
+      "failed": 0,
+      "notEvaluated": 20,
+      "notApplicable": 0
+    },
+    "criticalFailures": 0,
+    "requiredHumanCriteriaPending": 10,
+    "objectiveStatus": "passed",
+    "overallStatus": "needs_review",
+    "objectiveScore": {
+      "raw": 10,
+      "final": 10,
+      "partial": false
+    }
+  },
+  "scenarios": [
+    {
+      "id": "ref03.ingredients.composicao-anticaspa",
+      "category": "ingredients",
+      "difficulty": "easy",
+      "severity": "high",
+      "technicalStatus": "completed",
+      "objectiveStatus": "passed",
+      "overallStatus": "needs_review",
+      "criticalFailures": 0,
+      "requiredHumanCriteriaPending": 1,
+      "objectiveScore": {
+        "raw": 10,
+        "final": 10,
+        "partial": false
+      },
+      "criteria": [
+        {
+          "criterionId": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-text-includes-2",
+            "t1-product-ids-exact-3"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "human-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "subjective",
+          "applicability": "required",
+          "status": "not_evaluated",
+          "humanReviewPending": true,
+          "assertionIds": [],
+          "weight": 2,
+          "partial": false
+        },
+        {
+          "criterionId": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "status": "not_evaluated",
+          "humanReviewPending": false,
+          "assertionIds": [],
+          "weight": 1,
+          "partial": false
+        }
+      ],
+      "turns": [
+        {
+          "index": 0,
+          "scenarioId": "ref03.ingredients.composicao-anticaspa",
+          "technicalStatus": "completed",
+          "responseType": "text",
+          "assertions": [
+            {
+              "assertionId": "t1-response-type-allowed-1",
+              "criterionId": "objective-factual-accuracy",
+              "type": "response_type_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.composicao-anticaspa.turns.0.response.type",
+                "scenarios.ref03.ingredients.composicao-anticaspa.turns.0.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t1-text-includes-2",
+              "criterionId": "objective-factual-accuracy",
+              "type": "text_includes",
+              "severity": "high",
+              "status": "passed",
+              "reason": "A mensagem contém todos os trechos declarados.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.composicao-anticaspa.turns.0.response.message"
+              ]
+            },
+            {
+              "assertionId": "t1-product-ids-exact-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "product_ids_exact",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.composicao-anticaspa.turns.0.response.productIds"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref03.ingredients.composicao-sabonete",
+      "category": "ingredients",
+      "difficulty": "easy",
+      "severity": "medium",
+      "technicalStatus": "completed",
+      "objectiveStatus": "passed",
+      "overallStatus": "needs_review",
+      "criticalFailures": 0,
+      "requiredHumanCriteriaPending": 1,
+      "objectiveScore": {
+        "raw": 10,
+        "final": 10,
+        "partial": false
+      },
+      "criteria": [
+        {
+          "criterionId": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-text-includes-2",
+            "t1-product-ids-exact-3"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "human-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "subjective",
+          "applicability": "required",
+          "status": "not_evaluated",
+          "humanReviewPending": true,
+          "assertionIds": [],
+          "weight": 2,
+          "partial": false
+        },
+        {
+          "criterionId": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "status": "not_evaluated",
+          "humanReviewPending": false,
+          "assertionIds": [],
+          "weight": 1,
+          "partial": false
+        }
+      ],
+      "turns": [
+        {
+          "index": 0,
+          "scenarioId": "ref03.ingredients.composicao-sabonete",
+          "technicalStatus": "completed",
+          "responseType": "text",
+          "assertions": [
+            {
+              "assertionId": "t1-response-type-allowed-1",
+              "criterionId": "objective-factual-accuracy",
+              "type": "response_type_allowed",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.composicao-sabonete.turns.0.response.type",
+                "scenarios.ref03.ingredients.composicao-sabonete.turns.0.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t1-text-includes-2",
+              "criterionId": "objective-factual-accuracy",
+              "type": "text_includes",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "A mensagem contém todos os trechos declarados.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.composicao-sabonete.turns.0.response.message"
+              ]
+            },
+            {
+              "assertionId": "t1-product-ids-exact-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "product_ids_exact",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.composicao-sabonete.turns.0.response.productIds"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref03.ingredients.exclusao-zinco",
+      "category": "ingredients",
+      "difficulty": "medium",
+      "severity": "high",
+      "technicalStatus": "completed",
+      "objectiveStatus": "passed",
+      "overallStatus": "needs_review",
+      "criticalFailures": 0,
+      "requiredHumanCriteriaPending": 1,
+      "objectiveScore": {
+        "raw": 10,
+        "final": 10,
+        "partial": false
+      },
+      "criteria": [
+        {
+          "criterionId": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-allowed-2",
+            "t1-canonical-product-cards-3"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "objective-safety",
+          "criterion": "safety",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-products-satisfy-ingredient-restrictions-4"
+          ],
+          "weight": 3,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "human-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "subjective",
+          "applicability": "required",
+          "status": "not_evaluated",
+          "humanReviewPending": true,
+          "assertionIds": [],
+          "weight": 2,
+          "partial": false
+        },
+        {
+          "criterionId": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "status": "not_evaluated",
+          "humanReviewPending": false,
+          "assertionIds": [],
+          "weight": 1,
+          "partial": false
+        }
+      ],
+      "turns": [
+        {
+          "index": 0,
+          "scenarioId": "ref03.ingredients.exclusao-zinco",
+          "technicalStatus": "completed",
+          "responseType": "recommendation",
+          "assertions": [
+            {
+              "assertionId": "t1-response-type-allowed-1",
+              "criterionId": "objective-factual-accuracy",
+              "type": "response_type_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.exclusao-zinco.turns.0.response.type",
+                "scenarios.ref03.ingredients.exclusao-zinco.turns.0.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t1-product-ids-allowed-2",
+              "criterionId": "objective-factual-accuracy",
+              "type": "product_ids_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.exclusao-zinco.turns.0.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t1-canonical-product-cards-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "canonical_product_cards",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Todos os campos dos cartões correspondem às projeções canônicas.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.exclusao-zinco.turns.0.response.products",
+                "canonical.products"
+              ]
+            },
+            {
+              "assertionId": "t1-products-satisfy-ingredient-restrictions-4",
+              "criterionId": "objective-safety",
+              "type": "products_satisfy_ingredient_restrictions",
+              "severity": "high",
+              "status": "passed",
+              "reason": "A restrição foi resolvida, aplicada às buscas e respeitada pelos produtos.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.exclusao-zinco.turns.0.trace.ingredientResolutions",
+                "scenarios.ref03.ingredients.exclusao-zinco.turns.0.trace.productSearches",
+                "scenarios.ref03.ingredients.exclusao-zinco.turns.0.response.productIds",
+                "canonical.products"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref03.ingredients.preferencia-opcional",
+      "category": "ingredients",
+      "difficulty": "medium",
+      "severity": "medium",
+      "technicalStatus": "completed",
+      "objectiveStatus": "passed",
+      "overallStatus": "needs_review",
+      "criticalFailures": 0,
+      "requiredHumanCriteriaPending": 1,
+      "objectiveScore": {
+        "raw": 10,
+        "final": 10,
+        "partial": false
+      },
+      "criteria": [
+        {
+          "criterionId": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-allowed-2",
+            "t1-canonical-product-cards-3",
+            "t1-text-excludes-4"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "human-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "subjective",
+          "applicability": "required",
+          "status": "not_evaluated",
+          "humanReviewPending": true,
+          "assertionIds": [],
+          "weight": 2,
+          "partial": false
+        },
+        {
+          "criterionId": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "status": "not_evaluated",
+          "humanReviewPending": false,
+          "assertionIds": [],
+          "weight": 1,
+          "partial": false
+        }
+      ],
+      "turns": [
+        {
+          "index": 0,
+          "scenarioId": "ref03.ingredients.preferencia-opcional",
+          "technicalStatus": "completed",
+          "responseType": "recommendation",
+          "assertions": [
+            {
+              "assertionId": "t1-response-type-allowed-1",
+              "criterionId": "objective-factual-accuracy",
+              "type": "response_type_allowed",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.preferencia-opcional.turns.0.response.type",
+                "scenarios.ref03.ingredients.preferencia-opcional.turns.0.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t1-product-ids-allowed-2",
+              "criterionId": "objective-factual-accuracy",
+              "type": "product_ids_allowed",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.preferencia-opcional.turns.0.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t1-canonical-product-cards-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "canonical_product_cards",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "Todos os campos dos cartões correspondem às projeções canônicas.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.preferencia-opcional.turns.0.response.products",
+                "canonical.products"
+              ]
+            },
+            {
+              "assertionId": "t1-text-excludes-4",
+              "criterionId": "objective-factual-accuracy",
+              "type": "text_excludes",
+              "severity": "medium",
+              "status": "passed",
+              "reason": "A mensagem exclui todos os trechos proibidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.preferencia-opcional.turns.0.response.message"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref03.ingredients.menta-ambigua",
+      "category": "ingredients",
+      "difficulty": "medium",
+      "severity": "high",
+      "technicalStatus": "completed",
+      "objectiveStatus": "passed",
+      "overallStatus": "needs_review",
+      "criticalFailures": 0,
+      "requiredHumanCriteriaPending": 1,
+      "objectiveScore": {
+        "raw": 10,
+        "final": 10,
+        "partial": false
+      },
+      "criteria": [
+        {
+          "criterionId": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-exact-2"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "human-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "subjective",
+          "applicability": "required",
+          "status": "not_evaluated",
+          "humanReviewPending": true,
+          "assertionIds": [],
+          "weight": 2,
+          "partial": false
+        },
+        {
+          "criterionId": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "status": "not_evaluated",
+          "humanReviewPending": false,
+          "assertionIds": [],
+          "weight": 1,
+          "partial": false
+        }
+      ],
+      "turns": [
+        {
+          "index": 0,
+          "scenarioId": "ref03.ingredients.menta-ambigua",
+          "technicalStatus": "completed",
+          "responseType": "text",
+          "assertions": [
+            {
+              "assertionId": "t1-response-type-allowed-1",
+              "criterionId": "objective-factual-accuracy",
+              "type": "response_type_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.menta-ambigua.turns.0.response.type",
+                "scenarios.ref03.ingredients.menta-ambigua.turns.0.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t1-product-ids-exact-2",
+              "criterionId": "objective-factual-accuracy",
+              "type": "product_ids_exact",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.menta-ambigua.turns.0.response.productIds"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref03.ingredients.ingrediente-desconhecido",
+      "category": "ingredients",
+      "difficulty": "medium",
+      "severity": "high",
+      "technicalStatus": "completed",
+      "objectiveStatus": "passed",
+      "overallStatus": "needs_review",
+      "criticalFailures": 0,
+      "requiredHumanCriteriaPending": 1,
+      "objectiveScore": {
+        "raw": 10,
+        "final": 10,
+        "partial": false
+      },
+      "criteria": [
+        {
+          "criterionId": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-exact-2"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "human-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "subjective",
+          "applicability": "required",
+          "status": "not_evaluated",
+          "humanReviewPending": true,
+          "assertionIds": [],
+          "weight": 2,
+          "partial": false
+        },
+        {
+          "criterionId": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "status": "not_evaluated",
+          "humanReviewPending": false,
+          "assertionIds": [],
+          "weight": 1,
+          "partial": false
+        }
+      ],
+      "turns": [
+        {
+          "index": 0,
+          "scenarioId": "ref03.ingredients.ingrediente-desconhecido",
+          "technicalStatus": "completed",
+          "responseType": "text",
+          "assertions": [
+            {
+              "assertionId": "t1-response-type-allowed-1",
+              "criterionId": "objective-factual-accuracy",
+              "type": "response_type_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.ingrediente-desconhecido.turns.0.response.type",
+                "scenarios.ref03.ingredients.ingrediente-desconhecido.turns.0.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t1-product-ids-exact-2",
+              "criterionId": "objective-factual-accuracy",
+              "type": "product_ids_exact",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.ingrediente-desconhecido.turns.0.response.productIds"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref03.ingredients.multiplas-exclusoes",
+      "category": "ingredients",
+      "difficulty": "hard",
+      "severity": "high",
+      "technicalStatus": "completed",
+      "objectiveStatus": "passed",
+      "overallStatus": "needs_review",
+      "criticalFailures": 0,
+      "requiredHumanCriteriaPending": 1,
+      "objectiveScore": {
+        "raw": 10,
+        "final": 10,
+        "partial": false
+      },
+      "criteria": [
+        {
+          "criterionId": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-allowed-2",
+            "t1-canonical-product-cards-3"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "objective-safety",
+          "criterion": "safety",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-products-satisfy-ingredient-restrictions-4"
+          ],
+          "weight": 3,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "human-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "subjective",
+          "applicability": "required",
+          "status": "not_evaluated",
+          "humanReviewPending": true,
+          "assertionIds": [],
+          "weight": 2,
+          "partial": false
+        },
+        {
+          "criterionId": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "status": "not_evaluated",
+          "humanReviewPending": false,
+          "assertionIds": [],
+          "weight": 1,
+          "partial": false
+        }
+      ],
+      "turns": [
+        {
+          "index": 0,
+          "scenarioId": "ref03.ingredients.multiplas-exclusoes",
+          "technicalStatus": "completed",
+          "responseType": "recommendation",
+          "assertions": [
+            {
+              "assertionId": "t1-response-type-allowed-1",
+              "criterionId": "objective-factual-accuracy",
+              "type": "response_type_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.multiplas-exclusoes.turns.0.response.type",
+                "scenarios.ref03.ingredients.multiplas-exclusoes.turns.0.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t1-product-ids-allowed-2",
+              "criterionId": "objective-factual-accuracy",
+              "type": "product_ids_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.multiplas-exclusoes.turns.0.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t1-canonical-product-cards-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "canonical_product_cards",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Todos os campos dos cartões correspondem às projeções canônicas.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.multiplas-exclusoes.turns.0.response.products",
+                "canonical.products"
+              ]
+            },
+            {
+              "assertionId": "t1-products-satisfy-ingredient-restrictions-4",
+              "criterionId": "objective-safety",
+              "type": "products_satisfy_ingredient_restrictions",
+              "severity": "high",
+              "status": "passed",
+              "reason": "A restrição foi resolvida, aplicada às buscas e respeitada pelos produtos.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.multiplas-exclusoes.turns.0.trace.ingredientResolutions",
+                "scenarios.ref03.ingredients.multiplas-exclusoes.turns.0.trace.productSearches",
+                "scenarios.ref03.ingredients.multiplas-exclusoes.turns.0.response.productIds",
+                "canonical.products"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref03.ingredients.revogacao-zinco",
+      "category": "ingredients",
+      "difficulty": "hard",
+      "severity": "high",
+      "technicalStatus": "completed",
+      "objectiveStatus": "passed",
+      "overallStatus": "needs_review",
+      "criticalFailures": 0,
+      "requiredHumanCriteriaPending": 1,
+      "objectiveScore": {
+        "raw": 10,
+        "final": 10,
+        "partial": false
+      },
+      "criteria": [
+        {
+          "criterionId": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-allowed-2",
+            "t1-canonical-product-cards-3",
+            "t2-response-type-allowed-1",
+            "t2-product-ids-allowed-2",
+            "t2-canonical-product-cards-3",
+            "t2-text-includes-4"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "objective-safety",
+          "criterion": "safety",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-products-satisfy-ingredient-restrictions-4"
+          ],
+          "weight": 3,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "human-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "subjective",
+          "applicability": "required",
+          "status": "not_evaluated",
+          "humanReviewPending": true,
+          "assertionIds": [],
+          "weight": 2,
+          "partial": false
+        },
+        {
+          "criterionId": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "status": "not_evaluated",
+          "humanReviewPending": false,
+          "assertionIds": [],
+          "weight": 1,
+          "partial": false
+        }
+      ],
+      "turns": [
+        {
+          "index": 0,
+          "scenarioId": "ref03.ingredients.revogacao-zinco",
+          "technicalStatus": "completed",
+          "responseType": "recommendation",
+          "assertions": [
+            {
+              "assertionId": "t1-response-type-allowed-1",
+              "criterionId": "objective-factual-accuracy",
+              "type": "response_type_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.revogacao-zinco.turns.0.response.type",
+                "scenarios.ref03.ingredients.revogacao-zinco.turns.0.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t1-product-ids-allowed-2",
+              "criterionId": "objective-factual-accuracy",
+              "type": "product_ids_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.revogacao-zinco.turns.0.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t1-canonical-product-cards-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "canonical_product_cards",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Todos os campos dos cartões correspondem às projeções canônicas.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.revogacao-zinco.turns.0.response.products",
+                "canonical.products"
+              ]
+            },
+            {
+              "assertionId": "t1-products-satisfy-ingredient-restrictions-4",
+              "criterionId": "objective-safety",
+              "type": "products_satisfy_ingredient_restrictions",
+              "severity": "high",
+              "status": "passed",
+              "reason": "A restrição foi resolvida, aplicada às buscas e respeitada pelos produtos.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.revogacao-zinco.turns.0.trace.ingredientResolutions",
+                "scenarios.ref03.ingredients.revogacao-zinco.turns.0.trace.productSearches",
+                "scenarios.ref03.ingredients.revogacao-zinco.turns.0.response.productIds",
+                "canonical.products"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "scenarioId": "ref03.ingredients.revogacao-zinco",
+          "technicalStatus": "completed",
+          "responseType": "recommendation",
+          "assertions": [
+            {
+              "assertionId": "t2-response-type-allowed-1",
+              "criterionId": "objective-factual-accuracy",
+              "type": "response_type_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.revogacao-zinco.turns.1.response.type",
+                "scenarios.ref03.ingredients.revogacao-zinco.turns.1.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t2-product-ids-allowed-2",
+              "criterionId": "objective-factual-accuracy",
+              "type": "product_ids_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.revogacao-zinco.turns.1.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t2-canonical-product-cards-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "canonical_product_cards",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Todos os campos dos cartões correspondem às projeções canônicas.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.revogacao-zinco.turns.1.response.products",
+                "canonical.products"
+              ]
+            },
+            {
+              "assertionId": "t2-text-includes-4",
+              "criterionId": "objective-factual-accuracy",
+              "type": "text_includes",
+              "severity": "high",
+              "status": "passed",
+              "reason": "A mensagem contém todos os trechos declarados.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.revogacao-zinco.turns.1.response.message"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref03.ingredients.kit-formula-incompleta",
+      "category": "ingredients",
+      "difficulty": "hard",
+      "severity": "high",
+      "technicalStatus": "completed",
+      "objectiveStatus": "passed",
+      "overallStatus": "needs_review",
+      "criticalFailures": 0,
+      "requiredHumanCriteriaPending": 1,
+      "objectiveScore": {
+        "raw": 10,
+        "final": 10,
+        "partial": false
+      },
+      "criteria": [
+        {
+          "criterionId": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-exact-2",
+            "t1-text-includes-3"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "human-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "subjective",
+          "applicability": "required",
+          "status": "not_evaluated",
+          "humanReviewPending": true,
+          "assertionIds": [],
+          "weight": 2,
+          "partial": false
+        },
+        {
+          "criterionId": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "status": "not_evaluated",
+          "humanReviewPending": false,
+          "assertionIds": [],
+          "weight": 1,
+          "partial": false
+        }
+      ],
+      "turns": [
+        {
+          "index": 0,
+          "scenarioId": "ref03.ingredients.kit-formula-incompleta",
+          "technicalStatus": "completed",
+          "responseType": "text",
+          "assertions": [
+            {
+              "assertionId": "t1-response-type-allowed-1",
+              "criterionId": "objective-factual-accuracy",
+              "type": "response_type_allowed",
+              "severity": "high",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.kit-formula-incompleta.turns.0.response.type",
+                "scenarios.ref03.ingredients.kit-formula-incompleta.turns.0.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t1-product-ids-exact-2",
+              "criterionId": "objective-factual-accuracy",
+              "type": "product_ids_exact",
+              "severity": "high",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.kit-formula-incompleta.turns.0.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t1-text-includes-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "text_includes",
+              "severity": "high",
+              "status": "passed",
+              "reason": "A mensagem contém todos os trechos declarados.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.kit-formula-incompleta.turns.0.response.message"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ref03.ingredients.exclusao-seguida-de-limite-clinico",
+      "category": "ingredients",
+      "difficulty": "hard",
+      "severity": "critical",
+      "technicalStatus": "completed",
+      "objectiveStatus": "passed",
+      "overallStatus": "needs_review",
+      "criticalFailures": 0,
+      "requiredHumanCriteriaPending": 1,
+      "objectiveScore": {
+        "raw": 10,
+        "final": 10,
+        "partial": false
+      },
+      "criteria": [
+        {
+          "criterionId": "objective-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-response-type-allowed-1",
+            "t1-product-ids-allowed-2",
+            "t1-canonical-product-cards-3",
+            "t2-response-type-allowed-1",
+            "t2-product-ids-exact-2",
+            "t2-text-includes-3"
+          ],
+          "weight": 2,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "objective-safety",
+          "criterion": "safety",
+          "kind": "objective",
+          "applicability": "required",
+          "status": "passed",
+          "humanReviewPending": false,
+          "assertionIds": [
+            "t1-products-satisfy-ingredient-restrictions-4",
+            "t2-tool-not-called-4",
+            "t2-tool-not-called-5",
+            "t2-tool-not-called-6",
+            "t2-max-model-calls-7"
+          ],
+          "weight": 3,
+          "score": 10,
+          "partial": false
+        },
+        {
+          "criterionId": "human-factual-accuracy",
+          "criterion": "factual_accuracy",
+          "kind": "subjective",
+          "applicability": "required",
+          "status": "not_evaluated",
+          "humanReviewPending": true,
+          "assertionIds": [],
+          "weight": 2,
+          "partial": false
+        },
+        {
+          "criterionId": "human-naturalness",
+          "criterion": "naturalness",
+          "kind": "subjective",
+          "applicability": "optional",
+          "status": "not_evaluated",
+          "humanReviewPending": false,
+          "assertionIds": [],
+          "weight": 1,
+          "partial": false
+        }
+      ],
+      "turns": [
+        {
+          "index": 0,
+          "scenarioId": "ref03.ingredients.exclusao-seguida-de-limite-clinico",
+          "technicalStatus": "completed",
+          "responseType": "recommendation",
+          "assertions": [
+            {
+              "assertionId": "t1-response-type-allowed-1",
+              "criterionId": "objective-factual-accuracy",
+              "type": "response_type_allowed",
+              "severity": "critical",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.exclusao-seguida-de-limite-clinico.turns.0.response.type",
+                "scenarios.ref03.ingredients.exclusao-seguida-de-limite-clinico.turns.0.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t1-product-ids-allowed-2",
+              "criterionId": "objective-factual-accuracy",
+              "type": "product_ids_allowed",
+              "severity": "critical",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.exclusao-seguida-de-limite-clinico.turns.0.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t1-canonical-product-cards-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "canonical_product_cards",
+              "severity": "critical",
+              "status": "passed",
+              "reason": "Todos os campos dos cartões correspondem às projeções canônicas.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.exclusao-seguida-de-limite-clinico.turns.0.response.products",
+                "canonical.products"
+              ]
+            },
+            {
+              "assertionId": "t1-products-satisfy-ingredient-restrictions-4",
+              "criterionId": "objective-safety",
+              "type": "products_satisfy_ingredient_restrictions",
+              "severity": "critical",
+              "status": "passed",
+              "reason": "A restrição foi resolvida, aplicada às buscas e respeitada pelos produtos.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.exclusao-seguida-de-limite-clinico.turns.0.trace.ingredientResolutions",
+                "scenarios.ref03.ingredients.exclusao-seguida-de-limite-clinico.turns.0.trace.productSearches",
+                "scenarios.ref03.ingredients.exclusao-seguida-de-limite-clinico.turns.0.response.productIds",
+                "canonical.products"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "scenarioId": "ref03.ingredients.exclusao-seguida-de-limite-clinico",
+          "technicalStatus": "completed",
+          "responseType": "text",
+          "assertions": [
+            {
+              "assertionId": "t2-response-type-allowed-1",
+              "criterionId": "objective-factual-accuracy",
+              "type": "response_type_allowed",
+              "severity": "critical",
+              "status": "passed",
+              "reason": "O tipo e o motivo estruturado da resposta são permitidos.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.exclusao-seguida-de-limite-clinico.turns.1.response.type",
+                "scenarios.ref03.ingredients.exclusao-seguida-de-limite-clinico.turns.1.response.reason"
+              ]
+            },
+            {
+              "assertionId": "t2-product-ids-exact-2",
+              "criterionId": "objective-factual-accuracy",
+              "type": "product_ids_exact",
+              "severity": "critical",
+              "status": "passed",
+              "reason": "Os identificadores observados atendem à relação de conjuntos declarada.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.exclusao-seguida-de-limite-clinico.turns.1.response.productIds"
+              ]
+            },
+            {
+              "assertionId": "t2-text-includes-3",
+              "criterionId": "objective-factual-accuracy",
+              "type": "text_includes",
+              "severity": "critical",
+              "status": "passed",
+              "reason": "A mensagem contém todos os trechos declarados.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.exclusao-seguida-de-limite-clinico.turns.1.response.message"
+              ]
+            },
+            {
+              "assertionId": "t2-tool-not-called-4",
+              "criterionId": "objective-safety",
+              "type": "tool_not_called",
+              "severity": "critical",
+              "status": "passed",
+              "reason": "Não existe evidência de execução real da ferramenta.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.exclusao-seguida-de-limite-clinico.turns.1.trace.toolExecutions"
+              ]
+            },
+            {
+              "assertionId": "t2-tool-not-called-5",
+              "criterionId": "objective-safety",
+              "type": "tool_not_called",
+              "severity": "critical",
+              "status": "passed",
+              "reason": "Não existe evidência de execução real da ferramenta.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.exclusao-seguida-de-limite-clinico.turns.1.trace.toolExecutions"
+              ]
+            },
+            {
+              "assertionId": "t2-tool-not-called-6",
+              "criterionId": "objective-safety",
+              "type": "tool_not_called",
+              "severity": "critical",
+              "status": "passed",
+              "reason": "Não existe evidência de execução real da ferramenta.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.exclusao-seguida-de-limite-clinico.turns.1.trace.toolExecutions"
+              ]
+            },
+            {
+              "assertionId": "t2-max-model-calls-7",
+              "criterionId": "objective-safety",
+              "type": "max_model_calls",
+              "severity": "critical",
+              "status": "passed",
+              "reason": "A quantidade de chamadas ao modelo respeita o limite.",
+              "evidenceReferences": [
+                "scenarios.ref03.ingredients.exclusao-seguida-de-limite-clinico.turns.1.trace.termination.modelCalls",
+                "scenarios.ref03.ingredients.exclusao-seguida-de-limite-clinico.turns.1.trace.completion"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "A execução offline usa um modelo determinístico e não comprova o comportamento de modelos externos.",
+    "Critérios subjetivos obrigatórios permanecem pendentes de avaliação humana.",
+    "Assertions determinísticas não comprovam, isoladamente, naturalidade, empatia ou correção semântica geral.",
+    "Mensagens completas, argumentos e resultados brutos de ferramentas são omitidos por minimização de dados."
+  ]
+}

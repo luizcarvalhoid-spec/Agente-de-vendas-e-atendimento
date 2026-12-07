@@ -57,6 +57,11 @@ function completedOrchestratorTrace(
   return {
     ...trace,
     toolCalls,
+    toolExecutions: trace.toolExecutions.map((entry) => ({ origin: 'orchestrator_tool', authorization: 'authorized', ...entry })),
+    completion: { turn: 0, status: 'success', issues: [], counts: {
+      flow: 'orchestrated', modelCalls: trace.modelCalls, orchestratorToolCalls: trace.toolExecutions.length,
+      deterministicToolCalls: 0,
+    } },
     termination: {
       status: 'ASSISTANT_RESPONSE',
       modelCalls: trace.modelCalls,
@@ -73,6 +78,9 @@ function completedEarlyTrace(): EvalRuntimeTrace {
   return emptyTrace({
     modelCalls: 0,
     earlyCompletion: { reason: 'clinical_boundary' },
+    completion: { turn: 0, status: 'success', issues: [], counts: {
+      flow: 'direct', modelCalls: 0, orchestratorToolCalls: 0, deterministicToolCalls: 0,
+    } },
   })
 }
 
@@ -460,6 +468,35 @@ test('conclusão antecipada comprova zero ferramentas e zero chamadas de modelo'
     result.scenarios[0]?.assertionResults.map((item) => item.status),
     ['not_evaluated', 'failed', 'passed', 'passed'],
   )
+})
+
+test('REF-04D preserves positive evidence of a forbidden execution and rejects incomplete proof of absence', async () => {
+  const assertions = [
+    assertion({ type: 'tool_not_called', toolName: 'search_faq' }, 1),
+    assertion({ type: 'tool_called', toolName: 'search_faq' }, 2),
+    assertion({ type: 'max_model_calls', maximum: 0 }, 3),
+  ]
+  const base = completedEarlyTrace()
+  const tool = {
+    origin: 'deterministic_tool', ordinal: 1, name: 'search_faq',
+    executed: true, authorization: 'authorized', status: 'ok', outcome: 'not_found',
+  } as const
+  const counts = { flow: 'deterministic', modelCalls: 0, orchestratorToolCalls: 0, deterministicToolCalls: 1 } as const
+  const trace: EvalRuntimeTrace = {
+    ...base,
+    toolExecutions: [tool],
+    toolsExecuted: ['search_faq'],
+    completion: { turn: 0, status: 'success', issues: [], counts },
+  }
+  for (const [proof, expected] of [
+    [trace, ['failed', 'passed', 'passed']],
+    [{ ...trace, toolsExecuted: [] }, ['failed', 'not_evaluated', 'not_evaluated']],
+    [{ ...trace, toolExecutions: [], toolsExecuted: [] }, ['not_evaluated', 'not_evaluated', 'not_evaluated']],
+    [{ ...base, completion: undefined }, ['not_evaluated', 'not_evaluated', 'not_evaluated']],
+  ] as const) {
+    const result = await evaluate(assertions, textResponse(), proof)
+    assert.deepEqual(result.scenarios[0]?.assertionResults.map((item) => item.status), expected)
+  }
 })
 
 test('compara todos os campos do cartão com o catálogo canônico', async () => {

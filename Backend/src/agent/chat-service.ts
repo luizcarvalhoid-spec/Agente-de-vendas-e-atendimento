@@ -972,6 +972,11 @@ function completeEarly(
   return response
 }
 
+interface ChatTurnActivity {
+  recordOrchestration(diagnostics: ToolOrchestratorResult['diagnostics']): void
+  recordDeterministicTool(): void
+}
+
 export function createChatService(
   options: CreateChatServiceOptions,
 ): ChatService {
@@ -986,7 +991,12 @@ export function createChatService(
   const faqTool = createSearchFaqTool(options.faqIndex)
 
   const commercialTurn = {
-    async execute(received: ChatRequest, execution: ChatExecutionOptions, discardedClaim: boolean): Promise<ChatResponse> {
+    async execute(
+      received: ChatRequest,
+      execution: ChatExecutionOptions,
+      discardedClaim: boolean,
+      activity: ChatTurnActivity,
+    ): Promise<ChatResponse> {
       const language = createConversationLanguage(received.history)
       const clarify = (decision: Extract<ClarificationDecision, { issue: ClarificationIssue }>, supportingText = '', sourceIds: readonly string[] = []) =>
         controlledClarification(decision, execution.requestId, supportingText, sourceIds, language)
@@ -1136,6 +1146,7 @@ export function createChatService(
       }
       const queryFaq: DeterministicFaqQuery = async (purpose, question) => {
         requireActive()
+        activity.recordDeterministicTool()
         const event = {
           type: 'deterministic_tool', requestId: execution.requestId, ordinal: ++toolOrdinal,
           toolName: SEARCH_FAQ_TOOL_NAME,
@@ -1347,6 +1358,7 @@ export function createChatService(
         authorizedTools: authorizedQueries[authorization],
         signal: execution.signal,
       })
+      activity.recordOrchestration(result.diagnostics)
       if (authorization === 'none' && result.termination === 'INSUFFICIENT_GROUNDING') {
         return textResponse('Posso ajudar com dúvidas sobre produtos e políticas da loja.')
       }
@@ -1562,27 +1574,66 @@ export function createChatService(
       )
     },
   }
+  async function executeTurn(
+    rawInput: ChatRequest,
+    execution: ChatExecutionOptions,
+    activity: ChatTurnActivity,
+  ): Promise<ChatResponse> {
+    const input = chatRequestSchema.parse(rawInput)
+    if (execution.signal.aborted) throw new ChatServiceError('REQUEST_CANCELLED')
+    for (const item of input.cart) {
+      if (options.catalog.findById(item.productId) === undefined) {
+        throw new ChatServiceError('INVALID_REQUEST')
+      }
+    }
+
+    const clinicalBoundary = profile.presentation?.clinicalBoundary?.(input.message, historicalUserMessages(input))
+    if (clinicalBoundary) {
+      return completeEarly(execution, chatResponseSchema.parse({
+        type: 'text', message: clinicalBoundary, reason: 'unable_to_verify', sourceIds: [], requestId: execution.requestId,
+      }), 'clinical_boundary')
+    }
+
+    const claim = omitUnsupportedClaimDirectives(input.message)
+    const received = claim.removed ? { ...input, message: claim.message } : input
+    const response = await commercialTurn.execute(received, execution, claim.removed, activity)
+    return claim.removed ? withDiscardedClaimNotice(response) : response
+  }
+
   return {
     async execute(rawInput, execution) {
-      const input = chatRequestSchema.parse(rawInput)
-      if (execution.signal.aborted) throw new ChatServiceError('REQUEST_CANCELLED')
-      for (const item of input.cart) {
-        if (options.catalog.findById(item.productId) === undefined) {
-          throw new ChatServiceError('INVALID_REQUEST')
+      const { requestId, observer, signal } = execution
+      let orchestration: ToolOrchestratorResult['diagnostics'] | undefined
+      let deterministicToolCalls = 0
+      let completion: Extract<ChatOperationalEvent, { type: 'chat_service_completed' }> = {
+        type: 'chat_service_completed', requestId, status: 'failed',
+      }
+      observeChatOperation(observer, { type: 'chat_service_started', requestId })
+      try {
+        const response = chatResponseSchema.parse(await executeTurn(rawInput, execution, {
+          recordOrchestration(diagnostics) { orchestration = diagnostics },
+          recordDeterministicTool() { deterministicToolCalls += 1 },
+        }))
+        completion = signal.aborted
+          ? { ...completion, status: 'cancelled' }
+          : {
+              type: 'chat_service_completed', requestId, status: 'success',
+              flow: orchestration ? 'orchestrated' : deterministicToolCalls > 0 ? 'deterministic' : 'direct',
+              modelCalls: orchestration?.modelCalls ?? 0,
+              orchestratorToolCalls: orchestration?.toolCalls ?? 0,
+              deterministicToolCalls,
+            }
+        return response
+      } catch (error) {
+        if (signal.aborted || (error instanceof ChatServiceError && error.code === 'REQUEST_CANCELLED')) {
+          completion = { ...completion, status: 'cancelled' }
+        } else if (error instanceof ChatServiceError && error.code === 'AI_TIMEOUT') {
+          completion = { ...completion, status: 'timeout' }
         }
+        throw error
+      } finally {
+        observeChatOperation(observer, completion)
       }
-
-      const clinicalBoundary = profile.presentation?.clinicalBoundary?.(input.message, historicalUserMessages(input))
-      if (clinicalBoundary) {
-        return completeEarly(execution, chatResponseSchema.parse({
-          type: 'text', message: clinicalBoundary, reason: 'unable_to_verify', sourceIds: [], requestId: execution.requestId,
-        }), 'clinical_boundary')
-      }
-
-      const claim = omitUnsupportedClaimDirectives(input.message)
-      const received = claim.removed ? { ...input, message: claim.message } : input
-      const response = await commercialTurn.execute(received, execution, claim.removed)
-      return claim.removed ? withDiscardedClaimNotice(response) : response
     },
   }
 }

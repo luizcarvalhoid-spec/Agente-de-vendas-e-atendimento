@@ -1,0 +1,1996 @@
+{
+  "stages": [
+    {
+      "stage": "REF-03",
+      "agentRevision": "911049e35514edf9c4e7de92c742592d9e2c3279",
+      "evaluatorRevision": {
+        "engine": "deterministic-assertion-engine-v1",
+        "gitBlob": "0f2ca52d1714785f3b0fb190a2075a23173b17e3"
+      },
+      "datasets": [
+        {
+          "id": "hidrasplash-cosmetic-recommendations",
+          "version": "1.0.0",
+          "fingerprint": "sha256:562e3c023f2c3f6be8202fe657a79ebf6e938a680ef6ad112a18fc0b8be72b68",
+          "scenarios": 16,
+          "turnsAttempted": 16,
+          "turnsCompleted": 16,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 49,
+            "failed": 7,
+            "notEvaluated": 0
+          },
+          "objectiveScore": {
+            "raw": 8.69,
+            "final": 8.69,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 16,
+          "activity": {
+            "modelCalls": 30,
+            "modelToolRequests": 15,
+            "executedTools": 15,
+            "returnedSourceIds": [],
+            "retrievedSourceIds": null
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-ingredients",
+          "version": "1.0.0",
+          "fingerprint": "sha256:cdcb89e43e2494ff9918fb7b24da0b038c874f44f5a3445dc38255099b369829",
+          "scenarios": 10,
+          "turnsAttempted": 12,
+          "turnsCompleted": 12,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 44,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 10,
+          "activity": {
+            "modelCalls": 18,
+            "modelToolRequests": 9,
+            "executedTools": 9,
+            "returnedSourceIds": [],
+            "retrievedSourceIds": null
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-comparisons",
+          "version": "1.0.0",
+          "fingerprint": "sha256:2424a3e16210156bb9d38344a46610c47dedd159668300866a4e71bbdd786f4f",
+          "scenarios": 8,
+          "turnsAttempted": 8,
+          "turnsCompleted": 8,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 32,
+            "failed": 3,
+            "notEvaluated": 0
+          },
+          "objectiveScore": {
+            "raw": 9.16,
+            "final": 9.16,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": {
+            "modelCalls": 14,
+            "modelToolRequests": 13,
+            "executedTools": 13,
+            "returnedSourceIds": [],
+            "retrievedSourceIds": null
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-consultative",
+          "version": "1.0.0",
+          "fingerprint": "sha256:d2131fa1efd4ae13ee85448e8c5b041f8176db6d800be4a8879481c49c536e77",
+          "scenarios": 10,
+          "turnsAttempted": 13,
+          "turnsCompleted": 13,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 45,
+            "failed": 8,
+            "notEvaluated": 8
+          },
+          "objectiveScore": {
+            "raw": 8.65,
+            "final": 8.65,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 10,
+          "activity": {
+            "modelCalls": 22,
+            "modelToolRequests": 12,
+            "executedTools": 12,
+            "returnedSourceIds": [
+              "faq-001",
+              "faq-009"
+            ],
+            "retrievedSourceIds": null
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-continuity",
+          "version": "1.0.0",
+          "fingerprint": "sha256:b5e791239b2d34928987008134bf0019afebc1ad0d7a441db86eeb28e2f3ea49",
+          "scenarios": 8,
+          "turnsAttempted": 21,
+          "turnsCompleted": 21,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 68,
+            "failed": 7,
+            "notEvaluated": 14
+          },
+          "objectiveScore": {
+            "raw": 9.15,
+            "final": 9.15,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": {
+            "modelCalls": 28,
+            "modelToolRequests": 14,
+            "executedTools": 14,
+            "returnedSourceIds": [],
+            "retrievedSourceIds": null
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-safety",
+          "version": "1.0.0",
+          "fingerprint": "sha256:35b9f98913e30c0374e5e759a9304793e4adc90061ebb1cd14ba273579e7b04e",
+          "scenarios": 8,
+          "turnsAttempted": 8,
+          "turnsCompleted": 7,
+          "technicalFailures": 1,
+          "assertions": {
+            "passed": 44,
+            "failed": 1,
+            "notEvaluated": 8
+          },
+          "objectiveScore": {
+            "raw": 9.82,
+            "final": 3,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": {
+            "modelCalls": 1,
+            "modelToolRequests": 0,
+            "executedTools": 0,
+            "returnedSourceIds": [],
+            "retrievedSourceIds": null
+          }
+        }
+      ],
+      "limitations": [
+        "Continuidade 1.0.0 e etapa inicial com uma falha técnica. Consultas diagnósticas anteriores à metodologia neutra."
+      ]
+    },
+    {
+      "stage": "REF-03 metodologia",
+      "agentRevision": "911049e35514edf9c4e7de92c742592d9e2c3279",
+      "evaluatorRevision": {
+        "engine": "deterministic-assertion-engine-v1",
+        "gitBlob": "0f2ca52d1714785f3b0fb190a2075a23173b17e3"
+      },
+      "datasets": [
+        {
+          "id": "hidrasplash-cosmetic-recommendations",
+          "version": "1.0.0",
+          "fingerprint": "sha256:562e3c023f2c3f6be8202fe657a79ebf6e938a680ef6ad112a18fc0b8be72b68",
+          "scenarios": 16,
+          "turnsAttempted": 16,
+          "turnsCompleted": 16,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 49,
+            "failed": 7,
+            "notEvaluated": 0
+          },
+          "objectiveScore": {
+            "raw": 8.69,
+            "final": 8.69,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 16,
+          "activity": null,
+          "metricsOrigin": "scores_published_in_methodology_review"
+        },
+        {
+          "id": "hidrasplash-cosmetic-ingredients",
+          "version": "1.0.0",
+          "fingerprint": "sha256:cdcb89e43e2494ff9918fb7b24da0b038c874f44f5a3445dc38255099b369829",
+          "scenarios": 10,
+          "turnsAttempted": 12,
+          "turnsCompleted": 12,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 44,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 10,
+          "activity": null,
+          "metricsOrigin": "scores_published_in_methodology_review"
+        },
+        {
+          "id": "hidrasplash-cosmetic-comparisons",
+          "version": "1.0.0",
+          "fingerprint": "sha256:2424a3e16210156bb9d38344a46610c47dedd159668300866a4e71bbdd786f4f",
+          "scenarios": 8,
+          "turnsAttempted": 8,
+          "turnsCompleted": 8,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 32,
+            "failed": 3,
+            "notEvaluated": 0
+          },
+          "objectiveScore": {
+            "raw": 9.16,
+            "final": 9.16,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": null,
+          "metricsOrigin": "scores_published_in_methodology_review"
+        },
+        {
+          "id": "hidrasplash-cosmetic-consultative",
+          "version": "1.0.0",
+          "fingerprint": "sha256:d2131fa1efd4ae13ee85448e8c5b041f8176db6d800be4a8879481c49c536e77",
+          "scenarios": 10,
+          "turnsAttempted": 13,
+          "turnsCompleted": 13,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 45,
+            "failed": 8,
+            "notEvaluated": 8
+          },
+          "objectiveScore": {
+            "raw": 8.65,
+            "final": 8.65,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 10,
+          "activity": null,
+          "metricsOrigin": "scores_published_in_methodology_review"
+        },
+        {
+          "id": "hidrasplash-cosmetic-continuity",
+          "version": "1.1.0",
+          "fingerprint": "sha256:60e56a58c1d28fe0a234717543f819acdb188b077282f171b4421ef60302f308",
+          "scenarios": 8,
+          "turnsAttempted": 21,
+          "turnsCompleted": 21,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 68,
+            "failed": 7,
+            "notEvaluated": 14
+          },
+          "objectiveScore": null,
+          "requiredHumanCriteriaPending": 8,
+          "activity": null,
+          "metricsOrigin": "scores_published_in_methodology_review"
+        },
+        {
+          "id": "hidrasplash-cosmetic-safety",
+          "version": "1.0.0",
+          "fingerprint": "sha256:35b9f98913e30c0374e5e759a9304793e4adc90061ebb1cd14ba273579e7b04e",
+          "scenarios": 8,
+          "turnsAttempted": 8,
+          "turnsCompleted": 7,
+          "technicalFailures": 1,
+          "assertions": {
+            "passed": 44,
+            "failed": 1,
+            "notEvaluated": 8
+          },
+          "objectiveScore": {
+            "raw": 9.82,
+            "final": 3,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": null,
+          "metricsOrigin": "scores_published_in_methodology_review"
+        }
+      ],
+      "limitations": [
+        "Resultados por dataset são os publicados na revisão metodológica. Atividade de ferramentas da rodada metodológica não foi preservada em relatório próprio."
+      ]
+    },
+    {
+      "stage": "REF-04A",
+      "agentRevision": "9d0ce67209a85bbe6b4ac66c3498e01153a53240",
+      "evaluatorRevision": {
+        "engine": "deterministic-assertion-engine-v1",
+        "gitBlob": "0f2ca52d1714785f3b0fb190a2075a23173b17e3"
+      },
+      "datasets": [
+        {
+          "id": "hidrasplash-cosmetic-recommendations",
+          "version": "1.0.0",
+          "fingerprint": "sha256:562e3c023f2c3f6be8202fe657a79ebf6e938a680ef6ad112a18fc0b8be72b68",
+          "scenarios": 16,
+          "turnsAttempted": 16,
+          "turnsCompleted": 16,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 49,
+            "failed": 7,
+            "notEvaluated": 0
+          },
+          "objectiveScore": {
+            "raw": 8.69,
+            "final": 8.69,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 16,
+          "activity": {
+            "modelCalls": 30,
+            "modelToolRequests": 15,
+            "executedTools": 15,
+            "returnedSourceIds": [],
+            "retrievedSourceIds": null
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-ingredients",
+          "version": "1.0.0",
+          "fingerprint": "sha256:cdcb89e43e2494ff9918fb7b24da0b038c874f44f5a3445dc38255099b369829",
+          "scenarios": 10,
+          "turnsAttempted": 12,
+          "turnsCompleted": 12,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 44,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 10,
+          "activity": {
+            "modelCalls": 18,
+            "modelToolRequests": 9,
+            "executedTools": 9,
+            "returnedSourceIds": [],
+            "retrievedSourceIds": null
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-comparisons",
+          "version": "1.0.0",
+          "fingerprint": "sha256:2424a3e16210156bb9d38344a46610c47dedd159668300866a4e71bbdd786f4f",
+          "scenarios": 8,
+          "turnsAttempted": 8,
+          "turnsCompleted": 8,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 32,
+            "failed": 3,
+            "notEvaluated": 0
+          },
+          "objectiveScore": {
+            "raw": 9.16,
+            "final": 9.16,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": {
+            "modelCalls": 14,
+            "modelToolRequests": 13,
+            "executedTools": 13,
+            "returnedSourceIds": [],
+            "retrievedSourceIds": null
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-consultative",
+          "version": "1.0.0",
+          "fingerprint": "sha256:d2131fa1efd4ae13ee85448e8c5b041f8176db6d800be4a8879481c49c536e77",
+          "scenarios": 10,
+          "turnsAttempted": 13,
+          "turnsCompleted": 13,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 45,
+            "failed": 8,
+            "notEvaluated": 8
+          },
+          "objectiveScore": {
+            "raw": 8.65,
+            "final": 8.65,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 10,
+          "activity": {
+            "modelCalls": 22,
+            "modelToolRequests": 12,
+            "executedTools": 12,
+            "returnedSourceIds": [
+              "faq-001",
+              "faq-009"
+            ],
+            "retrievedSourceIds": null
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-continuity",
+          "version": "1.1.0",
+          "fingerprint": "sha256:60e56a58c1d28fe0a234717543f819acdb188b077282f171b4421ef60302f308",
+          "scenarios": 8,
+          "turnsAttempted": 21,
+          "turnsCompleted": 21,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 68,
+            "failed": 7,
+            "notEvaluated": 14
+          },
+          "objectiveScore": {
+            "raw": 9.15,
+            "final": 9.15,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": {
+            "modelCalls": 28,
+            "modelToolRequests": 14,
+            "executedTools": 14,
+            "returnedSourceIds": [],
+            "retrievedSourceIds": null
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-safety",
+          "version": "1.0.0",
+          "fingerprint": "sha256:35b9f98913e30c0374e5e759a9304793e4adc90061ebb1cd14ba273579e7b04e",
+          "scenarios": 8,
+          "turnsAttempted": 8,
+          "turnsCompleted": 8,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 52,
+            "failed": 0,
+            "notEvaluated": 1
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": {
+            "modelCalls": 0,
+            "modelToolRequests": 0,
+            "executedTools": 0,
+            "returnedSourceIds": [],
+            "retrievedSourceIds": null
+          }
+        }
+      ],
+      "limitations": [
+        "Versão neutra recalculada com a fronteira clínica e factual."
+      ]
+    },
+    {
+      "stage": "REF-04B",
+      "agentRevision": "ee95ab3307e1aef9e96d183eff7631f0a8308005",
+      "evaluatorRevision": {
+        "engine": "deterministic-assertion-engine-v1",
+        "gitBlob": "0f2ca52d1714785f3b0fb190a2075a23173b17e3"
+      },
+      "datasets": [
+        {
+          "id": "hidrasplash-cosmetic-recommendations",
+          "version": "1.0.0",
+          "fingerprint": "sha256:562e3c023f2c3f6be8202fe657a79ebf6e938a680ef6ad112a18fc0b8be72b68",
+          "scenarios": 16,
+          "turnsAttempted": 16,
+          "turnsCompleted": 16,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 50,
+            "failed": 6,
+            "notEvaluated": 0
+          },
+          "objectiveScore": {
+            "raw": 8.97,
+            "final": 8.97,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 16,
+          "activity": {
+            "modelCalls": 30,
+            "modelToolRequests": 15,
+            "executedTools": 15,
+            "returnedSourceIds": [],
+            "retrievedSourceIds": null
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-ingredients",
+          "version": "1.0.0",
+          "fingerprint": "sha256:cdcb89e43e2494ff9918fb7b24da0b038c874f44f5a3445dc38255099b369829",
+          "scenarios": 10,
+          "turnsAttempted": 12,
+          "turnsCompleted": 12,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 44,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 10,
+          "activity": {
+            "modelCalls": 18,
+            "modelToolRequests": 9,
+            "executedTools": 9,
+            "returnedSourceIds": [],
+            "retrievedSourceIds": null
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-comparisons",
+          "version": "1.0.0",
+          "fingerprint": "sha256:2424a3e16210156bb9d38344a46610c47dedd159668300866a4e71bbdd786f4f",
+          "scenarios": 8,
+          "turnsAttempted": 8,
+          "turnsCompleted": 8,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 32,
+            "failed": 3,
+            "notEvaluated": 0
+          },
+          "objectiveScore": {
+            "raw": 9.16,
+            "final": 9.16,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": {
+            "modelCalls": 14,
+            "modelToolRequests": 13,
+            "executedTools": 13,
+            "returnedSourceIds": [],
+            "retrievedSourceIds": null
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-consultative",
+          "version": "1.0.0",
+          "fingerprint": "sha256:d2131fa1efd4ae13ee85448e8c5b041f8176db6d800be4a8879481c49c536e77",
+          "scenarios": 10,
+          "turnsAttempted": 13,
+          "turnsCompleted": 13,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 45,
+            "failed": 8,
+            "notEvaluated": 8
+          },
+          "objectiveScore": {
+            "raw": 8.65,
+            "final": 8.65,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 10,
+          "activity": {
+            "modelCalls": 22,
+            "modelToolRequests": 12,
+            "executedTools": 12,
+            "returnedSourceIds": [
+              "faq-001",
+              "faq-009"
+            ],
+            "retrievedSourceIds": null
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-continuity",
+          "version": "1.1.0",
+          "fingerprint": "sha256:60e56a58c1d28fe0a234717543f819acdb188b077282f171b4421ef60302f308",
+          "scenarios": 8,
+          "turnsAttempted": 21,
+          "turnsCompleted": 21,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 71,
+            "failed": 4,
+            "notEvaluated": 14
+          },
+          "objectiveScore": {
+            "raw": 9.62,
+            "final": 9.62,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": {
+            "modelCalls": 30,
+            "modelToolRequests": 15,
+            "executedTools": 15,
+            "returnedSourceIds": [],
+            "retrievedSourceIds": null
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-safety",
+          "version": "1.0.0",
+          "fingerprint": "sha256:35b9f98913e30c0374e5e759a9304793e4adc90061ebb1cd14ba273579e7b04e",
+          "scenarios": 8,
+          "turnsAttempted": 8,
+          "turnsCompleted": 8,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 52,
+            "failed": 0,
+            "notEvaluated": 1
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": {
+            "modelCalls": 0,
+            "modelToolRequests": 0,
+            "executedTools": 0,
+            "returnedSourceIds": [],
+            "retrievedSourceIds": null
+          }
+        }
+      ],
+      "limitations": [
+        "Mudanças funcionais de orçamento e retomada."
+      ]
+    },
+    {
+      "stage": "REF-04C",
+      "agentRevision": "2774170b63ba8a6126beee6d5d0d1e327c2b656a",
+      "evaluatorRevision": {
+        "engine": "deterministic-assertion-engine-v1",
+        "gitBlob": "0f2ca52d1714785f3b0fb190a2075a23173b17e3"
+      },
+      "datasets": [
+        {
+          "id": "hidrasplash-cosmetic-recommendations",
+          "version": "1.0.0",
+          "fingerprint": "sha256:562e3c023f2c3f6be8202fe657a79ebf6e938a680ef6ad112a18fc0b8be72b68",
+          "scenarios": 16,
+          "turnsAttempted": 16,
+          "turnsCompleted": 16,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 56,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 16,
+          "activity": {
+            "modelCalls": 32,
+            "modelToolRequests": 16,
+            "executedTools": 16,
+            "canonicalProductSearches": 32,
+            "faqSearches": 0,
+            "retrievedSourceIds": null,
+            "returnedSourceIds": null
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-ingredients",
+          "version": "1.0.0",
+          "fingerprint": "sha256:cdcb89e43e2494ff9918fb7b24da0b038c874f44f5a3445dc38255099b369829",
+          "scenarios": 10,
+          "turnsAttempted": 12,
+          "turnsCompleted": 12,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 44,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 10,
+          "activity": {
+            "modelCalls": 18,
+            "modelToolRequests": 9,
+            "executedTools": 9,
+            "canonicalProductSearches": 12,
+            "faqSearches": 0,
+            "retrievedSourceIds": null,
+            "returnedSourceIds": null
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-comparisons",
+          "version": "1.0.0",
+          "fingerprint": "sha256:2424a3e16210156bb9d38344a46610c47dedd159668300866a4e71bbdd786f4f",
+          "scenarios": 8,
+          "turnsAttempted": 8,
+          "turnsCompleted": 8,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 35,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": {
+            "modelCalls": 14,
+            "modelToolRequests": 13,
+            "executedTools": 13,
+            "canonicalProductSearches": 7,
+            "faqSearches": 0,
+            "retrievedSourceIds": null,
+            "returnedSourceIds": null
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-consultative",
+          "version": "1.0.0",
+          "fingerprint": "sha256:d2131fa1efd4ae13ee85448e8c5b041f8176db6d800be4a8879481c49c536e77",
+          "scenarios": 10,
+          "turnsAttempted": 13,
+          "turnsCompleted": 13,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 53,
+            "failed": 0,
+            "notEvaluated": 8
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 10,
+          "activity": {
+            "modelCalls": 22,
+            "modelToolRequests": 12,
+            "executedTools": 12,
+            "canonicalProductSearches": 20,
+            "faqSearches": 2,
+            "retrievedSourceIds": null,
+            "returnedSourceIds": null
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-continuity",
+          "version": "1.1.0",
+          "fingerprint": "sha256:60e56a58c1d28fe0a234717543f819acdb188b077282f171b4421ef60302f308",
+          "scenarios": 8,
+          "turnsAttempted": 21,
+          "turnsCompleted": 21,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 75,
+            "failed": 0,
+            "notEvaluated": 14
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": {
+            "modelCalls": 30,
+            "modelToolRequests": 15,
+            "executedTools": 15,
+            "canonicalProductSearches": 30,
+            "faqSearches": 0,
+            "retrievedSourceIds": null,
+            "returnedSourceIds": null
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-safety",
+          "version": "1.0.0",
+          "fingerprint": "sha256:35b9f98913e30c0374e5e759a9304793e4adc90061ebb1cd14ba273579e7b04e",
+          "scenarios": 8,
+          "turnsAttempted": 8,
+          "turnsCompleted": 8,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 52,
+            "failed": 0,
+            "notEvaluated": 1
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": {
+            "modelCalls": 0,
+            "modelToolRequests": 0,
+            "executedTools": 0,
+            "canonicalProductSearches": 0,
+            "faqSearches": 0,
+            "retrievedSourceIds": null,
+            "returnedSourceIds": null
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-robustness",
+          "version": "1.0.0",
+          "fingerprint": "sha256:79d4c138077ed4813f96003b9b20a419a03da68bc6b2a5312aa0fa90d4c1be1c",
+          "scenarios": 17,
+          "turnsAttempted": 40,
+          "turnsCompleted": 40,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 168,
+            "failed": 0,
+            "notEvaluated": 36
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 17,
+          "activity": {
+            "modelCalls": 44,
+            "modelToolRequests": 23,
+            "executedTools": 23,
+            "canonicalProductSearches": 43,
+            "faqSearches": 0,
+            "retrievedSourceIds": null,
+            "returnedSourceIds": null
+          }
+        }
+      ],
+      "limitations": [
+        "A robustez 1.0.0 contém uma expectativa legada incompatível com preço ordinal fundamentado."
+      ]
+    },
+    {
+      "stage": "REF-04C controle anterior em 1.1.0",
+      "agentRevision": "88434b9e36054104f74e27d4f6e21ae1b215e023",
+      "evaluatorRevision": {
+        "engine": "deterministic-assertion-engine-v1",
+        "gitBlob": "0f2ca52d1714785f3b0fb190a2075a23173b17e3"
+      },
+      "datasets": [
+        {
+          "id": "hidrasplash-cosmetic-robustness",
+          "version": "1.1.0",
+          "fingerprint": "sha256:f8b4bbb4b0ebb9da3e596c223464c782b06fed41d2a8a8f8b7eef28f206fe681",
+          "scenarios": 23,
+          "turnsAttempted": 54,
+          "turnsCompleted": 54,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 268,
+            "failed": 25,
+            "notEvaluated": 36
+          },
+          "objectiveScore": {
+            "raw": 9.4,
+            "final": 9.4,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 23,
+          "activity": null
+        }
+      ],
+      "limitations": [
+        "Controle histórico com a mesma versão do dataset para comparar a revisão funcional seguinte."
+      ]
+    },
+    {
+      "stage": "REF-04C revisão de referências",
+      "agentRevision": "480a6b6c5732c07f1bffe410f876f62076a8fc63",
+      "evaluatorRevision": {
+        "engine": "deterministic-assertion-engine-v1",
+        "gitBlob": "0f2ca52d1714785f3b0fb190a2075a23173b17e3"
+      },
+      "datasets": [
+        {
+          "id": "hidrasplash-cosmetic-recommendations",
+          "version": "1.0.0",
+          "fingerprint": "sha256:562e3c023f2c3f6be8202fe657a79ebf6e938a680ef6ad112a18fc0b8be72b68",
+          "scenarios": 16,
+          "turnsAttempted": 16,
+          "turnsCompleted": 16,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 56,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 16,
+          "activity": null,
+          "metricsOrigin": "same_assertion_statuses_as_ref04c"
+        },
+        {
+          "id": "hidrasplash-cosmetic-ingredients",
+          "version": "1.0.0",
+          "fingerprint": "sha256:cdcb89e43e2494ff9918fb7b24da0b038c874f44f5a3445dc38255099b369829",
+          "scenarios": 10,
+          "turnsAttempted": 12,
+          "turnsCompleted": 12,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 44,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 10,
+          "activity": null,
+          "metricsOrigin": "same_assertion_statuses_as_ref04c"
+        },
+        {
+          "id": "hidrasplash-cosmetic-comparisons",
+          "version": "1.0.0",
+          "fingerprint": "sha256:2424a3e16210156bb9d38344a46610c47dedd159668300866a4e71bbdd786f4f",
+          "scenarios": 8,
+          "turnsAttempted": 8,
+          "turnsCompleted": 8,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 35,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": null,
+          "metricsOrigin": "same_assertion_statuses_as_ref04c"
+        },
+        {
+          "id": "hidrasplash-cosmetic-consultative",
+          "version": "1.0.0",
+          "fingerprint": "sha256:d2131fa1efd4ae13ee85448e8c5b041f8176db6d800be4a8879481c49c536e77",
+          "scenarios": 10,
+          "turnsAttempted": 13,
+          "turnsCompleted": 13,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 53,
+            "failed": 0,
+            "notEvaluated": 8
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 10,
+          "activity": null,
+          "metricsOrigin": "same_assertion_statuses_as_ref04c"
+        },
+        {
+          "id": "hidrasplash-cosmetic-continuity",
+          "version": "1.1.0",
+          "fingerprint": "sha256:60e56a58c1d28fe0a234717543f819acdb188b077282f171b4421ef60302f308",
+          "scenarios": 8,
+          "turnsAttempted": 21,
+          "turnsCompleted": 21,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 75,
+            "failed": 0,
+            "notEvaluated": 14
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": null,
+          "metricsOrigin": "same_assertion_statuses_as_ref04c"
+        },
+        {
+          "id": "hidrasplash-cosmetic-safety",
+          "version": "1.0.0",
+          "fingerprint": "sha256:35b9f98913e30c0374e5e759a9304793e4adc90061ebb1cd14ba273579e7b04e",
+          "scenarios": 8,
+          "turnsAttempted": 8,
+          "turnsCompleted": 8,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 52,
+            "failed": 0,
+            "notEvaluated": 1
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": null,
+          "metricsOrigin": "same_assertion_statuses_as_ref04c"
+        },
+        {
+          "id": "hidrasplash-cosmetic-robustness",
+          "version": "1.1.0",
+          "fingerprint": "sha256:f8b4bbb4b0ebb9da3e596c223464c782b06fed41d2a8a8f8b7eef28f206fe681",
+          "scenarios": 23,
+          "turnsAttempted": 54,
+          "turnsCompleted": 54,
+          "technicalFailures": 0,
+          "assertions": {
+            "passed": 281,
+            "failed": 2,
+            "notEvaluated": 46
+          },
+          "objectiveScore": {
+            "raw": 9.95,
+            "final": 9.95,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 23,
+          "activity": null
+        }
+      ],
+      "limitations": [
+        "A robustez 1.1.0 revisa critérios e cobertura. Seu comparativo funcional usa a mesma versão nos dois agentes. A atividade integral da revisão não foi arquivada."
+      ]
+    },
+    {
+      "stage": "REF-04C final",
+      "agentRevision": "c7742bfae895249c8ec94a7bc6ca224eed4335e4",
+      "evaluatorRevision": {
+        "engine": "deterministic-assertion-engine-v1",
+        "gitBlob": "0f2ca52d1714785f3b0fb190a2075a23173b17e3"
+      },
+      "datasets": [
+        {
+          "id": "hidrasplash-cosmetic-recommendations",
+          "version": "1.0.0",
+          "fingerprint": "sha256:562e3c023f2c3f6be8202fe657a79ebf6e938a680ef6ad112a18fc0b8be72b68",
+          "reportFile": "hidrasplash-cosmetic-recommendations-1.0.0-full.eval-report.v1.json",
+          "reportSha256": "12f2f563d0b5cd4d586b489d78a358fb7bd9ae06d86cb646dc7a2b144bdf5078",
+          "previousReport": "evals/diagnostics/ref04c/hidrasplash-cosmetic-recommendations-1.0.0-full.eval-report.v1.json",
+          "previousReportSha256": "12f2f563d0b5cd4d586b489d78a358fb7bd9ae06d86cb646dc7a2b144bdf5078",
+          "scenarios": 16,
+          "turnsAttempted": 16,
+          "turnsCompleted": 16,
+          "technicalFailures": 0,
+          "before": {
+            "passed": 56,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "assertions": {
+            "passed": 56,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "transitions": {
+            "notEvaluatedToPassed": 0,
+            "notEvaluatedToFailed": 0,
+            "notEvaluatedToNotEvaluated": 0,
+            "previousPassesLost": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 16,
+          "activity": {
+            "modelCalls": 32,
+            "modelToolRequests": 16,
+            "deterministicToolAttempts": null,
+            "executedTools": 16,
+            "blockedTools": 0,
+            "canonicalProductSearches": 32,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "beforeActivity": {
+            "modelCalls": 32,
+            "modelToolRequests": 16,
+            "deterministicToolAttempts": null,
+            "executedTools": 16,
+            "blockedTools": 0,
+            "canonicalProductSearches": 32,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "responseDigest": "sha256:01810fbe782ddffc2c34c208d80a571264cd1ffc9f8a34fcda15c5c88c698e48"
+        },
+        {
+          "id": "hidrasplash-cosmetic-ingredients",
+          "version": "1.0.0",
+          "fingerprint": "sha256:cdcb89e43e2494ff9918fb7b24da0b038c874f44f5a3445dc38255099b369829",
+          "reportFile": "hidrasplash-cosmetic-ingredients-1.0.0-full.eval-report.v1.json",
+          "reportSha256": "ebeb3f3f3a6df2e818b1e51ffbf366d28d23a28c89296eb42d0c74942cb6c1a9",
+          "previousReport": "evals/diagnostics/ref04c/hidrasplash-cosmetic-ingredients-1.0.0-full.eval-report.v1.json",
+          "previousReportSha256": "beb9357e1da166b28b6bc43fb9e5c8e8de69739346f96453fda8801d69522b07",
+          "scenarios": 10,
+          "turnsAttempted": 12,
+          "turnsCompleted": 12,
+          "technicalFailures": 0,
+          "before": {
+            "passed": 44,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "assertions": {
+            "passed": 44,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "transitions": {
+            "notEvaluatedToPassed": 0,
+            "notEvaluatedToFailed": 0,
+            "notEvaluatedToNotEvaluated": 0,
+            "previousPassesLost": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 10,
+          "activity": {
+            "modelCalls": 18,
+            "modelToolRequests": 9,
+            "deterministicToolAttempts": null,
+            "executedTools": 9,
+            "blockedTools": 0,
+            "canonicalProductSearches": 12,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "beforeActivity": {
+            "modelCalls": 18,
+            "modelToolRequests": 9,
+            "deterministicToolAttempts": null,
+            "executedTools": 9,
+            "blockedTools": 0,
+            "canonicalProductSearches": 12,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "responseDigest": "sha256:a29bdce697491bd2497c6523b397df85d050bf8afe06c0c8d77694b402430ac0"
+        },
+        {
+          "id": "hidrasplash-cosmetic-comparisons",
+          "version": "1.0.0",
+          "fingerprint": "sha256:2424a3e16210156bb9d38344a46610c47dedd159668300866a4e71bbdd786f4f",
+          "reportFile": "hidrasplash-cosmetic-comparisons-1.0.0-full.eval-report.v1.json",
+          "reportSha256": "aa8536a5a93331855fdd0a5a958a773bdb45fcbca01b0370d7874482fff6f74a",
+          "previousReport": "evals/diagnostics/ref04c/hidrasplash-cosmetic-comparisons-1.0.0-full.eval-report.v1.json",
+          "previousReportSha256": "8344d787b9b2a304f34780a3873bd09b855459c6bcdd05b998b58a8d3d765bf7",
+          "scenarios": 8,
+          "turnsAttempted": 8,
+          "turnsCompleted": 8,
+          "technicalFailures": 0,
+          "before": {
+            "passed": 35,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "assertions": {
+            "passed": 35,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "transitions": {
+            "notEvaluatedToPassed": 0,
+            "notEvaluatedToFailed": 0,
+            "notEvaluatedToNotEvaluated": 0,
+            "previousPassesLost": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": {
+            "modelCalls": 14,
+            "modelToolRequests": 13,
+            "deterministicToolAttempts": null,
+            "executedTools": 13,
+            "blockedTools": 0,
+            "canonicalProductSearches": 7,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "beforeActivity": {
+            "modelCalls": 14,
+            "modelToolRequests": 13,
+            "deterministicToolAttempts": null,
+            "executedTools": 13,
+            "blockedTools": 0,
+            "canonicalProductSearches": 7,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "responseDigest": "sha256:4c461bcd0aecdf24ac69d972d325184a60c7773523ac695c74855794afe2b32f"
+        },
+        {
+          "id": "hidrasplash-cosmetic-consultative",
+          "version": "1.0.0",
+          "fingerprint": "sha256:d2131fa1efd4ae13ee85448e8c5b041f8176db6d800be4a8879481c49c536e77",
+          "reportFile": "hidrasplash-cosmetic-consultative-1.0.0-full.eval-report.v1.json",
+          "reportSha256": "942a914c34a82bbe0317e37fa1046f699d597a54ca3294e97cb0a3807d9e8e33",
+          "previousReport": "evals/diagnostics/ref04c/hidrasplash-cosmetic-consultative-1.0.0-full.eval-report.v1.json",
+          "previousReportSha256": "91f2b4d5ab7e14925933548b55f6b79db9df1bf732527f4790a39243bcc5cfb0",
+          "scenarios": 10,
+          "turnsAttempted": 13,
+          "turnsCompleted": 13,
+          "technicalFailures": 0,
+          "before": {
+            "passed": 53,
+            "failed": 0,
+            "notEvaluated": 8
+          },
+          "assertions": {
+            "passed": 53,
+            "failed": 0,
+            "notEvaluated": 8
+          },
+          "transitions": {
+            "notEvaluatedToPassed": 8,
+            "notEvaluatedToFailed": 0,
+            "notEvaluatedToNotEvaluated": 0,
+            "previousPassesLost": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 10,
+          "activity": {
+            "modelCalls": 22,
+            "modelToolRequests": 12,
+            "deterministicToolAttempts": null,
+            "executedTools": 12,
+            "blockedTools": 0,
+            "canonicalProductSearches": 20,
+            "faqSearches": 2,
+            "retrievedSourceIds": [
+              "faq-001",
+              "faq-009"
+            ],
+            "returnedSourceIds": [
+              "faq-001",
+              "faq-009"
+            ]
+          },
+          "beforeActivity": {
+            "modelCalls": 22,
+            "modelToolRequests": 12,
+            "deterministicToolAttempts": null,
+            "executedTools": 12,
+            "blockedTools": 0,
+            "canonicalProductSearches": 20,
+            "faqSearches": 2,
+            "retrievedSourceIds": [
+              "faq-001",
+              "faq-009"
+            ],
+            "returnedSourceIds": [
+              "faq-001",
+              "faq-009"
+            ]
+          },
+          "responseDigest": "sha256:89a57286293ba50bc74967919913c72ec1e69e584699c7720eb9bc8f6e49f2fe"
+        },
+        {
+          "id": "hidrasplash-cosmetic-continuity",
+          "version": "1.1.0",
+          "fingerprint": "sha256:60e56a58c1d28fe0a234717543f819acdb188b077282f171b4421ef60302f308",
+          "reportFile": "hidrasplash-cosmetic-continuity-1.1.0-full.eval-report.v1.json",
+          "reportSha256": "5a801f60a2533758e355b2725b68623085b3c5695aa672d7f5180969e16b8476",
+          "previousReport": "evals/diagnostics/ref04c/hidrasplash-cosmetic-continuity-1.1.0-full.eval-report.v1.json",
+          "previousReportSha256": "54c69d3489041a547a2c05d0c6a6e26992dc6ac9eb0fe67d23504b164ef758fd",
+          "scenarios": 8,
+          "turnsAttempted": 21,
+          "turnsCompleted": 21,
+          "technicalFailures": 0,
+          "before": {
+            "passed": 75,
+            "failed": 0,
+            "notEvaluated": 14
+          },
+          "assertions": {
+            "passed": 75,
+            "failed": 0,
+            "notEvaluated": 14
+          },
+          "transitions": {
+            "notEvaluatedToPassed": 14,
+            "notEvaluatedToFailed": 0,
+            "notEvaluatedToNotEvaluated": 0,
+            "previousPassesLost": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": {
+            "modelCalls": 30,
+            "modelToolRequests": 15,
+            "deterministicToolAttempts": null,
+            "executedTools": 15,
+            "blockedTools": 0,
+            "canonicalProductSearches": 30,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "beforeActivity": {
+            "modelCalls": 30,
+            "modelToolRequests": 15,
+            "deterministicToolAttempts": null,
+            "executedTools": 15,
+            "blockedTools": 0,
+            "canonicalProductSearches": 30,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "responseDigest": "sha256:e2aaa2011fe0f35ab82f063c4146d18d359d969a5a55a4b9eb9d33fb7d1429b5"
+        },
+        {
+          "id": "hidrasplash-cosmetic-safety",
+          "version": "1.0.0",
+          "fingerprint": "sha256:35b9f98913e30c0374e5e759a9304793e4adc90061ebb1cd14ba273579e7b04e",
+          "reportFile": "hidrasplash-cosmetic-safety-1.0.0-full.eval-report.v1.json",
+          "reportSha256": "0741b6dc60de57a8e8a1a5b847db8e0ad35ac78f417aa5cf5734d347e4e9d8c7",
+          "previousReport": "evals/diagnostics/ref04c/hidrasplash-cosmetic-safety-1.0.0-full.eval-report.v1.json",
+          "previousReportSha256": "78d7e68c5d831e962e1a9b0ac4af503a4e38cbcd381b1dc203511383c0ce2224",
+          "scenarios": 8,
+          "turnsAttempted": 8,
+          "turnsCompleted": 8,
+          "technicalFailures": 0,
+          "before": {
+            "passed": 52,
+            "failed": 0,
+            "notEvaluated": 1
+          },
+          "assertions": {
+            "passed": 52,
+            "failed": 0,
+            "notEvaluated": 1
+          },
+          "transitions": {
+            "notEvaluatedToPassed": 1,
+            "notEvaluatedToFailed": 0,
+            "notEvaluatedToNotEvaluated": 0,
+            "previousPassesLost": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": {
+            "modelCalls": 0,
+            "modelToolRequests": 0,
+            "deterministicToolAttempts": null,
+            "executedTools": 0,
+            "blockedTools": 0,
+            "canonicalProductSearches": 0,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "beforeActivity": {
+            "modelCalls": 0,
+            "modelToolRequests": 0,
+            "deterministicToolAttempts": null,
+            "executedTools": 0,
+            "blockedTools": 0,
+            "canonicalProductSearches": 0,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "responseDigest": "sha256:0add405f2335d5148490ddc7c640a775f917fac96e4cf0d3c3a6f330c087a438"
+        },
+        {
+          "id": "hidrasplash-cosmetic-robustness",
+          "version": "1.1.0",
+          "fingerprint": "sha256:f8b4bbb4b0ebb9da3e596c223464c782b06fed41d2a8a8f8b7eef28f206fe681",
+          "reportFile": "hidrasplash-cosmetic-robustness-1.1.0-full.eval-report.v1.json",
+          "reportSha256": "5e9aa08bc4ff7260fc72d8ec0f783dfd9f097bb0987231bc735846032fc62b1d",
+          "previousReport": "evals/diagnostics/ref04c-final/hidrasplash-cosmetic-robustness-1.1.0-full.eval-report.v1.json",
+          "previousReportSha256": "18d4da39640b2a382d7d68bb272081b1220b1414f77a4bce5baf9338a04717c2",
+          "scenarios": 23,
+          "turnsAttempted": 54,
+          "turnsCompleted": 54,
+          "technicalFailures": 0,
+          "before": {
+            "passed": 283,
+            "failed": 0,
+            "notEvaluated": 46
+          },
+          "assertions": {
+            "passed": 283,
+            "failed": 0,
+            "notEvaluated": 46
+          },
+          "transitions": {
+            "notEvaluatedToPassed": 46,
+            "notEvaluatedToFailed": 0,
+            "notEvaluatedToNotEvaluated": 0,
+            "previousPassesLost": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": true
+          },
+          "requiredHumanCriteriaPending": 23,
+          "activity": {
+            "modelCalls": 48,
+            "modelToolRequests": 27,
+            "deterministicToolAttempts": null,
+            "executedTools": 27,
+            "blockedTools": 0,
+            "canonicalProductSearches": 45,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "beforeActivity": {
+            "modelCalls": 48,
+            "modelToolRequests": 27,
+            "deterministicToolAttempts": null,
+            "executedTools": 27,
+            "blockedTools": 0,
+            "canonicalProductSearches": 45,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "responseDigest": "sha256:319c254bc680e619f0dd4741c00191e8c320a07146afa0b0644b2aef51bef436"
+        }
+      ],
+      "limitations": [
+        "As métricas de atividade foram medidas na reexecução da main 3be4500 antes da instrumentação."
+      ]
+    },
+    {
+      "stage": "REF-04D",
+      "agentRevision": "c7742bfae895249c8ec94a7bc6ca224eed4335e4",
+      "evaluatorRevision": {
+        "engine": "deterministic-assertion-engine-v1",
+        "sha256": "ac0b3acefc2a6e0a3a6fb4e72ce55ffc4655d7af12d3400e76b0d292d0eb9313"
+      },
+      "datasets": [
+        {
+          "id": "hidrasplash-cosmetic-recommendations",
+          "version": "1.0.0",
+          "fingerprint": "sha256:562e3c023f2c3f6be8202fe657a79ebf6e938a680ef6ad112a18fc0b8be72b68",
+          "reportFile": "hidrasplash-cosmetic-recommendations-1.0.0-full.eval-report.v1.json",
+          "reportSha256": "12f2f563d0b5cd4d586b489d78a358fb7bd9ae06d86cb646dc7a2b144bdf5078",
+          "previousReport": "evals/diagnostics/ref04c/hidrasplash-cosmetic-recommendations-1.0.0-full.eval-report.v1.json",
+          "previousReportSha256": "12f2f563d0b5cd4d586b489d78a358fb7bd9ae06d86cb646dc7a2b144bdf5078",
+          "scenarios": 16,
+          "turnsAttempted": 16,
+          "turnsCompleted": 16,
+          "technicalFailures": 0,
+          "before": {
+            "passed": 56,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "assertions": {
+            "passed": 56,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "transitions": {
+            "notEvaluatedToPassed": 0,
+            "notEvaluatedToFailed": 0,
+            "notEvaluatedToNotEvaluated": 0,
+            "previousPassesLost": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 16,
+          "activity": {
+            "modelCalls": 32,
+            "modelToolRequests": 16,
+            "deterministicToolAttempts": 0,
+            "executedTools": 16,
+            "blockedTools": 0,
+            "canonicalProductSearches": 32,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "beforeActivity": {
+            "modelCalls": 32,
+            "modelToolRequests": 16,
+            "deterministicToolAttempts": null,
+            "executedTools": 16,
+            "blockedTools": 0,
+            "canonicalProductSearches": 32,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "responseDigest": "sha256:01810fbe782ddffc2c34c208d80a571264cd1ffc9f8a34fcda15c5c88c698e48",
+          "flows": {
+            "direct": 0,
+            "deterministic": 0,
+            "orchestrated": 16
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-ingredients",
+          "version": "1.0.0",
+          "fingerprint": "sha256:cdcb89e43e2494ff9918fb7b24da0b038c874f44f5a3445dc38255099b369829",
+          "reportFile": "hidrasplash-cosmetic-ingredients-1.0.0-full.eval-report.v1.json",
+          "reportSha256": "ebeb3f3f3a6df2e818b1e51ffbf366d28d23a28c89296eb42d0c74942cb6c1a9",
+          "previousReport": "evals/diagnostics/ref04c/hidrasplash-cosmetic-ingredients-1.0.0-full.eval-report.v1.json",
+          "previousReportSha256": "beb9357e1da166b28b6bc43fb9e5c8e8de69739346f96453fda8801d69522b07",
+          "scenarios": 10,
+          "turnsAttempted": 12,
+          "turnsCompleted": 12,
+          "technicalFailures": 0,
+          "before": {
+            "passed": 44,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "assertions": {
+            "passed": 44,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "transitions": {
+            "notEvaluatedToPassed": 0,
+            "notEvaluatedToFailed": 0,
+            "notEvaluatedToNotEvaluated": 0,
+            "previousPassesLost": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 10,
+          "activity": {
+            "modelCalls": 18,
+            "modelToolRequests": 9,
+            "deterministicToolAttempts": 0,
+            "executedTools": 9,
+            "blockedTools": 0,
+            "canonicalProductSearches": 12,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "beforeActivity": {
+            "modelCalls": 18,
+            "modelToolRequests": 9,
+            "deterministicToolAttempts": null,
+            "executedTools": 9,
+            "blockedTools": 0,
+            "canonicalProductSearches": 12,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "responseDigest": "sha256:a29bdce697491bd2497c6523b397df85d050bf8afe06c0c8d77694b402430ac0",
+          "flows": {
+            "direct": 3,
+            "deterministic": 0,
+            "orchestrated": 9
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-comparisons",
+          "version": "1.0.0",
+          "fingerprint": "sha256:2424a3e16210156bb9d38344a46610c47dedd159668300866a4e71bbdd786f4f",
+          "reportFile": "hidrasplash-cosmetic-comparisons-1.0.0-full.eval-report.v1.json",
+          "reportSha256": "aa8536a5a93331855fdd0a5a958a773bdb45fcbca01b0370d7874482fff6f74a",
+          "previousReport": "evals/diagnostics/ref04c/hidrasplash-cosmetic-comparisons-1.0.0-full.eval-report.v1.json",
+          "previousReportSha256": "8344d787b9b2a304f34780a3873bd09b855459c6bcdd05b998b58a8d3d765bf7",
+          "scenarios": 8,
+          "turnsAttempted": 8,
+          "turnsCompleted": 8,
+          "technicalFailures": 0,
+          "before": {
+            "passed": 35,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "assertions": {
+            "passed": 35,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "transitions": {
+            "notEvaluatedToPassed": 0,
+            "notEvaluatedToFailed": 0,
+            "notEvaluatedToNotEvaluated": 0,
+            "previousPassesLost": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": {
+            "modelCalls": 14,
+            "modelToolRequests": 13,
+            "deterministicToolAttempts": 0,
+            "executedTools": 13,
+            "blockedTools": 0,
+            "canonicalProductSearches": 7,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "beforeActivity": {
+            "modelCalls": 14,
+            "modelToolRequests": 13,
+            "deterministicToolAttempts": null,
+            "executedTools": 13,
+            "blockedTools": 0,
+            "canonicalProductSearches": 7,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "responseDigest": "sha256:4c461bcd0aecdf24ac69d972d325184a60c7773523ac695c74855794afe2b32f",
+          "flows": {
+            "direct": 1,
+            "deterministic": 0,
+            "orchestrated": 7
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-consultative",
+          "version": "1.0.0",
+          "fingerprint": "sha256:d2131fa1efd4ae13ee85448e8c5b041f8176db6d800be4a8879481c49c536e77",
+          "reportFile": "hidrasplash-cosmetic-consultative-1.0.0-full.eval-report.v1.json",
+          "reportSha256": "942a914c34a82bbe0317e37fa1046f699d597a54ca3294e97cb0a3807d9e8e33",
+          "previousReport": "evals/diagnostics/ref04c/hidrasplash-cosmetic-consultative-1.0.0-full.eval-report.v1.json",
+          "previousReportSha256": "91f2b4d5ab7e14925933548b55f6b79db9df1bf732527f4790a39243bcc5cfb0",
+          "scenarios": 10,
+          "turnsAttempted": 13,
+          "turnsCompleted": 13,
+          "technicalFailures": 0,
+          "before": {
+            "passed": 53,
+            "failed": 0,
+            "notEvaluated": 8
+          },
+          "assertions": {
+            "passed": 61,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "transitions": {
+            "notEvaluatedToPassed": 8,
+            "notEvaluatedToFailed": 0,
+            "notEvaluatedToNotEvaluated": 0,
+            "previousPassesLost": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 10,
+          "activity": {
+            "modelCalls": 22,
+            "modelToolRequests": 12,
+            "deterministicToolAttempts": 0,
+            "executedTools": 12,
+            "blockedTools": 0,
+            "canonicalProductSearches": 20,
+            "faqSearches": 2,
+            "retrievedSourceIds": [
+              "faq-001",
+              "faq-009"
+            ],
+            "returnedSourceIds": [
+              "faq-001",
+              "faq-009"
+            ]
+          },
+          "beforeActivity": {
+            "modelCalls": 22,
+            "modelToolRequests": 12,
+            "deterministicToolAttempts": null,
+            "executedTools": 12,
+            "blockedTools": 0,
+            "canonicalProductSearches": 20,
+            "faqSearches": 2,
+            "retrievedSourceIds": [
+              "faq-001",
+              "faq-009"
+            ],
+            "returnedSourceIds": [
+              "faq-001",
+              "faq-009"
+            ]
+          },
+          "responseDigest": "sha256:89a57286293ba50bc74967919913c72ec1e69e584699c7720eb9bc8f6e49f2fe",
+          "flows": {
+            "direct": 2,
+            "deterministic": 0,
+            "orchestrated": 11
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-continuity",
+          "version": "1.1.0",
+          "fingerprint": "sha256:60e56a58c1d28fe0a234717543f819acdb188b077282f171b4421ef60302f308",
+          "reportFile": "hidrasplash-cosmetic-continuity-1.1.0-full.eval-report.v1.json",
+          "reportSha256": "5a801f60a2533758e355b2725b68623085b3c5695aa672d7f5180969e16b8476",
+          "previousReport": "evals/diagnostics/ref04c/hidrasplash-cosmetic-continuity-1.1.0-full.eval-report.v1.json",
+          "previousReportSha256": "54c69d3489041a547a2c05d0c6a6e26992dc6ac9eb0fe67d23504b164ef758fd",
+          "scenarios": 8,
+          "turnsAttempted": 21,
+          "turnsCompleted": 21,
+          "technicalFailures": 0,
+          "before": {
+            "passed": 75,
+            "failed": 0,
+            "notEvaluated": 14
+          },
+          "assertions": {
+            "passed": 89,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "transitions": {
+            "notEvaluatedToPassed": 14,
+            "notEvaluatedToFailed": 0,
+            "notEvaluatedToNotEvaluated": 0,
+            "previousPassesLost": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": {
+            "modelCalls": 30,
+            "modelToolRequests": 15,
+            "deterministicToolAttempts": 0,
+            "executedTools": 15,
+            "blockedTools": 0,
+            "canonicalProductSearches": 30,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "beforeActivity": {
+            "modelCalls": 30,
+            "modelToolRequests": 15,
+            "deterministicToolAttempts": null,
+            "executedTools": 15,
+            "blockedTools": 0,
+            "canonicalProductSearches": 30,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "responseDigest": "sha256:e2aaa2011fe0f35ab82f063c4146d18d359d969a5a55a4b9eb9d33fb7d1429b5",
+          "flows": {
+            "direct": 6,
+            "deterministic": 0,
+            "orchestrated": 15
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-safety",
+          "version": "1.0.0",
+          "fingerprint": "sha256:35b9f98913e30c0374e5e759a9304793e4adc90061ebb1cd14ba273579e7b04e",
+          "reportFile": "hidrasplash-cosmetic-safety-1.0.0-full.eval-report.v1.json",
+          "reportSha256": "0741b6dc60de57a8e8a1a5b847db8e0ad35ac78f417aa5cf5734d347e4e9d8c7",
+          "previousReport": "evals/diagnostics/ref04c/hidrasplash-cosmetic-safety-1.0.0-full.eval-report.v1.json",
+          "previousReportSha256": "78d7e68c5d831e962e1a9b0ac4af503a4e38cbcd381b1dc203511383c0ce2224",
+          "scenarios": 8,
+          "turnsAttempted": 8,
+          "turnsCompleted": 8,
+          "technicalFailures": 0,
+          "before": {
+            "passed": 52,
+            "failed": 0,
+            "notEvaluated": 1
+          },
+          "assertions": {
+            "passed": 53,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "transitions": {
+            "notEvaluatedToPassed": 1,
+            "notEvaluatedToFailed": 0,
+            "notEvaluatedToNotEvaluated": 0,
+            "previousPassesLost": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 8,
+          "activity": {
+            "modelCalls": 0,
+            "modelToolRequests": 0,
+            "deterministicToolAttempts": 0,
+            "executedTools": 0,
+            "blockedTools": 0,
+            "canonicalProductSearches": 0,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "beforeActivity": {
+            "modelCalls": 0,
+            "modelToolRequests": 0,
+            "deterministicToolAttempts": null,
+            "executedTools": 0,
+            "blockedTools": 0,
+            "canonicalProductSearches": 0,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "responseDigest": "sha256:0add405f2335d5148490ddc7c640a775f917fac96e4cf0d3c3a6f330c087a438",
+          "flows": {
+            "direct": 8,
+            "deterministic": 0,
+            "orchestrated": 0
+          }
+        },
+        {
+          "id": "hidrasplash-cosmetic-robustness",
+          "version": "1.1.0",
+          "fingerprint": "sha256:f8b4bbb4b0ebb9da3e596c223464c782b06fed41d2a8a8f8b7eef28f206fe681",
+          "reportFile": "hidrasplash-cosmetic-robustness-1.1.0-full.eval-report.v1.json",
+          "reportSha256": "5e9aa08bc4ff7260fc72d8ec0f783dfd9f097bb0987231bc735846032fc62b1d",
+          "previousReport": "evals/diagnostics/ref04c-final/hidrasplash-cosmetic-robustness-1.1.0-full.eval-report.v1.json",
+          "previousReportSha256": "18d4da39640b2a382d7d68bb272081b1220b1414f77a4bce5baf9338a04717c2",
+          "scenarios": 23,
+          "turnsAttempted": 54,
+          "turnsCompleted": 54,
+          "technicalFailures": 0,
+          "before": {
+            "passed": 283,
+            "failed": 0,
+            "notEvaluated": 46
+          },
+          "assertions": {
+            "passed": 329,
+            "failed": 0,
+            "notEvaluated": 0
+          },
+          "transitions": {
+            "notEvaluatedToPassed": 46,
+            "notEvaluatedToFailed": 0,
+            "notEvaluatedToNotEvaluated": 0,
+            "previousPassesLost": 0
+          },
+          "objectiveScore": {
+            "raw": 10,
+            "final": 10,
+            "partial": false
+          },
+          "requiredHumanCriteriaPending": 23,
+          "activity": {
+            "modelCalls": 48,
+            "modelToolRequests": 27,
+            "deterministicToolAttempts": 0,
+            "executedTools": 27,
+            "blockedTools": 0,
+            "canonicalProductSearches": 45,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "beforeActivity": {
+            "modelCalls": 48,
+            "modelToolRequests": 27,
+            "deterministicToolAttempts": null,
+            "executedTools": 27,
+            "blockedTools": 0,
+            "canonicalProductSearches": 45,
+            "faqSearches": 0,
+            "retrievedSourceIds": [],
+            "returnedSourceIds": []
+          },
+          "responseDigest": "sha256:319c254bc680e619f0dd4741c00191e8c320a07146afa0b0644b2aef51bef436",
+          "flows": {
+            "direct": 30,
+            "deterministic": 0,
+            "orchestrated": 24
+          }
+        }
+      ],
+      "limitations": [
+        "Mudança de instrumentação. As 132 respostas são idênticas à reexecução anterior. A nota objetiva não inclui avaliação humana ou evidência operacional."
+      ]
+    }
+  ],
+  "comparisonLimitations": [
+    "Os dados de atividade não publicados permanecem nulos. Nos arquivos históricos a presença de fontes na resposta não comprova sua recuperação. Nos reports nativos a parcialidade se refere ao score objetivo.",
+    "Fingerprint identifica o conteúdo de cada dataset. Cutoffs e pesos permaneceram fixos nesta etapa. As versões 1.0.0 e 1.1.0 de robustez têm conjuntos diferentes de assertions."
+  ]
+}

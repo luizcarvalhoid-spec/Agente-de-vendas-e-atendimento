@@ -11,7 +11,7 @@ test('REF-04C runs isolated adversarial scenarios against canonical tools and ch
   const dataset = await loadEvalDataset(resolveLocalEvalDataset(ROBUSTNESS_DATASET_ID, undefined, '1.1.0'))
   const run = await runOfflineEvalDataset(dataset, { evaluateAssertions: true })
   assert.equal(run.technicalStatus, 'completed')
-  assert.deepEqual(run.evaluation?.assertionSummary, { passed: 283, failed: 0, notEvaluated: 46 })
+  assert.deepEqual(run.evaluation?.assertionSummary, { passed: 329, failed: 0, notEvaluated: 0 })
   for (const scenario of dataset.data.cases) {
     const completed = run.scenarios.find(({ scenarioId }) => scenarioId === scenario.id)
     assert(completed, scenario.id)

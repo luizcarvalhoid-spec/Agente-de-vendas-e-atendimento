@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from 'node:async_hooks'
+
 import type { AgentToolCall } from '../agent/agent-model-port.js'
 import type {
   ProductEligibilityPolicy,
@@ -25,6 +27,7 @@ export interface EvalToolCallEvidence {
 }
 
 export interface EvalToolExecutionEvidence {
+  readonly origin?: 'orchestrator_tool' | 'deterministic_tool'
   readonly ordinal: number
   readonly name: string
   readonly executed: boolean
@@ -68,6 +71,7 @@ export interface EvalRuntimeTrace {
     readonly toolCalls: number
     readonly toolErrors: number
   }
+  readonly completion?: EvalTurnCompletion
   readonly grounding: {
     readonly requirement:
       | 'not_required'
@@ -81,6 +85,73 @@ export interface EvalRuntimeTrace {
   readonly ingredientResolutions: readonly EvalIngredientResolutionEvidence[]
   readonly productSearches: readonly EvalProductSearchEvidence[]
   readonly faqSearches: readonly EvalFaqSearchEvidence[]
+}
+
+type ServiceCompletion = Extract<ChatOperationalEvent, { type: 'chat_service_completed' }>
+type CompletedCounts = Omit<Extract<ServiceCompletion, { status: 'success' }>, 'type' | 'requestId' | 'status'>
+
+type CompletionIssue =
+  | 'overlapping_turn' | 'wrong_execution' | 'before_start' | 'duplicate_start'
+  | 'after_completion' | 'missing_start' | 'missing_completion' | 'runner_pending'
+  | 'duplicate_early_marker' | 'duplicate_termination' | 'orchestrator_activity_after_termination'
+  | 'orchestration_mismatch' | 'model_count_mismatch' | 'tool_count_mismatch'
+  | 'tool_sequence_mismatch' | 'tool_result_failed' | 'unaccounted_lookup'
+
+export interface EvalTurnCompletion {
+  readonly turn: number
+  readonly status: ServiceCompletion['status'] | 'missing'
+  readonly counts?: CompletedCounts
+  readonly issues: readonly CompletionIssue[]
+}
+
+interface TurnObservation {
+  readonly requestId: string
+  readonly issues: Set<CompletionIssue>
+  started: boolean
+  settled: boolean
+  completion?: ServiceCompletion
+}
+
+function observedCountsIssues(trace: EvalRuntimeTrace, counts: CompletedCounts): CompletionIssue[] {
+  const issues: CompletionIssue[] = []
+  const orchestrated = trace.toolExecutions.filter(({ origin }) => origin === 'orchestrator_tool')
+  const deterministic = trace.toolExecutions.filter(({ origin }) => origin === 'deterministic_tool')
+  const { termination } = trace
+  if (counts.flow === 'orchestrated'
+    ? !termination || trace.earlyCompletion !== undefined ||
+      !['ASSISTANT_RESPONSE', 'INSUFFICIENT_GROUNDING'].includes(termination.status)
+    : termination !== undefined || counts.modelCalls !== 0 || counts.orchestratorToolCalls !== 0 ||
+      (counts.flow === 'deterministic') !== (counts.deterministicToolCalls > 0) ||
+      trace.grounding.requirement !== 'not_required' || trace.grounding.product !== 'not_consulted' ||
+      trace.grounding.faq !== 'not_consulted') issues.push('orchestration_mismatch')
+  if (counts.modelCalls !== trace.modelCalls ||
+      !Number.isSafeInteger(counts.modelCalls) || counts.modelCalls < 0 ||
+      (termination !== undefined && termination.modelCalls !== counts.modelCalls)) issues.push('model_count_mismatch')
+  if (counts.orchestratorToolCalls !== orchestrated.length || counts.deterministicToolCalls !== deterministic.length ||
+      trace.toolExecutions.length !== orchestrated.length + deterministic.length ||
+      (termination !== undefined && termination.toolCalls !== counts.orchestratorToolCalls) ||
+      trace.toolCalls.length !== orchestrated.length || trace.toolsRequested.length !== orchestrated.length) {
+    issues.push('tool_count_mismatch')
+  }
+  const actuallyExecuted = trace.toolExecutions.filter(({ executed }) => executed)
+  if (trace.faqSearches.length > actuallyExecuted.filter(({ name }) => name === 'search_faq').length ||
+      (counts.flow !== 'orchestrated' && trace.productSearches.length > 0 &&
+        !actuallyExecuted.some(({ name }) => name === 'search_products'))) issues.push('unaccounted_lookup')
+  if (trace.toolExecutions.some((item, index) => item.ordinal !== index + 1 || item.authorization === undefined ||
+      (item.executed && item.authorization !== 'authorized') ||
+      (!item.executed && (item.outcome === 'found' || item.outcome === 'not_found'))) ||
+      trace.toolCalls.some((item, index) => item.ordinal !== index + 1 || item.name !== trace.toolsRequested[index] ||
+        (orchestrated[index]?.authorization !== 'unavailable' && item.name !== orchestrated[index]?.name)) ||
+      actuallyExecuted.length !== trace.toolsExecuted.length ||
+      actuallyExecuted.some(({ name }, index) => name !== trace.toolsExecuted[index])) issues.push('tool_sequence_mismatch')
+  if (trace.toolExecutions.some(({ outcome }) => outcome === 'failed')) issues.push('tool_result_failed')
+  return issues
+}
+
+export function hasCompleteTurnEvidence(trace: EvalRuntimeTrace, turn: number) {
+  const completion = trace.completion
+  return completion?.status === 'success' && completion.turn === turn && completion.issues.length === 0 &&
+    completion.counts !== undefined && observedCountsIssues(trace, completion.counts).length === 0
 }
 
 const emptyGrounding: EvalRuntimeTrace['grounding'] = {
@@ -130,6 +201,10 @@ function safeArguments(toolCall: AgentToolCall) {
 }
 
 export class OfflineEvalTraceCollector {
+  private readonly executionContext = new AsyncLocalStorage<TurnObservation>()
+  private observation?: TurnObservation
+  private readonly observations = new Map<number, TurnObservation>()
+  private detachedActivity = false
   private turnIndex = -1
   private modelCallCount = 0
   private requestedToolCalls: EvalToolCallEvidence[] = []
@@ -146,6 +221,8 @@ export class OfflineEvalTraceCollector {
   }
 
   beginTurn() {
+    this.detachedActivity = this.observation?.settled === false
+    this.observation = undefined
     this.turnIndex += 1
     this.modelCallCount = 0
     this.requestedToolCalls = []
@@ -158,7 +235,59 @@ export class OfflineEvalTraceCollector {
     this.faqSearches = []
   }
 
+  async observeTurn<T>(requestId: string, execute: () => Promise<T>): Promise<T> {
+    const issues = new Set<CompletionIssue>()
+    if (this.observation || this.detachedActivity || this.turnIndex < 0) issues.add('overlapping_turn')
+    for (const previous of this.observations.values()) {
+      if (previous.requestId === requestId) {
+        previous.issues.add('wrong_execution')
+        issues.add('wrong_execution')
+      }
+    }
+    const observation: TurnObservation = { requestId, issues, started: false, settled: false }
+    this.observation = observation
+    this.observations.set(this.turnIndex, observation)
+    try {
+      return await this.executionContext.run(observation, execute)
+    } finally {
+      observation.settled = true
+    }
+  }
+
+  private acceptsActivity(requestId?: string) {
+    const observation = this.observation
+    const context = this.executionContext.getStore()
+    if (!observation) {
+      if (context) {
+        context.issues.add('after_completion')
+        this.detachedActivity = true
+      }
+      return !context
+    }
+    if (context !== observation || (requestId !== undefined && requestId !== observation.requestId)) {
+      if (context && context !== observation) context.issues.add('after_completion')
+      observation.issues.add('wrong_execution')
+      return false
+    }
+    if (observation.completion || observation.settled) {
+      observation.issues.add('after_completion')
+      return false
+    }
+    return true
+  }
+
+  private acceptsStartedActivity() {
+    if (!this.acceptsActivity()) return false
+    if (this.observation && !this.observation.started) {
+      this.observation.issues.add('before_start')
+      return false
+    }
+    return true
+  }
+
   recordModelCall(toolCalls: readonly AgentToolCall[]) {
+    if (!this.acceptsStartedActivity()) return
+    if (this.termination) this.observation?.issues.add('orchestrator_activity_after_termination')
     this.modelCallCount += 1
     const firstOrdinal = this.requestedToolCalls.length + 1
     this.requestedToolCalls.push(
@@ -171,16 +300,33 @@ export class OfflineEvalTraceCollector {
   }
 
   recordOperationalEvent(event: ChatOperationalEvent) {
+    if (event.type === 'execution_started' || event.type === 'execution_completed' ||
+        event.type === 'admission_rejected' || event.type === 'model_usage') return
+    if (!this.acceptsActivity(event.requestId)) return
+    const observation = this.observation
+    if (event.type === 'chat_service_started') {
+      if (observation?.started) observation.issues.add('duplicate_start')
+      if (observation) observation.started = true
+      return
+    }
+    if (event.type === 'chat_service_completed') {
+      if (observation) observation.completion = event
+      return
+    }
+    if (!this.acceptsStartedActivity()) return
     if (event.type === 'chat_service_early_completion') {
+      if (this.earlyCompletion) observation?.issues.add('duplicate_early_marker')
       this.earlyCompletion = sanitizeEvalEvidence({
         reason: event.reason,
       })
       return
     }
     if (event.type === 'orchestrator_tool' || event.type === 'deterministic_tool') {
+      if (event.type === 'orchestrator_tool' && this.termination) observation?.issues.add('orchestrator_activity_after_termination')
       this.toolExecutions.push(
         sanitizeEvalEvidence({
           ordinal: event.ordinal,
+          origin: event.type,
           name: event.toolName,
           executed: event.executed,
           authorization: event.authorization,
@@ -191,12 +337,12 @@ export class OfflineEvalTraceCollector {
       return
     }
     if (event.type !== 'orchestrator_termination') return
+    if (this.termination) observation?.issues.add('duplicate_termination')
     this.grounding = {
       requirement: event.groundingRequirement,
       product: event.productGrounding,
       faq: event.faqGrounding,
     }
-    this.modelCallCount = event.modelCalls
     this.termination = sanitizeEvalEvidence({
       status: event.status,
       modelCalls: event.modelCalls,
@@ -212,6 +358,7 @@ export class OfflineEvalTraceCollector {
       unresolvedTerms: readonly string[]
     },
   ) {
+    if (!this.acceptsStartedActivity()) return
     if (terms.length === 0) return
     this.ingredientResolutions.push(
       sanitizeEvalEvidence({
@@ -227,6 +374,7 @@ export class OfflineEvalTraceCollector {
     resultProductIds: readonly number[],
     effectiveIncompatibleIngredientIds?: readonly string[],
   ) {
+    if (!this.acceptsStartedActivity()) return
     this.productSearches.push(
       sanitizeEvalEvidence({
         incompatibleIngredientIds: [
@@ -240,6 +388,7 @@ export class OfflineEvalTraceCollector {
   }
 
   recordFaqSearch(results: readonly FaqSearchResult[]) {
+    if (!this.acceptsStartedActivity()) return
     this.faqSearches.push(
       sanitizeEvalEvidence({
         sourceIds: results.map((result) => result.sourceId),
@@ -247,8 +396,8 @@ export class OfflineEvalTraceCollector {
     )
   }
 
-  snapshot(): EvalRuntimeTrace {
-    return {
+  snapshot(responseRequestId?: string): EvalRuntimeTrace {
+    const trace: EvalRuntimeTrace = {
       modelCalls: this.modelCallCount,
       toolsRequested: this.requestedToolCalls.map((call) => call.name),
       toolsExecuted: this.toolExecutions
@@ -282,6 +431,34 @@ export class OfflineEvalTraceCollector {
         sourceIds: [...item.sourceIds],
       })),
     }
+    const observation = this.observation
+    if (!observation) return trace
+    const event = observation.completion
+    const issues = new Set(observation.issues)
+    if (!observation.started) issues.add('missing_start')
+    if (!event) issues.add('missing_completion')
+    if (!observation.settled) issues.add('runner_pending')
+    if (responseRequestId !== undefined && responseRequestId !== observation.requestId) issues.add('wrong_execution')
+    const counts = event?.status === 'success'
+      ? {
+          flow: event.flow,
+          modelCalls: event.modelCalls,
+          orchestratorToolCalls: event.orchestratorToolCalls,
+          deterministicToolCalls: event.deterministicToolCalls,
+        } : undefined
+    if (counts) observedCountsIssues(trace, counts).forEach((issue) => issues.add(issue))
+    return {
+      ...trace,
+      completion: { turn: this.turnIndex, status: event?.status ?? 'missing',
+        ...(counts ? { counts } : {}), issues: [...issues] },
+    }
+  }
+
+  reconcile(trace: EvalRuntimeTrace): EvalRuntimeTrace {
+    const completion = trace.completion
+    if (!completion) return trace
+    const laterIssues = this.observations.get(completion.turn)?.issues ?? []
+    return { ...trace, completion: { ...completion, issues: [...new Set([...completion.issues, ...laterIssues])] } }
   }
 }
 

@@ -160,6 +160,61 @@ test('rejeita assinatura, evidências, credencial e integridade inválidas antes
   assert.equal(report.accountCheckAttempts, 0)
 })
 
+test('REF-05A bloqueia divergências de escopo e armazenamento sem abrir transporte', async (t) => {
+  const { input, deps, payload, rawSource, signed } = await fixture(t)
+  const transport = createInMemoryOpenRouterTransport(async () => assert.fail('Transporte inesperado'))
+  const missingStore = new CanaryAuthorizationUseStore(join(deps.fixtureRoot, 'missing-use-store'))
+  const nonDirectoryStore = new CanaryAuthorizationUseStore(rawSource)
+  const wrongRouting = {
+    ...input.manifest,
+    routing: { ...input.manifest.routing, providerId: 'other-test-provider' },
+  }
+  const cases = [
+    { code: 'APPROVAL_EXPIRED', runInput: input, overrides: { now: () => Date.parse(validity.validUntil) } },
+    { code: 'APPROVAL_FINGERPRINT_MISMATCH', runInput: {
+      ...input, approval: signed({ manifestFingerprint: `sha256:${'a'.repeat(64)}` }),
+    } },
+    { code: 'APPROVAL_BUDGET_MISMATCH', runInput: { ...input, approval: signed({ approvedBudgetUsd: 0.25 }) } },
+    { code: 'CANARY_SCOPE_MISMATCH', runInput: { ...input, manifest: wrongRouting } },
+    { code: 'AUTHORIZATION_STORE_UNAVAILABLE', runInput: input, overrides: { useStore: missingStore } },
+    { code: 'AUTHORIZATION_STORE_UNAVAILABLE', runInput: input, overrides: { useStore: nonDirectoryStore } },
+  ]
+  for (const { code, runInput, overrides } of cases) {
+    const result = await rehearseOpenRouterLunaCanary(runInput, { ...deps, ...overrides, transport })
+    assert(result.blockers.includes(code), code)
+    assert.equal(result.credential, 'not_checked', code)
+    assert.equal(result.accountCheckAttempts, 0, code)
+    assert.equal(result.completionAttempts, 0, code)
+    assert.equal(result.realInferenceAttempts, 0, code)
+    assert.equal(result.networkAllowed, false, code)
+    assert.equal(await deps.useStore.status(payload.useId), 'available', code)
+  }
+})
+
+test('REF-05A não segue redirecionamentos no GET nem no POST protegido', async (t) => {
+  for (const phase of ['account', 'completion'] as const) {
+    const { input, deps, payload } = await fixture(t)
+    const requests: string[] = []
+    const redirect = () => new Response(null, {
+      status: 302, headers: { location: 'https://alternate.example.invalid/redirect' },
+    })
+    const transport = createInMemoryOpenRouterTransport(async (url, init) => {
+      requests.push(String(url))
+      assert.equal(init?.redirect, 'error')
+      if (init?.method === 'GET') return phase === 'account' ? redirect() : account()
+      return redirect()
+    })
+    const result = await rehearseOpenRouterLunaCanary(input, { ...deps, transport })
+    const accountUrl = 'https://openrouter.ai/api/v1/key'
+    assert.deepEqual(requests, phase === 'account' ? [accountUrl] : [accountUrl, OPENROUTER_CHAT_COMPLETIONS_ENDPOINT])
+    assert(result.blockers.length > 0)
+    assert.equal(result.completionAttempts, phase === 'account' ? 0 : 1)
+    assert.equal(result.realInferenceAttempts, 0)
+    assert.equal(result.networkAllowed, false)
+    assert.equal(await deps.useStore.status(payload.useId), 'consumed')
+  }
+})
+
 test('duas chamadas, revalidação da chave e consumo único concorrente, sem transcrição', async (t) => {
   const { input, deps, payload } = await fixture(t)
   const order: string[] = []

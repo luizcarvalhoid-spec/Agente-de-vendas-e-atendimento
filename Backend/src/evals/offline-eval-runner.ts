@@ -479,15 +479,12 @@ async function executeScenario(
     }
 
     const request = parsedRequest.data
+    const requestId = deterministicRequestId(datasetId, scenario.id, turnIndex)
     try {
-      const response = await runtime.chatService.execute(request, {
-        requestId: deterministicRequestId(
-          datasetId,
-          scenario.id,
-          turnIndex,
-        ),
+      const response = await runtime.trace.observeTurn(requestId, () => runtime.chatService.execute(request, {
+        requestId,
         signal: signal ?? new AbortController().signal,
-      })
+      }))
       turns.push({
         datasetId,
         scenarioId: scenario.id,
@@ -496,7 +493,7 @@ async function executeScenario(
         appliedState: appliedState(request),
         technicalStatus: 'completed',
         response: responseEvidence(response),
-        trace: runtime.trace.snapshot(),
+        trace: runtime.trace.snapshot(response.requestId),
       })
       history = [
         ...request.history,
@@ -531,7 +528,7 @@ async function executeScenario(
     scenarioId: scenario.id,
     technicalStatus,
     behavioralEvaluation: 'not_evaluated',
-    turns,
+    turns: turns.map((turn) => ({ ...turn, trace: runtime.trace.reconcile(turn.trace) })),
   }
 }
 

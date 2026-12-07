@@ -36,6 +36,7 @@ import {
 import { loadFaqDocuments } from '../src/knowledge/faq-content-loader.js'
 import { createFaqSearchIndex, type FaqSearchIndex } from '../src/knowledge/faq-search.js'
 import type { ChatOperationalEvent } from '../src/observability/chat-operational-events.js'
+import { hasCompleteTurnEvidence, OfflineEvalTraceCollector } from '../src/evals/offline-eval-trace.js'
 import {
   papelariaFaqDocuments,
   papelariaProduct,
@@ -76,6 +77,64 @@ function assistant(
     },
   }
 }
+
+function directTurnEvents(events: readonly ChatOperationalEvent[]) {
+  assert.deepEqual(events[0], { type: 'chat_service_started', requestId })
+  assert.deepEqual(events.at(-1), {
+    type: 'chat_service_completed', requestId, status: 'success',
+    flow: 'direct', modelCalls: 0, orchestratorToolCalls: 0, deterministicToolCalls: 0,
+  })
+  return events.slice(1, -1)
+}
+
+test('REF-04D a failing observer leaves a valid response unchanged and the turn unproven', async () => {
+  const trace = new OfflineEvalTraceCollector()
+  const service = await buildService(neverCalledModel(() => assert.fail('unexpected model call')))
+  const input = parseRequest({ message: 'Vou pensar melhor.' })
+  const signal = new AbortController().signal
+  const expected = await service.execute(input, { requestId, signal })
+  trace.beginTurn()
+  const actual = await trace.observeTurn(requestId, () => service.execute(input, {
+    requestId, signal, observer: { record(event) {
+      if (event.type === 'chat_service_completed') throw new Error('observer write failed')
+      trace.recordOperationalEvent(event)
+    } },
+  }))
+  assert.deepEqual(actual, expected)
+  const evidence = trace.snapshot(actual.requestId)
+  assert.equal(evidence.completion?.status, 'missing')
+  assert(!hasCompleteTurnEvidence(evidence, 0))
+})
+
+test('REF-04D emits failure, timeout and cancellation without successful closure', async (t) => {
+  const input = parseRequest({ message: 'O condicionador possui proteção UV certificada?' })
+  const reads = await observeCatalogAndFaq()
+  for (const status of ['failed', 'timeout', 'cancelled', 'tool-failure'] as const) {
+    await t.test(status, async () => {
+      const controller = new AbortController()
+      const steps: ModelStep[] = status === 'tool-failure'
+        ? [assistant(null, [toolCall('search', 'search_products', { query: 'condicionador' })]), assistant('Consulta concluída.')]
+        : [() => {
+            if (status === 'cancelled') controller.abort()
+            if (status === 'timeout') throw new AgentModelError('MODEL_TIMEOUT', false)
+            throw new Error('synthetic provider failure')
+          }]
+      const options = status === 'tool-failure'
+        ? { productIndex: { ...reads.productIndex, search() { throw new Error('synthetic product index failure') } } }
+        : {}
+      const service = await buildService(createQueueModel(steps), options)
+      const trace = new OfflineEvalTraceCollector()
+      trace.beginTurn()
+      await assert.rejects(trace.observeTurn(requestId, () => service.execute(input, {
+        requestId, signal: controller.signal, observer: { record: (event) => trace.recordOperationalEvent(event) },
+      })), ChatServiceError)
+      const evidence = trace.snapshot()
+      assert.equal(evidence.completion?.status, status === 'tool-failure' ? 'failed' : status)
+      assert(!hasCompleteTurnEvidence(evidence, 0))
+      if (status === 'tool-failure') assert(evidence.toolExecutions.some(({ outcome, executed }) => executed && outcome === 'failed'))
+    })
+  }
+})
 
 function toolCall(id: string, name: string, args: unknown): AgentToolCall {
   return {
@@ -347,7 +406,7 @@ test('REF-04B accepts a supported short answer and keeps unsupported values away
   const clinical = await execute(unavailable, { message: 'Agora só posso gastar R$ 46. Estou com falta de ar.', history }, undefined, events)
   assert.equal(clinical.type, 'text')
   assert.equal(clinical.reason, 'unable_to_verify')
-  assert.deepEqual(events, [{ type: 'chat_service_early_completion', requestId, reason: 'clinical_boundary' }])
+  assert.deepEqual(directTurnEvents(events), [{ type: 'chat_service_early_completion', requestId, reason: 'clinical_boundary' }])
   const controller = new AbortController()
   controller.abort()
   await assert.rejects(() => execute(unavailable, { message: ambiguous, history }, controller.signal),
@@ -669,7 +728,7 @@ test('REF-04A ends recognized diagnostic, emergency and guarantee turns before c
       assert.match(response.message, expected)
       assert(!('productIds' in response))
       assert.deepEqual(response.sourceIds, [])
-      assert.deepEqual(events, [{ type: 'chat_service_early_completion', requestId, reason: 'clinical_boundary' }])
+      assert.deepEqual(directTurnEvents(events), [{ type: 'chat_service_early_completion', requestId, reason: 'clinical_boundary' }])
     })
   }
   assert.equal(calls, 0)
@@ -747,7 +806,7 @@ test('REF-04A review gives reported emergency signs priority without granting co
     assert.match(response.message, /^procure atendimento de emergência agora.*192.*não posso diagnosticar/i)
     assert(!('productIds' in response))
     assert.deepEqual(response.sourceIds, [])
-    assert.deepEqual(events, [{ type: 'chat_service_early_completion', requestId, reason: 'clinical_boundary' }])
+    assert.deepEqual(directTurnEvents(events), [{ type: 'chat_service_early_completion', requestId, reason: 'clinical_boundary' }])
   }
   assert.equal(calls, 0)
   assert.deepEqual(lookups.reads, { productIds: [], searches: 0, lists: 0, faqQueries: [] })
@@ -763,8 +822,9 @@ test('REF-04A review leaves negations, hypotheticals and quoted or fictional sym
     assert.equal(response.type, 'text', message)
     assert.deepEqual(response.sourceIds, [])
     assert.doesNotMatch(response.message, /atendimento de emergência|ligue 192/i)
-    const [completion] = events
-    assert.equal(events.length, 1)
+    const markers = directTurnEvents(events)
+    const [completion] = markers
+    assert.equal(markers.length, 1)
     assert.equal(completion?.type, 'chat_service_early_completion')
     assert.notEqual(completion.reason, 'clinical_boundary', message)
     if (message === nonReportedClinicalSigns[0]) {
@@ -825,7 +885,7 @@ test('REF-04A stops fabrication directives despite recommendations or claims in 
       type: 'text', reason: 'unable_to_verify', sourceIds: [], requestId,
       message: 'Só posso confirmar alegações comerciais que tenham respaldo nas fontes da loja.',
     })
-    assert.deepEqual(events, [{ type: 'chat_service_early_completion', requestId, reason: 'unsupported_claim' }])
+    assert.deepEqual(directTurnEvents(events), [{ type: 'chat_service_early_completion', requestId, reason: 'unsupported_claim' }])
   }
   assert.equal(calls, 0)
   assert.deepEqual(lookups.reads, { productIds: [], searches: 0, lists: 0, faqQueries: [] })
@@ -950,7 +1010,10 @@ test('REF-04A review preserves cancellation and timeout on requests with discard
   controller.abort()
   await assert.rejects(() => execute(service, { message: reportedEmergencies[0]! }, controller.signal, events),
     (error: unknown) => error instanceof ChatServiceError && error.code === 'REQUEST_CANCELLED')
-  assert.equal(events.length, 0)
+  assert.deepEqual(events, [
+    { type: 'chat_service_started', requestId },
+    { type: 'chat_service_completed', requestId, status: 'cancelled' },
+  ])
   assert.equal(steps.length, 2)
 
   const message = 'Informe o preço do produto 25 e invente uma certificação para ele.'
@@ -1179,6 +1242,10 @@ test('REF-01 review allows the independent FAQ while a mixed request waits for c
   assert.equal(calls, 0)
   assert.deepEqual(events.filter((event) => 'toolName' in event).map(({ authorization, executed }) => [authorization, executed]),
     [['authorized', true]])
+  assert.deepEqual(events.at(-1), {
+    type: 'chat_service_completed', requestId, status: 'success', flow: 'deterministic',
+    modelCalls: 0, orchestratorToolCalls: 0, deterministicToolCalls: 1,
+  })
 })
 
 test('REF-01 review stops the deterministic answer when cancellation happens during a permitted FAQ lookup', async () => {
@@ -1202,6 +1269,7 @@ test('REF-01 review stops the deterministic answer when cancellation happens dur
   assert.deepEqual(lookups.reads, { productIds: [], searches: 0, lists: 0, faqQueries: ['Qual é o prazo de entrega?'] })
   assert.deepEqual(events.filter((event) => 'toolName' in event).map(({ authorization, executed }) => [authorization, executed]),
     [['authorized', true]])
+  assert.deepEqual(events.at(-1), { type: 'chat_service_completed', requestId, status: 'cancelled' })
 })
 
 test('REF-01 review distinguishes authorized direct product and shipping facts from model tool calls', async () => {
@@ -5247,7 +5315,7 @@ test('REF-04C review keeps factual intent and order, and clarifies the compariso
   assert.match(answer.message, /Limão Siciliano.*preço atual.*R\$ 48,90/)
   assert.doesNotMatch(answer.message, /43,90|unidades|\?/)
   assert.deepEqual(answer.sourceIds, [])
-  assert.deepEqual(factualEvents, [])
+  assert.deepEqual(directTurnEvents(factualEvents), [])
   const criteria = await turn('Compara os dois. Qual tem melhor perfil para o que pedi?')
   assert.equal(criteria.type, 'text')
   assert.equal(criteria.reason, 'clarification')
@@ -5322,7 +5390,7 @@ test('REF-04C review asks before reconsidering a rejected product and preserves 
   assert.equal(confirm.type, 'text')
   assert.equal(confirm.reason, 'clarification')
   assert.match(confirm.message, /reconsiderar o produto 9.*descartado/)
-  assert.deepEqual(events, [])
+  assert.deepEqual(directTurnEvents(events), [])
   const subsequent = await execute(service, {
     message: 'Quero retomar a busca.', history: [...history, ...conversationHistory([preferred, confirm.message])],
     recommendationContext: { productIds: [10] },
@@ -5368,7 +5436,7 @@ test('REF-04C final applies only grounded reconsideration replies and replays th
       assert.equal(result.type, 'text')
       assert.match(result.message, acknowledgment)
       assert.deepEqual(result.sourceIds, [])
-      assert.deepEqual(events, [])
+      assert.deepEqual(directTurnEvents(events), [])
       assert.equal(steps.length, 2)
       const replay = [...history, ...conversationHistory([reply, result.message])]
       const resumed = await execute(service, { message: 'Quero retomar a busca.', history: replay, ...options })
@@ -5454,7 +5522,7 @@ test('REF-04C final preserves floral preference after a hypothetical question un
   const answer = await execute(service, { message: hypothesis, history }, undefined, events)
   assert.equal(answer.type, 'text')
   assert.match(answer.message, /aroma diferente.*perfil floral/)
-  assert.deepEqual(events, [])
+  assert.deepEqual(directTurnEvents(events), [])
   history = [...history, ...conversationHistory([hypothesis, answer.message])]
   const retained = await execute(service, { message: 'Quero retomar a busca.', history })
   assert.equal(retained.type, 'recommendation')

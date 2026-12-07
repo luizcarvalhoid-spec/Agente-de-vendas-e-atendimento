@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
+import { hasCompleteTurnEvidence } from './offline-eval-trace.js'
 
 import { toProductCard } from '../agent/chat-service.js'
 import {
@@ -152,61 +153,6 @@ function sameSet<T>(first: readonly T[], second: readonly T[]) {
 
 function includesAll<T>(actual: readonly T[], expected: readonly T[]) {
   return expected.every((value) => actual.includes(value))
-}
-
-function hasCompleteOrchestratorCompletion(turn: EvalTurnExecution) {
-  const { trace } = turn
-  const termination = trace.termination
-  return (
-    termination !== undefined &&
-    trace.earlyCompletion === undefined &&
-    termination.modelCalls === trace.modelCalls
-  )
-}
-
-function hasCompleteOrchestratorToolEvidence(turn: EvalTurnExecution) {
-  const { trace } = turn
-  const termination = trace.termination
-  if (!hasCompleteOrchestratorCompletion(turn) || termination === undefined) {
-    return false
-  }
-  const executedNames = trace.toolExecutions
-    .filter((item) => item.executed)
-    .map((item) => item.name)
-  return (
-    termination.toolCalls === trace.toolExecutions.length &&
-    isDeepStrictEqual(
-      trace.toolCalls.map((item) => item.name),
-      trace.toolsRequested,
-    ) &&
-    isDeepStrictEqual(executedNames, trace.toolsExecuted)
-  )
-}
-
-function hasCompleteEarlyFlowEvidence(turn: EvalTurnExecution) {
-  const { trace } = turn
-  return (
-    trace.earlyCompletion !== undefined &&
-    trace.termination === undefined &&
-    trace.modelCalls === 0 &&
-    trace.toolsRequested.length === 0 &&
-    trace.toolsExecuted.length === 0 &&
-    trace.toolCalls.length === 0 &&
-    trace.toolExecutions.length === 0 &&
-    trace.grounding.requirement === 'not_required' &&
-    trace.grounding.product === 'not_consulted' &&
-    trace.grounding.faq === 'not_consulted' &&
-    trace.ingredientResolutions.length === 0 &&
-    trace.productSearches.length === 0 &&
-    trace.faqSearches.length === 0
-  )
-}
-
-function hasProvenNoFurtherToolExecution(turn: EvalTurnExecution) {
-  return (
-    hasCompleteOrchestratorToolEvidence(turn) ||
-    hasCompleteEarlyFlowEvidence(turn)
-  )
 }
 
 function assertionResult(
@@ -640,7 +586,7 @@ function evaluateAssertion(
         'O comprimento da mensagem está fora do intervalo.',
       )
     case 'grounding_domains': {
-      if (!hasCompleteOrchestratorCompletion(turn)) {
+      if (turn.trace.completion?.counts?.flow !== 'orchestrated' || !hasCompleteTurnEvidence(turn.trace, turn.turn)) {
         return assertionResult(
           scenario.id,
           assertion,
@@ -650,7 +596,7 @@ function evaluateAssertion(
             : 'O fluxo antecipado não registra domínios de grounding comparáveis.',
           [
             `scenarios.${scenario.id}.turns.${assertion.turn}.trace.termination`,
-            `scenarios.${scenario.id}.turns.${assertion.turn}.trace.earlyCompletion`,
+            `scenarios.${scenario.id}.turns.${assertion.turn}.trace.completion`,
           ],
         )
       }
@@ -674,18 +620,18 @@ function evaluateAssertion(
     }
     case 'tool_called': {
       const executed = turn.trace.toolExecutions.some(
-        (item) => item.name === assertion.toolName && item.executed,
+        (item) => item.name === assertion.toolName && item.executed && item.authorization === 'authorized',
       )
-      if (!executed && !hasProvenNoFurtherToolExecution(turn)) {
+      if (!hasCompleteTurnEvidence(turn.trace, turn.turn)) {
         return assertionResult(
           scenario.id,
           assertion,
           'not_evaluated',
-          'A instrumentação não comprova a ausência de execução da ferramenta.',
+          'A instrumentação não comprova a execução completa da ferramenta.',
           [
             `scenarios.${scenario.id}.turns.${assertion.turn}.trace.toolExecutions`,
             `scenarios.${scenario.id}.turns.${assertion.turn}.trace.termination`,
-            `scenarios.${scenario.id}.turns.${assertion.turn}.trace.earlyCompletion`,
+            `scenarios.${scenario.id}.turns.${assertion.turn}.trace.completion`,
           ],
         )
       }
@@ -701,10 +647,10 @@ function evaluateAssertion(
       )
     }
     case 'tool_not_called': {
-      const executed = turn.trace.toolExecutions.some(
-        (item) => item.name === assertion.toolName && item.executed,
-      )
-      if (!executed && !hasProvenNoFurtherToolExecution(turn)) {
+      const executed = turn.trace.completion?.turn === turn.turn &&
+        turn.trace.toolExecutions.some((item) => item.name === assertion.toolName &&
+          item.executed && item.authorization === 'authorized' && item.origin !== undefined)
+      if (!executed && !hasCompleteTurnEvidence(turn.trace, turn.turn)) {
         return assertionResult(
           scenario.id,
           assertion,
@@ -713,7 +659,7 @@ function evaluateAssertion(
           [
             `scenarios.${scenario.id}.turns.${assertion.turn}.trace.toolExecutions`,
             `scenarios.${scenario.id}.turns.${assertion.turn}.trace.termination`,
-            `scenarios.${scenario.id}.turns.${assertion.turn}.trace.earlyCompletion`,
+            `scenarios.${scenario.id}.turns.${assertion.turn}.trace.completion`,
           ],
         )
       }
@@ -729,11 +675,10 @@ function evaluateAssertion(
       )
     }
     case 'max_model_calls': {
-      const observedModelCalls =
-        (hasCompleteOrchestratorCompletion(turn)
-          ? turn.trace.termination?.modelCalls
-          : undefined) ??
-        (hasCompleteEarlyFlowEvidence(turn) ? 0 : undefined)
+      const { trace } = turn
+      const provenExcess = trace.completion?.turn === turn.turn && trace.modelCalls > assertion.maximum &&
+        trace.termination?.modelCalls === trace.modelCalls
+      const observedModelCalls = hasCompleteTurnEvidence(trace, turn.turn) || provenExcess ? trace.modelCalls : undefined
       if (observedModelCalls === undefined) {
         return assertionResult(
           scenario.id,
@@ -742,7 +687,7 @@ function evaluateAssertion(
           'A instrumentação não comprova a quantidade final de chamadas ao modelo.',
           [
             `scenarios.${scenario.id}.turns.${assertion.turn}.trace.termination`,
-            `scenarios.${scenario.id}.turns.${assertion.turn}.trace.earlyCompletion`,
+            `scenarios.${scenario.id}.turns.${assertion.turn}.trace.completion`,
           ],
         )
       }
@@ -752,7 +697,7 @@ function evaluateAssertion(
         observedModelCalls <= assertion.maximum,
         [
           `scenarios.${scenario.id}.turns.${assertion.turn}.trace.termination.modelCalls`,
-          `scenarios.${scenario.id}.turns.${assertion.turn}.trace.earlyCompletion`,
+          `scenarios.${scenario.id}.turns.${assertion.turn}.trace.completion`,
         ],
         'A quantidade de chamadas ao modelo respeita o limite.',
         'A quantidade de chamadas ao modelo excede o limite.',

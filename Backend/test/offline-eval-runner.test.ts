@@ -624,6 +624,7 @@ test('distingue ferramenta solicitada de solicitação não executada', () => {
     {
       ordinal: 1,
       name: 'search_faq',
+      origin: 'orchestrator_tool',
       authorization: 'authorized',
       status: 'invalid_arguments',
       executed: false,

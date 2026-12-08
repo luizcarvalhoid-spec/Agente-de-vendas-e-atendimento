@@ -154,8 +154,10 @@ def journal_record(invocation, fixture):
             except ValueError:
                 continue
             if item.get("scope") == "system_diagnostic_only":
-                return {"available": True, "fixture_in_journal": fixture in journal.stdout,
-                        "baseline": {"checks_passed": item.get("checks_passed"), "checks": item.get("checks")}}
+                baseline = {"checks_passed": item.get("checks_passed"), "checks": item.get("checks")}
+                if "credential_diagnostics" in item:
+                    baseline["credential_diagnostics"] = item["credential_diagnostics"]
+                return {"available": True, "fixture_in_journal": fixture in journal.stdout, "baseline": baseline}
     return {"available": bool(journal.stdout), "fixture_in_journal": fixture in journal.stdout,
             "baseline": None}
 

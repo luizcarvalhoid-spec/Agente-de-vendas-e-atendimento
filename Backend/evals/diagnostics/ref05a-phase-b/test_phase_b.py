@@ -1,7 +1,9 @@
+import json
 import subprocess
 import unittest
+from unittest.mock import patch
 
-from run_phase_b import sudo_denied
+from run_phase_b import journal_record, sudo_denied
 
 
 class SudoPolicyTests(unittest.TestCase):
@@ -26,6 +28,28 @@ class SudoPolicyTests(unittest.TestCase):
         ):
             with self.subTest(item=item):
                 self.assertFalse(sudo_denied(item, self.name))
+
+
+class JournalRecordTests(unittest.TestCase):
+    def test_optional_credential_diagnostics_are_retained_beside_the_legacy_checks(self):
+        legacy = {
+            "scope": "system_diagnostic_only",
+            "checks_passed": False,
+            "checks": {"credential_mount": False},
+        }
+        diagnostics = {
+            "descriptor_open": {"status": "failed", "error_code": "EACCES"},
+            "descriptor_closed": {"status": "not_evaluated", "blocked_by": "descriptor_open"},
+        }
+        for payload in (legacy, {**legacy, "credential_diagnostics": diagnostics}):
+            with self.subTest(structured="credential_diagnostics" in payload), patch(
+                "run_phase_b.execute",
+                return_value=subprocess.CompletedProcess([], 0, json.dumps(payload, sort_keys=True), ""),
+            ):
+                record = journal_record("a" * 32, "synthetic marker")
+                self.assertEqual(record["baseline"]["checks"], {"credential_mount": False})
+                self.assertEqual(record["baseline"].get("credential_diagnostics"), payload.get("credential_diagnostics"))
+                self.assertFalse(record["fixture_in_journal"])
 
 
 if __name__ == "__main__":

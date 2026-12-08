@@ -1,5 +1,7 @@
 """Inside-unit diagnostic. Reads no credential bytes and makes no connections."""
 
+import ctypes
+import errno
 import hashlib
 import json
 import os
@@ -19,23 +21,113 @@ CREDENTIAL = Path("/run/credentials/openrouter-canary.service/openrouter-api-key
 PIN = ROOT / "release-pin.json"
 
 
-def inspect_credential(path, expected_uid):
-    if path.resolve(strict=True) != path or not stat.S_ISREG(path.lstat().st_mode):
-        return False
-    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+CREDENTIAL_CHECKS = (
+    "directory_env_present", "directory_env_matches", "directory_exists", "canonical_path",
+    "directory_traversable", "directory_not_writable", "file_exists", "file_not_symbolic",
+    "descriptor_open", "descriptor_metadata", "file_regular", "file_one_link",
+    "file_owner_matches", "file_restricted_mode", "file_size_in_range",
+    "mount_read_only", "descriptor_closed",
+)
+
+
+def skipped_credential_checks(blocked_by):
+    return {name: {"status": "not_evaluated", "blocked_by": blocked_by} for name in CREDENTIAL_CHECKS}
+
+
+def check_directory_access(path, mode):
+    # os.access discards errno. An unexpected filesystem failure must not count
+    # as proof that directory writes are denied.
+    access = ctypes.CDLL(None, use_errno=True).access
+    access.argtypes = (ctypes.c_char_p, ctypes.c_int)
+    access.restype = ctypes.c_int
+    if access(os.fsencode(path), mode) != 0:
+        raise OSError(ctypes.get_errno(), "access")
+
+
+def inspect_credential(path, expected_uid, configured_directory):
+    checks = {}
+
+    def check(name, passed):
+        checks[name] = {"status": "passed" if passed else "failed"}
+        return passed
+
+    def failure(name, error):
+        code = errno.errorcode.get(error.errno) if isinstance(error, OSError) else None
+        checks[name] = {"status": "failed", "error_code": code or "FILESYSTEM_ERROR"}
+
+    def measure(name, operation):
+        try:
+            result = operation()
+        except (OSError, RuntimeError, ValueError) as error:
+            failure(name, error)
+            return None
+        check(name, True)
+        return result
+
+    def finish(blocked_by):
+        return {**skipped_credential_checks(blocked_by), **checks}
+
+    if not check("directory_env_present", configured_directory is not None):
+        return finish("directory_env_present")
+    if not check("directory_env_matches", configured_directory == str(path.parent)):
+        return finish("directory_env_matches")
+
+    directory = measure("directory_exists", path.parent.stat)
+    if directory is None or not check("directory_exists", stat.S_ISDIR(directory.st_mode)):
+        return finish("directory_exists")
+
+    measure("directory_traversable", lambda: check_directory_access(path.parent, os.X_OK))
     try:
-        info = os.fstat(fd)
-        return (
-            stat.S_ISREG(info.st_mode)
-            and info.st_nlink == 1
-            and info.st_uid == expected_uid
-            and 26 <= info.st_size <= 256
-            and stat.S_IMODE(info.st_mode) & 0o077 == 0
-            and bool(info.st_mode & stat.S_IRUSR)
-            and bool(os.fstatvfs(fd).f_flag & os.ST_RDONLY)
-        )
-    finally:
-        os.close(fd)
+        check_directory_access(path.parent, os.W_OK)
+    except OSError as error:
+        if error.errno in {errno.EACCES, errno.EPERM, errno.EROFS}:
+            check("directory_not_writable", True)
+        else:
+            failure("directory_not_writable", error)
+    else:
+        check("directory_not_writable", False)
+    if checks["directory_traversable"]["status"] != "passed":
+        return finish("directory_traversable")
+
+    info = measure("file_exists", path.lstat)
+    if info is None:
+        return finish("file_exists")
+    if not check("file_not_symbolic", not stat.S_ISLNK(info.st_mode)):
+        check("canonical_path", False)
+        return finish("file_not_symbolic")
+    canonical = measure("canonical_path", lambda: path.resolve(strict=True))
+    if canonical is not None:
+        check("canonical_path", canonical == path)
+    check("file_regular", stat.S_ISREG(info.st_mode))
+
+    # Record safe lstat metadata even if a prerequisite prevents opening the file.
+    # If opened, the descriptor is the authoritative source.
+    blocked_by = next(
+        (name for name in ("directory_not_writable", "canonical_path", "file_regular")
+         if checks[name]["status"] != "passed"),
+        None,
+    )
+    if blocked_by is None:
+        fd = measure("descriptor_open", lambda: os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK))
+        if fd is None:
+            blocked_by = "descriptor_open"
+        else:
+            try:
+                descriptor_info = measure("descriptor_metadata", lambda: os.fstat(fd))
+                if descriptor_info is not None:
+                    info = descriptor_info
+                mount = measure("mount_read_only", lambda: os.fstatvfs(fd))
+                if mount is not None:
+                    check("mount_read_only", bool(mount.f_flag & os.ST_RDONLY))
+            finally:
+                measure("descriptor_closed", lambda: os.close(fd))
+
+    check("file_regular", stat.S_ISREG(info.st_mode))
+    check("file_one_link", info.st_nlink == 1)
+    check("file_owner_matches", info.st_uid == expected_uid)
+    check("file_restricted_mode", bool(info.st_mode & stat.S_IRUSR) and stat.S_IMODE(info.st_mode) & 0o077 == 0)
+    check("file_size_in_range", 26 <= info.st_size <= 256)
+    return finish(blocked_by)
 
 
 def protected_path(path, anchor=ROOT.parent):
@@ -116,7 +208,9 @@ def main():
     identity = account is not None and account.pw_uid == os.getuid() == uid != 0
     cgroup = identity and read_check(runtime_group_matches)
     checks = {"dedicated_uid": identity, "system_unit_cgroup": cgroup}
+    credential_diagnostics = skipped_credential_checks("dedicated_uid" if not identity else "system_unit_cgroup")
     if identity and cgroup:
+        credential_diagnostics = inspect_credential(CREDENTIAL, uid, os.environ.get("CREDENTIALS_DIRECTORY"))
         status = dict(line.split(":", 1) for line in Path("/proc/self/status").read_text().splitlines())
         checks.update({
             "dedicated_group": os.getgid() == os.getegid() == account.pw_gid
@@ -143,15 +237,14 @@ def main():
                 lambda: {line.split(":", 1)[0].strip()
                          for line in Path("/proc/self/net/dev").read_text().splitlines()[2:]} == {"lo"}
             ),
-            "credential_mount": read_check(
-                lambda: os.environ.get("CREDENTIALS_DIRECTORY") == str(CREDENTIAL.parent)
-                and not os.access(CREDENTIAL.parent, os.W_OK)
-                and inspect_credential(CREDENTIAL, uid)
-            ),
+            "credential_mount": all(item["status"] == "passed" for item in credential_diagnostics.values()),
         })
 
     passed = all(checks.values())
-    record = {"scope": "system_diagnostic_only", "checks_passed": passed, "checks": checks}
+    record = {
+        "scope": "system_diagnostic_only", "checks_passed": passed, "checks": checks,
+        "credential_diagnostics": credential_diagnostics,
+    }
     print(json.dumps(record, sort_keys=True), flush=True)
     fixture = ROOT / "fixtures" / "phase-b-mode"
     if passed and fixture.exists():

@@ -272,6 +272,15 @@ def provisioned_checks(mode, expected_group, fixture):
     return record
 
 
+def sudo_denied(policy, name):
+    message = (policy.stdout + policy.stderr).strip()
+    # sudo-rs can successfully list an explicit denial (exit 0).
+    return (
+        policy.returncode in {0, 1}
+        and re.fullmatch(rf"User {re.escape(name)} is not allowed to run sudo on \S+\.", message) is not None
+    )
+
+
 def perform(bundle, revision):
     result = {"round": "ref05a3-wsl2", "revision": revision, "initial": host_snapshot(), "scenarios": []}
     created = {"group": False, "account": False, "root": False, "unit": False}
@@ -288,7 +297,8 @@ def perform(bundle, revision):
                 "--no-log-init", "--home-dir", "/nonexistent", "--shell", "/usr/sbin/nologin", NAME)
         created["account"] = True
         policy = execute("sudo", "-n", "-l", "-U", NAME, check=False)
-        result["sudo_policy"] = "denied" if policy.returncode == 1 and "not allowed to run sudo" in policy.stdout + policy.stderr else "not_proven"
+        result["sudo_policy"] = "denied" if sudo_denied(policy, NAME) else "not_proven"
+        result["sudo_list_exit"] = policy.returncode
         if result["sudo_policy"] != "denied":
             raise RuntimeError("sudo_policy_not_denied")
 

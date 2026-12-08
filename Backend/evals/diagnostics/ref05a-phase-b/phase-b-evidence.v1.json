@@ -1,0 +1,318 @@
+{
+  "schema": "ref05a_phase_b_evidence_v1",
+  "date_local": "2026-12-07",
+  "reference": "b1055ee78e9c42085cf0f41b2bc456fba3e9b361",
+  "environment": {
+    "distribution": "Ubuntu 26.04 LTS",
+    "wsl_network": "NAT",
+    "kernel": "6.18.33.2-microsoft-standard-WSL2",
+    "systemd": "259.5",
+    "cgroup": "v2",
+    "filesystem": "ext4",
+    "free_space_kib": 997743704,
+    "available_memory_kib": 3233820
+  },
+  "deployment_pin": {
+    "round": "ref05a3-wsl2",
+    "source_revision": "97245bbf4e78b3bfc5c646e33b4fe5a9a4a83883",
+    "operator_authorized_phase_b": true,
+    "uid": 875,
+    "gid": 875,
+    "bundle_sha256": "4a32e7a756364848ed6c0cbaed0112b30b38509ad76756ee8c2dcbc7baa23695",
+    "plan_sha256": "7a2fcc5116fa798177cf7e969966059dbd0fa4b3a748197c0f6ed876f0898590"
+  },
+  "recovery_pin": {
+    "round": "ref05a3-wsl2",
+    "attempt": 2,
+    "source_revision": "97245bbf4e78b3bfc5c646e33b4fe5a9a4a83883",
+    "bundle_sha256": "4a32e7a756364848ed6c0cbaed0112b30b38509ad76756ee8c2dcbc7baa23695",
+    "operator_script_sha256": "94405cdb41d0f58132f4850a7ba0c71fd17364b6a09765cd45c745cac8129699",
+    "reason": "sudo_rs_explicit_denial_can_exit_zero",
+    "sudo_rs_version": "0.2.13-0ubuntu1",
+    "control_exit": 0
+  },
+  "control_sudo_rs": {
+    "version": "0.2.13-0ubuntu1",
+    "non_entitled_control_exit": 0,
+    "explicit_denial": true,
+    "original_policy_output_retained": false
+  },
+  "attempts": [
+    {
+      "round": "ref05a3-wsl2",
+      "revision": "97245bbf4e78b3bfc5c646e33b4fe5a9a4a83883",
+      "initial": {
+        "unit": {
+          "LoadState": "not-found",
+          "ActiveState": "inactive",
+          "FragmentPath": "",
+          "DropInPaths": "",
+          "UnitFileState": ""
+        },
+        "paths_present": {
+          "/opt/openrouter-canary": false,
+          "/var/log/openrouter-canary-diagnostic": false,
+          "/etc/systemd/system/openrouter-canary.service": false,
+          "/etc/systemd/system/openrouter-canary.service.d": false,
+          "/run/systemd/system/openrouter-canary.service": false,
+          "/run/systemd/system/openrouter-canary.service.d": false,
+          "/run/credentials/openrouter-canary.service": false,
+          "/var/lib/openrouter-canary": false
+        },
+        "identities": {
+          "account_name_occupied": false,
+          "group_name_occupied": false,
+          "uid_occupied": false,
+          "gid_occupied": false
+        }
+      },
+      "scenarios": [],
+      "sudo_policy": "not_proven",
+      "status": "failed",
+      "first_failure": {
+        "stage": "account",
+        "type": "RuntimeError",
+        "reason": "sudo_policy_not_denied",
+        "exit_code": null,
+        "errno": null
+      },
+      "rollback": {
+        "actions": {
+          "account_removed": true,
+          "group_removed": true
+        },
+        "final": {
+          "unit": {
+            "LoadState": "not-found",
+            "ActiveState": "inactive",
+            "FragmentPath": "",
+            "DropInPaths": "",
+            "UnitFileState": ""
+          },
+          "paths_present": {
+            "/opt/openrouter-canary": false,
+            "/var/log/openrouter-canary-diagnostic": false,
+            "/etc/systemd/system/openrouter-canary.service": false,
+            "/etc/systemd/system/openrouter-canary.service.d": false,
+            "/run/systemd/system/openrouter-canary.service": false,
+            "/run/systemd/system/openrouter-canary.service.d": false,
+            "/run/credentials/openrouter-canary.service": false,
+            "/var/lib/openrouter-canary": false
+          },
+          "identities": {
+            "account_name_occupied": false,
+            "group_name_occupied": false,
+            "uid_occupied": false,
+            "gid_occupied": false
+          }
+        },
+        "service_uid_process_count": 0
+      }
+    },
+    {
+      "round": "ref05a3-wsl2",
+      "revision": "97245bbf4e78b3bfc5c646e33b4fe5a9a4a83883",
+      "initial": {
+        "unit": {
+          "LoadState": "not-found",
+          "ActiveState": "inactive",
+          "FragmentPath": "",
+          "DropInPaths": "",
+          "UnitFileState": ""
+        },
+        "paths_present": {
+          "/opt/openrouter-canary": false,
+          "/var/log/openrouter-canary-diagnostic": false,
+          "/etc/systemd/system/openrouter-canary.service": false,
+          "/etc/systemd/system/openrouter-canary.service.d": false,
+          "/run/systemd/system/openrouter-canary.service": false,
+          "/run/systemd/system/openrouter-canary.service.d": false,
+          "/run/credentials/openrouter-canary.service": false,
+          "/var/lib/openrouter-canary": false
+        },
+        "identities": {
+          "account_name_occupied": false,
+          "group_name_occupied": false,
+          "uid_occupied": false,
+          "gid_occupied": false
+        }
+      },
+      "scenarios": [
+        {
+          "scenario": "checks",
+          "status": "failed",
+          "journal": {
+            "available": true,
+            "fixture_in_journal": false,
+            "baseline": {
+              "checks_passed": false,
+              "checks": {
+                "code_read_only": true,
+                "credential_mount": false,
+                "dedicated_group": true,
+                "dedicated_uid": true,
+                "dependencies_read_only": true,
+                "host_mounts_hidden": true,
+                "interop_hidden": true,
+                "lock_and_git_read_only": true,
+                "loopback_only": true,
+                "no_new_privileges": true,
+                "operator_home_hidden": true,
+                "private_reports": true,
+                "release_and_installed_lock_match": true,
+                "runtime_and_pin_read_only": true,
+                "system_unit_cgroup": true,
+                "zero_capabilities": true
+              }
+            }
+          },
+          "terminal": {
+            "ActiveState": "failed",
+            "Result": "exit-code",
+            "ExecMainCode": "1",
+            "ExecMainStatus": "1"
+          },
+          "failure": "probe_did_not_reach_fixture"
+        }
+      ],
+      "sudo_policy": "denied",
+      "sudo_list_exit": 0,
+      "release": {
+        "filesystem": "ext4",
+        "git_revision": "97245bbf4e78b3bfc5c646e33b4fe5a9a4a83883",
+        "clean_clone_verified": true,
+        "lockfile_sha256": "46c7c8845fac5a5a3ca3e5932fc816fcc117973972331b41e55ac4584b5b26ad",
+        "installed_lock_matches": true,
+        "runtime_scope": "synthetic_mount_fixtures_only"
+      },
+      "installed_unit": {
+        "sha256": "d6e1f0ea4f03f6c0ccbc8be833bda3adf8887c6ffb7a1c2b84c4e2283c15c4b9",
+        "syntax": "passed",
+        "properties": {
+          "LoadState": "loaded",
+          "ActiveState": "inactive",
+          "UnitFileState": "static",
+          "TimeoutStopUSec": "3s",
+          "RuntimeMaxUSec": "15s",
+          "Slice": "system.slice",
+          "ControlGroup": "",
+          "Delegate": "no",
+          "CPUQuotaPerSecUSec": "500ms",
+          "MemoryMax": "201326592",
+          "TasksMax": "16",
+          "IPAddressDeny": "0.0.0.0/0 ::/0",
+          "User": "openrouter-canary",
+          "Group": "openrouter-canary",
+          "PrivateTmp": "yes",
+          "ProtectControlGroups": "yes",
+          "PrivateNetwork": "yes",
+          "PrivateUsers": "yes",
+          "ProtectHome": "yes",
+          "ProtectSystem": "strict",
+          "NoNewPrivileges": "yes",
+          "RestrictAddressFamilies": "AF_UNIX",
+          "KillMode": "control-group"
+        }
+      },
+      "expected_control_group": "/system.slice/openrouter-canary.service",
+      "status": "failed",
+      "first_failure": {
+        "stage": "checks",
+        "type": "RuntimeError",
+        "reason": "scenario_failed",
+        "exit_code": null,
+        "errno": null
+      },
+      "rollback": {
+        "actions": {
+          "stop": true,
+          "unit_removed": true,
+          "reports_removed": true,
+          "release_removed": true,
+          "account_removed": true,
+          "group_removed": true
+        },
+        "final": {
+          "unit": {
+            "LoadState": "not-found",
+            "ActiveState": "inactive",
+            "FragmentPath": "",
+            "DropInPaths": "",
+            "UnitFileState": ""
+          },
+          "paths_present": {
+            "/opt/openrouter-canary": false,
+            "/var/log/openrouter-canary-diagnostic": false,
+            "/etc/systemd/system/openrouter-canary.service": false,
+            "/etc/systemd/system/openrouter-canary.service.d": false,
+            "/run/systemd/system/openrouter-canary.service": false,
+            "/run/systemd/system/openrouter-canary.service.d": false,
+            "/run/credentials/openrouter-canary.service": false,
+            "/var/lib/openrouter-canary": false
+          },
+          "identities": {
+            "account_name_occupied": false,
+            "group_name_occupied": false,
+            "uid_occupied": false,
+            "gid_occupied": false
+          }
+        },
+        "service_uid_process_count": 0
+      }
+    }
+  ],
+  "independent_after_rollback": {
+    "unit": {
+      "LoadState": "not-found",
+      "ActiveState": "inactive",
+      "ControlGroup": ""
+    },
+    "resources_absent": {
+      "/opt/openrouter-canary": true,
+      "/etc/systemd/system/openrouter-canary.service": true,
+      "/run/systemd/system/openrouter-canary.service": true,
+      "/run/credentials/openrouter-canary.service": true,
+      "/var/log/openrouter-canary-diagnostic": true,
+      "/var/lib/openrouter-canary": true,
+      "/sys/fs/cgroup/system.slice/openrouter-canary.service": true
+    },
+    "identities_absent": {
+      "passwd_name": true,
+      "passwd_id": true,
+      "group_name": true,
+      "group_id": true
+    },
+    "journal_categories": {
+      "permission denied": 0,
+      "failed at step": 0,
+      "failed to set up credentials": 0,
+      "failed to load credential": 0,
+      "read-only file system": 0,
+      "bpf firewalling": 0,
+      "operation not permitted": 0,
+      "main process exited": 1,
+      "failed with result": 1,
+      "pinned revision": 0
+    },
+    "credential_specific_cause_visible": false
+  },
+  "lifecycle_scenarios": {
+    "normal": "not_tested",
+    "voluntary": "not_tested",
+    "sigterm": "not_tested",
+    "timeout": "not_tested",
+    "lingering_child": "not_tested"
+  },
+  "external_https_exception": "not_tested",
+  "persistent_ledger": "not_tested",
+  "regression": {
+    "backend_tests": 1199,
+    "python_tests": 12,
+    "specialized": 338,
+    "robustness_1_1": 329,
+    "historical": 35,
+    "clinical_priority": 14,
+    "typecheck": "passed",
+    "build": "passed"
+  }
+}

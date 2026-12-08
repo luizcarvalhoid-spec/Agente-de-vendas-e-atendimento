@@ -1,0 +1,55 @@
+# Review artifact. This static unit launches an offline diagnostic only.
+[Unit]
+Description=OpenRouter canary system isolation diagnostic
+ConditionPathIsDirectory=/opt/openrouter-canary/release
+
+[Service]
+Type=exec
+User=openrouter-canary
+Group=openrouter-canary
+Slice=system.slice
+WorkingDirectory=/opt/openrouter-canary/release/Backend
+ExecStart=/usr/bin/python3 -I -B /opt/openrouter-canary/release/Backend/evals/diagnostics/ref05a-system/system_probe.py
+Environment=PATH=/usr/bin:/bin
+UnsetEnvironment=OPENROUTER_API_KEY OPENAI_API_KEY NODE_OPTIONS NODE_PATH WSL_INTEROP WSLENV DISPLAY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS SSH_AUTH_SOCK HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy
+UMask=0077
+
+ProtectSystem=strict
+ProtectHome=yes
+ReadOnlyPaths=/opt/openrouter-canary
+InaccessiblePaths=-/mnt -/media -/run/media -/run/WSL -/run/WSLg -/run/dbus -/run/systemd/private -/run/docker.sock -/run/containerd -/proc/sys/fs/binfmt_misc -/var/lib/openrouter-canary
+LogsDirectory=openrouter-canary-diagnostic
+LogsDirectoryMode=0700
+PrivateTmp=disconnected
+PrivateDevices=yes
+LoadCredential=openrouter-api-key:/opt/openrouter-canary/fixtures/diagnostic-credential
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateUsers=yes
+ProtectControlGroups=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+
+TimeoutStartSec=5s
+RuntimeMaxSec=15s
+TimeoutStopSec=3s
+KillMode=control-group
+SendSIGKILL=yes
+Restart=no
+TasksMax=16
+MemoryMax=192M
+CPUQuota=50%

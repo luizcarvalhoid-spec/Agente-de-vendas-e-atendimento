@@ -1,0 +1,18 @@
+reference=d904bf8ddfc07461b128e0f206c9460cb010bad4
+wsl=Ubuntu 26.04 LTS, WSL2 NAT
+kernel=6.18.33.2-microsoft-standard-WSL2
+systemd=259.5
+python=3.14.4
+system_unit=not-found, inactive
+runtime_proof_scope=transient_user_unit_only
+credential_mount_proof=not_run
+https_exception_proof=not_run
+
+system_unit_static_verify=passed
+Ran 7 tests in 0.127s
+OK
+outer_fixture_writable=yes
+release/source=read_only
+release/node_modules/dependency=read_only
+runtime/config=read_only
+reports_write_allowed=yes

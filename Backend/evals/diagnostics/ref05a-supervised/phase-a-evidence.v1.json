@@ -1,0 +1,285 @@
+{
+  "reference": "b2c51b06561a536ba0d4553772501b0db3223157",
+  "date_local": "2026-12-07",
+  "scope": "phase_a_only",
+  "environment": {
+    "distribution": "Ubuntu 26.04 LTS",
+    "kernel": "6.18.33.2-microsoft-standard-WSL2",
+    "systemd": "259.5",
+    "python": "3.14.4",
+    "wsl_network": "nat",
+    "cgroup": "v2",
+    "system_unit_load_state": "not-found",
+    "system_unit_active_state": "inactive"
+  },
+  "static_unit_verify": "passed",
+  "python_tests": {
+    "passed": 10,
+    "failed": 0
+  },
+  "lifecycle": {
+    "scope": "systemd_user_units_only",
+    "scenarios": [
+      {
+        "scenario": "normal",
+        "status": "passed",
+        "unit_kind": "transient_user",
+        "initial_members_verified": 2,
+        "final_cgroup": "removed",
+        "final_processes": [
+          "gone",
+          "gone"
+        ],
+        "subprocess_marker_observed": true,
+        "launcher_exit": 0,
+        "identity_and_controls": {
+          "uid": 1000,
+          "gid": 1000,
+          "additional_groups": false,
+          "no_new_privileges": true,
+          "zero_capabilities": true,
+          "cgroup_procs_read_only": true
+        }
+      },
+      {
+        "scenario": "voluntary",
+        "status": "passed",
+        "unit_kind": "transient_user",
+        "initial_members_verified": 2,
+        "final_cgroup": "removed",
+        "final_processes": [
+          "gone",
+          "gone"
+        ],
+        "subprocess_marker_observed": false,
+        "launcher_exit": 0,
+        "identity_and_controls": {
+          "uid": 1000,
+          "gid": 1000,
+          "additional_groups": false,
+          "no_new_privileges": true,
+          "zero_capabilities": true,
+          "cgroup_procs_read_only": true
+        }
+      },
+      {
+        "scenario": "sigterm",
+        "status": "passed",
+        "unit_kind": "transient_user",
+        "initial_members_verified": 2,
+        "final_cgroup": "removed",
+        "final_processes": [
+          "gone",
+          "gone"
+        ],
+        "subprocess_marker_observed": false,
+        "launcher_exit": 0,
+        "identity_and_controls": {
+          "uid": 1000,
+          "gid": 1000,
+          "additional_groups": false,
+          "no_new_privileges": true,
+          "zero_capabilities": true,
+          "cgroup_procs_read_only": true
+        }
+      },
+      {
+        "scenario": "timeout",
+        "status": "passed",
+        "unit_kind": "transient_user",
+        "initial_members_verified": 2,
+        "final_cgroup": "removed",
+        "final_processes": [
+          "gone",
+          "gone"
+        ],
+        "subprocess_marker_observed": false,
+        "launcher_exit": 1,
+        "identity_and_controls": {
+          "uid": 1000,
+          "gid": 1000,
+          "additional_groups": false,
+          "no_new_privileges": true,
+          "zero_capabilities": true,
+          "cgroup_procs_read_only": true
+        }
+      },
+      {
+        "scenario": "lingering_child",
+        "status": "passed",
+        "unit_kind": "transient_user",
+        "initial_members_verified": 2,
+        "final_cgroup": "removed",
+        "final_processes": [
+          "gone",
+          "gone"
+        ],
+        "subprocess_marker_observed": false,
+        "launcher_exit": 0,
+        "identity_and_controls": {
+          "uid": 1000,
+          "gid": 1000,
+          "additional_groups": false,
+          "no_new_privileges": true,
+          "zero_capabilities": true,
+          "cgroup_procs_read_only": true
+        }
+      }
+    ]
+  },
+  "mounts_and_synthetic_credential": {
+    "profiles": [
+      {
+        "scope": "transient_user_only",
+        "profile": "protected_home",
+        "uid": 1000,
+        "gid": 1000,
+        "anchors": {
+          "release/Backend/src/agent.ts": {
+            "status": "passed",
+            "readable": true,
+            "mount_read_only": true,
+            "write_denied": true,
+            "replace_denied": true,
+            "parents_protected": true
+          },
+          "release/Backend/node_modules/package": {
+            "status": "passed",
+            "readable": true,
+            "mount_read_only": true,
+            "write_denied": true,
+            "replace_denied": true,
+            "parents_protected": true
+          },
+          "release/Backend/pnpm-lock.yaml": {
+            "status": "passed",
+            "readable": true,
+            "mount_read_only": true,
+            "write_denied": true,
+            "replace_denied": true,
+            "parents_protected": true
+          },
+          "release/.git/HEAD": {
+            "status": "passed",
+            "readable": true,
+            "mount_read_only": true,
+            "write_denied": true,
+            "replace_denied": true,
+            "parents_protected": true
+          },
+          "runtime/bin/node": {
+            "status": "passed",
+            "readable": true,
+            "mount_read_only": true,
+            "write_denied": true,
+            "replace_denied": true,
+            "parents_protected": true
+          },
+          "release-pin.json": {
+            "status": "passed",
+            "readable": true,
+            "mount_read_only": true,
+            "write_denied": true,
+            "replace_denied": true,
+            "parents_protected": true
+          }
+        },
+        "report_write": "passed",
+        "credential": {
+          "status": "failed",
+          "credential_namespace": "user_credentials",
+          "open_errno": 13
+        },
+        "launcher_exit": 1
+      },
+      {
+        "scope": "transient_user_only",
+        "profile": "home_control",
+        "uid": 1000,
+        "gid": 1000,
+        "anchors": {
+          "release/Backend/src/agent.ts": {
+            "status": "passed",
+            "readable": true,
+            "mount_read_only": true,
+            "write_denied": true,
+            "replace_denied": true,
+            "parents_protected": true
+          },
+          "release/Backend/node_modules/package": {
+            "status": "passed",
+            "readable": true,
+            "mount_read_only": true,
+            "write_denied": true,
+            "replace_denied": true,
+            "parents_protected": true
+          },
+          "release/Backend/pnpm-lock.yaml": {
+            "status": "passed",
+            "readable": true,
+            "mount_read_only": true,
+            "write_denied": true,
+            "replace_denied": true,
+            "parents_protected": true
+          },
+          "release/.git/HEAD": {
+            "status": "passed",
+            "readable": true,
+            "mount_read_only": true,
+            "write_denied": true,
+            "replace_denied": true,
+            "parents_protected": true
+          },
+          "runtime/bin/node": {
+            "status": "passed",
+            "readable": true,
+            "mount_read_only": true,
+            "write_denied": true,
+            "replace_denied": true,
+            "parents_protected": true
+          },
+          "release-pin.json": {
+            "status": "passed",
+            "readable": true,
+            "mount_read_only": true,
+            "write_denied": true,
+            "replace_denied": true,
+            "parents_protected": true
+          }
+        },
+        "report_write": "passed",
+        "credential": {
+          "canonical": true,
+          "regular_file": true,
+          "owner_matches_effective_uid": true,
+          "restrictive_mode": true,
+          "one_link": true,
+          "loader_size": true,
+          "mount_read_only": true,
+          "opened_without_reading_content": true,
+          "write_denied": true,
+          "rename_denied": true,
+          "status": "passed",
+          "credential_namespace": "user_credentials"
+        },
+        "launcher_exit": 0
+      }
+    ]
+  },
+  "phase_b": {
+    "status": "not_tested",
+    "dedicated_uid_system_unit": "not_tested",
+    "egress_exception": "not_tested",
+    "credential_other_uid": "not_tested",
+    "persistent_store": "not_tested"
+  },
+  "regression": {
+    "backend_tests": 1199,
+    "specialized": 338,
+    "robustness_1_1": 329,
+    "historical": 35,
+    "clinical_priority": 14,
+    "typecheck": "passed",
+    "build": "passed"
+  }
+}

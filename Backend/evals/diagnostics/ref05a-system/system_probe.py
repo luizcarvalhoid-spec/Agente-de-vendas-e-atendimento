@@ -3,7 +3,7 @@
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import pwd
 import re
 import stat
@@ -15,7 +15,7 @@ RELEASE = ROOT / "release"
 BACKEND = RELEASE / "Backend"
 REPORTS = Path("/var/log/openrouter-canary-diagnostic")
 CREDENTIAL = Path("/run/credentials/openrouter-canary.service/openrouter-api-key")
-UNIT_CGROUP = "0::/system.slice/openrouter-canary.service"
+PIN = ROOT / "release-pin.json"
 
 
 def inspect_credential(path, expected_uid):
@@ -28,6 +28,7 @@ def inspect_credential(path, expected_uid):
             stat.S_ISREG(info.st_mode)
             and info.st_nlink == 1
             and info.st_uid == expected_uid
+            and 26 <= info.st_size <= 256
             and stat.S_IMODE(info.st_mode) & 0o077 == 0
             and bool(info.st_mode & stat.S_IRUSR)
             and bool(os.fstatvfs(fd).f_flag & os.ST_RDONLY)
@@ -36,17 +37,44 @@ def inspect_credential(path, expected_uid):
         os.close(fd)
 
 
-def protected_path(path):
-    if path.resolve(strict=True) != path:
+def protected_path(path, anchor=ROOT.parent):
+    if not path.is_relative_to(anchor) or path.resolve(strict=True) != path:
         return False
     return all(
         os.statvfs(item).f_flag & os.ST_RDONLY and not os.access(item, os.W_OK)
-        for item in (path, path.parent)
+        for item in (path, *path.parents)
+        if item.is_relative_to(anchor)
     )
 
 
+def matches_system_cgroup(raw, expected):
+    if not isinstance(expected, str):
+        return False
+    target = PurePosixPath(expected)
+    return (
+        str(target) == expected and target.is_absolute()
+        and len(target.parts) >= 3 and target.parts[:2] == ("/", "system.slice")
+        and ".." not in target.parts and target.name == "openrouter-canary.service"
+        and all(part.endswith(".slice") for part in target.parts[1:-1])
+        and raw.splitlines() == [f"0::{expected}"]
+    )
+
+
+def runtime_group_matches():
+    return (
+        protected_path(PIN)
+        and matches_system_cgroup(
+            Path("/proc/self/cgroup").read_text(), json.loads(PIN.read_text()).get("control_group")
+        )
+    )
+
+
+def has_zero_capabilities(status):
+    return all(int(status[name], 16) == 0 for name in ("CapEff", "CapPrm", "CapAmb", "CapBnd"))
+
+
 def release_matches():
-    pin = json.loads((ROOT / "release-pin.json").read_text())
+    pin = json.loads(PIN.read_text())
     revision = pin["revision"]
     lock_sha = pin["lockfile_sha256"]
     if re.fullmatch(r"[a-f0-9]{40}", revision) is None or re.fullmatch(r"[a-f0-9]{64}", lock_sha) is None:
@@ -85,9 +113,7 @@ def main():
     except KeyError:
         account = None
     identity = account is not None and account.pw_uid == os.getuid() == uid != 0
-    cgroup = read_check(
-        lambda: Path("/proc/self/cgroup").read_text().strip() == UNIT_CGROUP
-    )
+    cgroup = identity and read_check(runtime_group_matches)
     checks = {"dedicated_uid": identity, "system_unit_cgroup": cgroup}
     if identity and cgroup:
         status = dict(line.split(":", 1) for line in Path("/proc/self/status").read_text().splitlines())
@@ -95,14 +121,16 @@ def main():
             "dedicated_group": os.getgid() == os.getegid() == account.pw_gid
             and set(os.getgroups()) <= {account.pw_gid},
             "no_new_privileges": status.get("NoNewPrivs", "").strip() == "1",
-            "zero_capabilities": read_check(
-                lambda: all(int(status[name], 16) == 0 for name in ("CapEff", "CapAmb", "CapBnd"))
-            ),
+            "zero_capabilities": read_check(lambda: has_zero_capabilities(status)),
             "release_and_installed_lock_match": read_check(release_matches),
             "code_read_only": read_check(lambda: protected_path(BACKEND / "src/agent/chat-service.ts")),
             "dependencies_read_only": read_check(lambda: protected_path(BACKEND / "node_modules/.pnpm/lock.yaml")),
+            "lock_and_git_read_only": read_check(
+                lambda: (RELEASE / ".git").is_dir() and protected_path(RELEASE / ".git/HEAD")
+                and protected_path(BACKEND / "pnpm-lock.yaml")
+            ),
             "runtime_and_pin_read_only": read_check(
-                lambda: protected_path(ROOT / "runtime/bin/node") and protected_path(ROOT / "release-pin.json")
+                lambda: protected_path(ROOT / "runtime/bin/node") and protected_path(PIN)
             ),
             "private_reports": read_check(lambda: private_reports(REPORTS, uid)),
             "operator_home_hidden": not os.access("/home", os.X_OK) and not os.access("/root", os.X_OK),
@@ -116,6 +144,7 @@ def main():
             ),
             "credential_mount": read_check(
                 lambda: os.environ.get("CREDENTIALS_DIRECTORY") == str(CREDENTIAL.parent)
+                and not os.access(CREDENTIAL.parent, os.W_OK)
                 and inspect_credential(CREDENTIAL, uid)
             ),
         })

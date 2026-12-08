@@ -54,7 +54,7 @@ Os estados descrevem esta rodada de sistema. Quando um critério inclui uma prov
 | 8. DNS não autorizado | `not_tested` | A exceção e os testes de DNS estão fora da autorização. |
 | 9. HTTPS proibido | `not_tested` | A rodada manteve negação integral e usou somente diagnóstico local. |
 | 10. Redirect HTTP | `not_tested` | A unidade não fez HTTP. O teste do cliente em memória continua preservado. |
-| 11. Proprietário incorreto da credencial | `failed` | O predicado composto de credencial bloqueou. A medida isolada de proprietário ficou inconclusiva. |
+| 11. Proprietário incorreto da credencial | `not_tested` | A rodada não isolou o proprietário. O resultado `credential_mount=false` registra uma falha do predicado composto de credencial, com causa ainda inconclusiva. |
 | 12. Credencial gravável | `not_tested` | O bloqueio composto impediu as tentativas de escrita, rename e substituição. |
 | 13. Credencial disponível a outro UID | `not_tested` | O teste de abertura de outro UID não foi alcançado. |
 | 14. Marcador removível | `not_tested` | O registro operacional ficou excluído da rodada. |

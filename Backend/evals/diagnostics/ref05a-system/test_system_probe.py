@@ -47,6 +47,25 @@ class UnitContractTests(unittest.TestCase):
         self.assertFalse(record["checks"]["system_unit_cgroup"])
         self.assertNotIn("credential_mount", record["checks"])
 
+    def test_cgroup_requires_exact_manager_attestation_under_system_slice(self):
+        direct = "/system.slice/openrouter-canary.service"
+        nested = "/system.slice/diagnostic.slice/openrouter-canary.service"
+        for path in (direct, nested):
+            self.assertTrue(probe.matches_system_cgroup(f"0::{path}\n", path))
+        for path in ("/", "/user.slice/openrouter-canary.service",
+                     direct + "/other.service", "/system.slice/sibling.service",
+                     "/system.slice/../openrouter-canary.service"):
+            self.assertFalse(probe.matches_system_cgroup(f"0::{path}\n", path))
+        self.assertFalse(probe.matches_system_cgroup(f"0::{direct}\n", nested))
+        self.assertFalse(probe.matches_system_cgroup(f"0::{direct}\n1:cpu:/other\n", direct))
+
+    def test_effective_permitted_ambient_and_bounding_capabilities_each_block(self):
+        status = dict.fromkeys(("CapEff", "CapPrm", "CapAmb", "CapBnd"), "0000")
+        self.assertTrue(probe.has_zero_capabilities(status))
+        for field in status:
+            with self.subTest(field=field):
+                self.assertFalse(probe.has_zero_capabilities({**status, field: "0001"}))
+
     def test_wrong_uid_fails_before_accessing_operational_paths(self):
         with patch.object(probe.pwd, "getpwnam", side_effect=KeyError), redirect_stdout(io.StringIO()):
             with patch.object(probe, "inspect_credential") as credential:
@@ -70,7 +89,21 @@ class FixtureFilesystemTests(unittest.TestCase):
                 file = root / relative
                 file.parent.mkdir()
                 file.touch()
-                self.assertFalse(probe.protected_path(file), relative)
+                self.assertFalse(probe.protected_path(file, root), relative)
+
+    def test_writable_ancestor_blocks_even_if_files_and_direct_parents_are_read_only(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            parent = root / "release" / "Backend"
+            parent.mkdir(parents=True)
+            file = parent / "pnpm-lock.yaml"
+            file.touch()
+            with patch.object(probe.os, "statvfs") as statvfs:
+                statvfs.return_value.f_flag = os.ST_RDONLY
+                with patch.object(probe.os, "access", side_effect=lambda path, _: path == root / "release"):
+                    self.assertFalse(probe.protected_path(file, root))
+                with patch.object(probe.os, "access", return_value=False):
+                    self.assertTrue(probe.protected_path(file, root))
 
     def test_private_directory_owner_can_remove_disposable_marker(self):
         with tempfile.TemporaryDirectory() as name:
@@ -86,7 +119,8 @@ class FixtureFilesystemTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as name:
             root = Path(name)
             file = root / "fixture-credential"
-            file.touch(mode=0o400)
+            file.write_bytes(b"public synthetic diagnostic fixture")
+            file.chmod(0o400)
             uid = os.getuid()
             self.assertFalse(probe.inspect_credential(file, uid))
             # Substitute only the mount flag to isolate real filesystem metadata checks.

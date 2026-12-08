@@ -1,0 +1,49 @@
+{
+  "round": "ref05a3-wsl2",
+  "reference": "b1055ee78e9c42085cf0f41b2bc456fba3e9b361",
+  "revision_selection": "Single verified ref in the local operator bundle. The receipt retains the actual deployed SHA.",
+  "platform": "Ubuntu 26.04 LTS, WSL2 NAT, kernel 6.18.33.2-microsoft-standard-WSL2, systemd 259.5, cgroup v2",
+  "unit": {
+    "source": "Backend/evals/diagnostics/ref05a-system/openrouter-canary.service",
+    "destination": "/etc/systemd/system/openrouter-canary.service",
+    "initial": "absent and not loaded",
+    "enable_on_boot": false
+  },
+  "account": {
+    "name": "openrouter-canary",
+    "uid": 875,
+    "gid": 875,
+    "initial": "account, group, IDs and service processes absent",
+    "shell": "/usr/sbin/nologin",
+    "home": "/nonexistent",
+    "sudo": "must be denied"
+  },
+  "resources": [
+    {"path": "/opt/openrouter-canary", "initial": "absent", "purpose": "ext4 clone, revision pin, non-executable runtime marker and synthetic fixtures"},
+    {"path": "/var/log/openrouter-canary-diagnostic", "initial": "absent", "purpose": "per-scenario observations created by LogsDirectory"},
+    {"path": "/run/credentials/openrouter-canary.service", "initial": "absent", "purpose": "systemd lifecycle-managed synthetic credential mount"},
+    {"path": "/var/lib/openrouter-canary", "initial": "absent", "purpose": "excluded from writes and inaccessible to the unit"}
+  ],
+  "preflight": [
+    "Require an empty resource inventory, ext4 with sufficient available space, cgroup v2 and a local one-ref Git bundle.",
+    "Verify an exact clean clone revision, lockfile bytes and synthetic mirror without package downloads.",
+    "Verify syntax on the exact installed unit. Read system manager properties and derive the control group from the observed owning slice before fixing the pin."
+  ],
+  "root_operations": [
+    "Use local WSL root only for the authorized script, no passwords or rules changes.",
+    "groupadd and useradd for the exclusive IDs. Inspect sudo policy without granting it.",
+    "Create the dedicated directories and install only the supplied diagnostic unit with exclusive creation.",
+    "systemctl daemon-reload, start, show, kill and stop this unit only. reset-failed only during rollback.",
+    "Use nsenter into only the active unit mount namespace and setpriv to drop to nobody before testing opening the synthetic credential.",
+    "Remove only resources marked owned after confirming the cgroup has no active or residual processes, then remove the exclusive account and group."
+  ],
+  "stop_conditions": "Any failed boundary check or unexpected administrative condition stops subsequent scenarios. Record the first failure before rollback.",
+  "rollback": [
+    "Stop only the installed diagnostic unit and check the cgroup and UID process counts.",
+    "Verify exact unit bytes before unlinking it, then reload the manager.",
+    "Remove only the isolated log and release trees after checking owner or round marker.",
+    "Delete only the created account and group with the recorded IDs, without recursive home deletion.",
+    "Re-inventory resources, retaining any resource whose ownership or stopped state cannot be proven."
+  ],
+  "evidence_destination": "Sanitized JSON via standard output to an ignored operator worktree file. No credential content, raw journal, private paths or actual PIDs are included in the committed receipt."
+}

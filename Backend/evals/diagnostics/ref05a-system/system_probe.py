@@ -6,6 +6,7 @@ import os
 from pathlib import Path, PurePosixPath
 import pwd
 import re
+import runpy
 import stat
 import subprocess
 import sys
@@ -151,7 +152,15 @@ def main():
 
     passed = all(checks.values())
     record = {"scope": "system_diagnostic_only", "checks_passed": passed, "checks": checks}
-    print(json.dumps(record, sort_keys=True))
+    print(json.dumps(record, sort_keys=True), flush=True)
+    fixture = ROOT / "fixtures" / "phase-b-mode"
+    if passed and fixture.exists():
+        if not read_check(lambda: protected_path(fixture)):
+            return 1
+        diagnostics = RELEASE / "Backend/evals/diagnostics/ref05a-phase-b/service_checks.py"
+        if not read_check(lambda: protected_path(diagnostics)):
+            return 1
+        return runpy.run_path(str(diagnostics))["run"](fixture.read_text().strip())
     return 0 if passed else 1
 
 
